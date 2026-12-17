@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f7ff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Nem khám phá 7">
+  <meta name="description" content="Cùng Nem học Toán và Khoa học tự nhiên lớp 7 qua hình minh họa sinh động, bảng tuần hoàn 118 nguyên tố, 800 bài tập và góc Mẹo & trò chơi nhỏ.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/app-icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Nem khám phá 7 · Toán & Khoa học tự nhiên</title>
+  <script defer src="./content.js"></script>
+  <script defer src="./enrichment.js"></script>
+  <script defer src="./extra-practice.js"></script>
+  <script defer src="./more-practice.js"></script>
+  <script defer src="./extra-800.js"></script>
+  <script defer src="./periodic-table.js"></script>
+  <script defer src="./fun-hub.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <div class="site-shell">
+    <header class="topbar">
+      <a class="brand" href="#home" data-nav="home" aria-label="Về trang chủ">
+        <span class="brand-icon">N<span>✦</span></span>
+        <span class="brand-text"><small>GÓC HỌC CỦA NEM</small><strong>Khám phá 7</strong></span>
+      </a>
+      <nav class="top-nav" aria-label="Điều hướng chính">
+        <button type="button" class="nav-link active" data-action="home">Hành trình</button>
+        <button type="button" class="nav-link" data-action="open-exams">Đề kiểm tra</button>
+        <button type="button" class="nav-link" data-action="open-periodic">Bảng tuần hoàn</button>
+        <button type="button" class="nav-link nav-fun" data-action="open-fun">Mẹo & Đố vui</button>
+      </nav>
+      <div class="top-actions">
+        <button class="quiet-button sound-button" id="soundToggle" type="button" aria-label="Tắt âm thanh"><span id="soundIcon">♫</span><span id="soundLabel">Âm thanh</span></button>
+        <button class="quiet-button install-button" id="installButton" type="button">＋ Cài app</button>
+        <div class="star-counter" title="Sao tích lũy"><span>✦</span><strong id="starCount">0</strong></div>
+      </div>
+    </header>
+    <main id="appView" tabindex="-1"><div class="loading-card">Nem đang chuẩn bị bàn khám phá…</div></main>
+    <footer class="site-footer"><span>Nội dung ôn tập minh họa, cần giáo viên rà soát trước khi dùng làm đề đánh giá chính thức.</span><span>Học để hiểu · Hiểu để khám phá</span></footer>
+  </div>
+  <dialog class="install-dialog" id="installDialog">
+    <form method="dialog" class="dialog-card">
+      <button class="dialog-close" value="close" aria-label="Đóng">×</button>
+      <p class="eyebrow">CÀI TRÊN IPAD / ĐIỆN THOẠI</p>
+      <h2>Đưa Nem lên màn hình chính</h2>
+      <ol><li>Mở trang này bằng Safari (iPad/iPhone) hoặc Chrome.</li><li>Chọn <strong>Chia sẻ</strong> → <strong>Thêm vào Màn hình chính</strong>.</li><li>Mở app một lần có mạng; các bài học sau đó có thể dùng ngoại tuyến.</li></ol>
+      <button class="primary-button" value="close">Đã hiểu</button>
+    </form>
+  </dialog>
+  <dialog class="install-dialog confirm-dialog" id="confirmDialog">
+    <div class="dialog-card">
+      <button class="dialog-close" type="button" id="confirmCancelX" aria-label="Đóng">×</button>
+      <p class="eyebrow">XÁC NHẬN RỜI BÀI</p>
+      <h2>Rời lượt làm bài này?</h2>
+      <p class="confirm-body">Kết quả chưa hoàn tất sẽ không được lưu hay cộng sao.</p>
+      <div class="confirm-actions">
+        <button type="button" class="outline-button" id="confirmStay">Tiếp tục làm</button>
+        <button type="button" class="primary-button" id="confirmLeave">Rời bài</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "id": "./",
+  "name": "Nem khám phá 7 — Toán & Khoa học tự nhiên",
+  "short_name": "Nem khám phá 7",
+  "description": "Học Toán và Khoa học tự nhiên lớp 7 qua hình minh họa, slide tương tác và bài tập.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f6f2",
+  "theme_color": "#f7f6f2",
+  "icons": [{"src":"./assets/app-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
+}
