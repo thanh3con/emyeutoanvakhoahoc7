@@ -112,10 +112,10 @@
     const done = problems.reduce((sum, p) => sum + isDone(p.id, "reason") + isDone(p.id, "order"), 0);
     const cards = problems.map((p, i) => {
       const chip = mode => `<span class="pf-chip ${isDone(p.id, mode) ? "is-done" : ""}">${isDone(p.id, mode) ? "✓ " : ""}${MODES[mode]}</span>`;
-      return `<article class="pf-card"><div class="pf-card-art">${figure(p, p.marks)}</div><div class="pf-card-body"><p class="eyebrow">BÀI ${i + 1} · ${LEVELS[p.level].toUpperCase()}</p><h2>${esc(p.title)}</h2><div class="pf-chips">${chip("reason")}${chip("order")}</div><button type="button" class="small-primary" data-pf="open" data-id="${p.id}">Luyện bài này <span>→</span></button></div></article>`;
+      return `<article class="pf-card"><div class="pf-card-art">${figure(p, p.marks)}</div><div class="pf-card-body"><p class="eyebrow">Bài ${i + 1} · ${LEVELS[p.level]}</p><h2>${esc(p.title)}</h2><div class="pf-chips">${chip("reason")}${chip("order")}</div><button type="button" class="small-primary" data-pf="open" data-id="${p.id}">Luyện bài này <span>→</span></button></div></article>`;
     }).join("");
     return `<div class="view-back"><button type="button" class="back-button" data-pf="home">← Quay lại hành trình</button><span>${done}/${total} lượt đã hoàn thành</span></div>
-      <header class="pf-hero"><p class="eyebrow">TOÁN 7 · TAM GIÁC BẰNG NHAU</p><h1>Luyện chứng minh hình học</h1><p>Mỗi bài có hai cách luyện: chọn lý do cho từng bước, hoặc tự sắp xếp các bước thành một bài chứng minh hoàn chỉnh.</p></header>
+      <header class="pf-hero"><div><p class="eyebrow">Toán 7 · Tam giác bằng nhau</p><h1>Luyện chứng minh hình học</h1><p>Mỗi bài có hai cách luyện: chọn lý do cho từng bước, hoặc tự sắp xếp các bước thành một bài chứng minh hoàn chỉnh.</p></div></header>
       <div class="pf-grid">${cards}</div>
       <details class="pf-cases"><summary>Bảy trường hợp bằng nhau cần nhớ</summary><div><section><h3>Tam giác thường</h3><ul><li><b>${cases.ccc.name} (c.c.c):</b> ba cặp cạnh bằng nhau.</li><li><b>${cases.cgc.name} (c.g.c):</b> hai cặp cạnh và góc xen giữa bằng nhau.</li><li><b>${cases.gcg.name} (g.c.g):</b> một cặp cạnh và hai góc kề cạnh ấy bằng nhau.</li></ul></section><section><h3>Tam giác vuông</h3><ul><li><b>${cases.haicgv.name}:</b> hai cặp cạnh góc vuông bằng nhau.</li><li><b>${cases.cgvgn.name}:</b> một cạnh góc vuông và góc nhọn kề cạnh ấy.</li><li><b>${cases.chgn.name}:</b> cạnh huyền và một góc nhọn.</li><li><b>${cases.chcgv.name}:</b> cạnh huyền và một cạnh góc vuông.</li></ul></section></div></details>`;
   }
@@ -138,7 +138,7 @@
       : work.tried.length ? `<div class="pf-feedback retry"><strong>Chưa đúng, em thử lại nhé.</strong> ${rich(current.hint)}</div>`
       : work.hint ? `<div class="pf-feedback hint"><strong>Gợi ý:</strong> ${rich(current.hint)}</div>` : "";
     return `${shown.length ? written : ""}
-      <div class="pf-current"><p class="eyebrow">BƯỚC ${work.index + 1}/${work.queue.length}</p>${work.solved ? "" : `<p class="pf-statement">${rich(current.text)}</p>`}<p class="pf-question">${work.solved ? "Lý do của bước này:" : question}</p><div class="pf-options">${options}</div><div aria-live="polite">${feedback}</div>
+      <div class="pf-current"><p class="eyebrow">Bước ${work.index + 1}/${work.queue.length}</p>${work.solved ? "" : `<p class="pf-statement">${rich(current.text)}</p>`}<p class="pf-question">${work.solved ? "Lý do của bước này:" : question}</p><div class="pf-options">${options}</div><div aria-live="polite">${feedback}</div>
       <div class="pf-actions">${work.solved ? `<button type="button" class="primary-button" data-pf="next">${work.index === work.queue.length - 1 ? "Hoàn thành" : "Bước tiếp theo"} <span>→</span></button>` : !work.hint && !work.tried.length ? `<button type="button" class="outline-button" data-pf="hint">Gợi ý</button>` : ""}</div></div>`;
   }
 
@@ -147,8 +147,8 @@
     if (work.done) return `<ol class="pf-proof">${work.answer.map(step => proofLine(step)).join("")}</ol>${doneTemplate(work.checks === 1 ? "Em xếp đúng ngay lần kiểm tra đầu tiên." : `Em xếp đúng sau ${work.checks} lần kiểm tra.`)}`;
     const item = (step, i, action, bad) => `<button type="button" class="pf-block ${bad ? "is-wrong" : ""}" data-pf="${action}" data-index="${i}"><span class="pf-block-mark" aria-hidden="true">${action === "take" ? "+" : i + 1}</span><span class="pf-block-text">${rich(step.text)}${step.reason ? ` <em>${rich(reasonOf(step))}</em>` : ""}</span>${action === "drop" ? `<span class="pf-block-remove" aria-label="Bỏ ra">×</span>` : ""}</button>`;
     return `<p class="pf-guide">Chạm vào từng bước theo đúng thứ tự em sẽ viết trong bài. Chạm vào bước đã xếp để bỏ ra.</p>
-      <div class="pf-answer"><p class="eyebrow">BÀI CHỨNG MINH CỦA EM</p>${work.answer.length ? work.answer.map((s, i) => item(s, i, "drop", i === work.bad)).join("") : `<p class="pf-empty">Chưa có bước nào. Hãy chọn bước đầu tiên.</p>`}</div>
-      ${work.pool.length ? `<div class="pf-pool"><p class="eyebrow">CÁC BƯỚC ĐANG BỊ XÁO TRỘN</p>${work.pool.map((s, i) => item(s, i, "take", false)).join("")}</div>` : ""}
+      <div class="pf-answer"><p class="eyebrow">Bài chứng minh của em</p>${work.answer.length ? work.answer.map((s, i) => item(s, i, "drop", i === work.bad)).join("") : `<p class="pf-empty">Chưa có bước nào. Hãy chọn bước đầu tiên.</p>`}</div>
+      ${work.pool.length ? `<div class="pf-pool"><p class="eyebrow">Các bước đang bị xáo trộn</p>${work.pool.map((s, i) => item(s, i, "take", false)).join("")}</div>` : ""}
       <div aria-live="polite">${work.message ? `<div class="pf-feedback retry">${rich(work.message)}</div>` : work.hint ? `<div class="pf-feedback hint"><strong>Gợi ý:</strong> ${rich(work.hint)}</div>` : ""}</div>
       <div class="pf-actions"><button type="button" class="primary-button" data-pf="check" ${work.pool.length ? "disabled" : ""}>Kiểm tra</button><button type="button" class="outline-button" data-pf="order-hint">Gợi ý</button>${work.answer.length ? `<button type="button" class="outline-button" data-pf="reset">Xếp lại</button>` : ""}</div>`;
   }

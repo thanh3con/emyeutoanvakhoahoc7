@@ -206,7 +206,7 @@ window.NemMockExam = (() => {
     function introTemplate() {
       const minutes = minutesFor(exam.count);
       return `<section class="quiz-view"><div class="view-back"><button type="button" class="back-button" data-action="mock-leave">← Về danh sách đề</button></div>
-        <div class="quiz-card mock-intro"><p class="eyebrow">THI THỬ</p><h1>${escapeHtml(exam.title)}</h1>
+        <div class="quiz-card mock-intro"><p class="eyebrow">Thi thử</p><h1>${escapeHtml(exam.title)}</h1>
         <div class="mock-facts"><div><strong>${exam.count}</strong><span>câu hỏi</span></div><div><strong>${minutes}</strong><span>phút</span></div></div>
         <ul><li>Trong lúc làm bài không có gợi ý và chưa báo đúng sai.</li><li>Em có thể chuyển qua lại giữa các câu và sửa đáp án trước khi nộp.</li><li>Hết giờ, bài tự nộp với những câu em đã làm.</li><li>Đồng hồ vẫn chạy nếu em đóng app. Mở lại trước khi hết giờ là làm tiếp được.</li></ul>
         <button type="button" class="primary-button" data-action="mock-start">Bắt đầu tính giờ <span>→</span></button></div></section>`;
@@ -214,7 +214,7 @@ window.NemMockExam = (() => {
 
     function headTemplate() {
       const left = run.deadline - Date.now();
-      return `<div class="view-back"><button type="button" class="back-button" data-action="mock-leave">← Bỏ bài thi</button><span class="quiz-context">Thi thử</span></div>
+      return `<div class="view-back"><button type="button" class="back-button" data-action="mock-leave">← Bỏ bài thi</button>${ctx.musicButton()}<span class="quiz-context">Thi thử</span></div>
         <div class="mock-bar"><div class="mock-bar-title"><strong>${escapeHtml(exam.title)}</strong><span>Đã trả lời <b id="mockAnswered">${run.items.length - blankCount()}</b>/${run.items.length} câu</span></div>
         <div class="${clockClass(left)}" role="timer" aria-label="Thời gian còn lại"><span id="mockClock">${formatClock(left)}</span></div>
         ${view === "confirm" ? "" : `<button type="button" class="outline-button" data-action="mock-confirm">Nộp bài</button>`}<span class="mock-sr" id="mockNotice" role="status"></span></div>`;
@@ -224,7 +224,7 @@ window.NemMockExam = (() => {
       const question = run.items[run.index];
       const answer = run.answers[run.index];
       const total = run.items.length;
-      const typeLabel = ctx.english.label(question) || { choice: "CHỌN MỘT ĐÁP ÁN", tf: "ĐÚNG HAY SAI?", multi: "CHỌN TẤT CẢ ĐÁP ÁN ĐÚNG", number: "NHẬP KẾT QUẢ" }[question.type];
+      const typeLabel = ctx.english.label(question) || { choice: "Chọn một đáp án", tf: "Đúng hay sai?", multi: "Chọn tất cả đáp án đúng", number: "Nhập kết quả" }[question.type];
       let controls = "";
       if (question.type === "number") {
         const fraction = ctx.expectsFraction(question);
@@ -274,7 +274,7 @@ window.NemMockExam = (() => {
           <p class="mock-review-prompt">${formatMathHtml(question.prompt)}</p>${correct || !isAnswered(index) ? "" : `<p><b>Em trả lời:</b> ${formatMathHtml(studentAnswer(index))}</p>`}<p><b>Đáp án đúng:</b> ${formatMathHtml(ctx.answerText(question))}</p><p class="mock-review-explain">${formatMathHtml(question.explanation)}</p></li>`).join("");
       const filters = wrongCount ? `<div class="mock-filters"><button type="button" class="exam-subject ${showAll ? "" : "selected"}" aria-pressed="${!showAll}" data-action="mock-filter" data-all="0">Câu cần ôn (${wrongCount})</button><button type="button" class="exam-subject ${showAll ? "selected" : ""}" aria-pressed="${showAll}" data-action="mock-filter" data-all="1">Tất cả (${result.total})</button></div>` : "";
       return `<section class="result-view"><div class="view-back"><button type="button" class="back-button" data-action="mock-leave">← Về danh sách đề</button><span>Kết quả thi thử</span></div>
-        <div class="result-card"><div class="result-illustration"><img src="${MASCOT_SRC}" alt="Nem" /></div><div class="result-copy"><p class="eyebrow">${result.timedOut ? "HẾT GIỜ, BÀI ĐÃ TỰ NỘP" : "ĐÃ NỘP BÀI"}</p><h1>${formatMark(result.score, result.total)} điểm</h1>
+        <div class="result-card"><div class="result-illustration"><img src="${MASCOT_SRC}" alt="Nem" /></div><div class="result-copy"><p class="eyebrow">${result.timedOut ? "Hết giờ, bài đã tự nộp" : "Đã nộp bài"}</p><h1>${formatMark(result.score, result.total)} điểm</h1>
         <p class="result-summary">${escapeHtml(exam.title)} · đúng ${result.score}/${result.total} câu${result.blank ? ` · bỏ trống ${result.blank}` : ""} · làm trong ${formatDuration(result.used)}</p>
         <div class="result-stars">${"★".repeat(result.stars)}${"☆".repeat(3 - result.stars)}<span>${result.stars ? `+${result.stars} sao` : "Đạt từ 55% để nhận sao"}</span></div>
         <div class="result-buttons"><button type="button" class="primary-button" data-action="mock-retry">Thi đề mới</button><button type="button" class="outline-button" data-action="mock-leave">Về danh sách đề</button></div></div></div>
@@ -288,7 +288,10 @@ window.NemMockExam = (() => {
       return resultTemplate();
     }
 
-    return { handleClick, isActive, reset, resume, template };
+    // Câu đang chờ trả lời, để app biết lúc nào mở nhạc nền.
+    function openQuestion() { return view === "run" && isActive() ? run.items[run.index] : null; }
+
+    return { handleClick, isActive, openQuestion, reset, resume, template };
   }
 
   return { create, minutesFor };

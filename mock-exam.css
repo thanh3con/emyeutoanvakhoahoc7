@@ -26,7 +26,7 @@
 
 .mock-map { max-width: 880px; display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 8px; margin: 18px auto 0; }
 .mock-cell { position: relative; min-height: 44px; padding: 0; border: 1.5px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--muted); font-weight: 750; cursor: pointer; }
-.mock-cell.is-answered { border-color: transparent; background: #d9d6ff; color: #3b33b8; }
+.mock-cell.is-answered { border-color: transparent; background: #daeffb; color: #2e7ca6; }
 .mock-cell.is-current { border-color: var(--lilac-dark); box-shadow: inset 0 0 0 1px var(--lilac-dark); }
 .mock-cell.is-flagged::after { content: "★"; position: absolute; top: -7px; right: -3px; color: #c77f00; font-size: .9rem; }
 

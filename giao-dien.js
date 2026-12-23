@@ -154,24 +154,19 @@
       : `Chặng tiếp theo của mình là ${next.title}. Đi thôi!`;
     const art = (w, h, points, name) => `<svg class="gd-land ${name}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">${scenery(subject.id, w, h, name === "is-tall")}<path class="gd-road-edge" d="${trail(points)}"/><path class="gd-road" d="${trail(points)}"/><path class="gd-road-dash" d="${trail(points)}"/></svg>`;
     const english = window.NemTiengAnh;
-    const BOOK = '<path d="M24 13Q16 7 5 9v28q11-2 19 4 8-6 19-4V9q-11-2-19 4zM24 13v28M11 17q4 0 7 2M11 25q4 0 7 2M37 17q-4 0-7 2"/>';
-    const FIND = '<path d="M10 7h22q4 0 4 4v13M10 7q-4 0-4 4v26q0 4 4 4h13M6 35q0-3 4-3h12"/><circle cx="32" cy="33" r="7"/><path d="m37 38 6 6M14 25l5-11 5 11M16 21h6"/>';
-    const CLOCK = '<circle cx="24" cy="24" r="18"/><path d="M24 13v11l8 5M24 6v3M24 39v3M6 24h3M39 24h3"/>';
-    const VERBS = '<rect x="6" y="8" width="36" height="32" rx="5"/><path d="M6 18h36M18 18v22M30 18v22M10 26h4M22 26h4M34 26h4M10 33h4M22 33h4M34 33h4"/>';
     // Lối tắt của môn Tiếng Anh, chỉ hiện khi đang xem bản đồ Tiếng Anh.
     const quick = subject.id !== "english" ? "" : `<div class="gd-quick">${[["open-dict", "Từ điển", FIND], ["open-stories", "Truyện song ngữ", BOOK], ["open-tenses", "Các thì", CLOCK], ["open-verbs", "Động từ bất quy tắc", VERBS], ["open-mindmap", "Sơ đồ tư duy", '<circle cx="24" cy="24" r="7"/><path d="M18 20 10 12M30 20l8-8M18 28l-8 8M30 28l8 8"/>'], ["exam-filter", "Đề Tiếng Anh", NAV_ICONS["open-exams"]]].map(([action, name, art]) => `<button type="button" data-action="${action}" ${action === "open-mindmap" ? 'data-subject="english"' : action === "exam-filter" ? 'data-filter="english"' : ""}><svg viewBox="0 0 48 48" aria-hidden="true">${art}</svg>${name}</button>`).join("")}</div>`;
-    const FLASK = '<path d="M9 7h14M11 7v27a5 5 0 0 0 10 0V7M11 21h10M27 13h14M29 13v21a5 5 0 0 0 10 0V13M29 27h10"/>';
     const labs = window.NemThiNghiem;
     // Lối vào thí nghiệm ngay trên bản đồ Khoa học tự nhiên.
     const labQuick = subject.id === "science" && labs ? `<div class="gd-quick is-one"><button type="button" data-action="open-labs"><svg viewBox="0 0 48 48" aria-hidden="true">${FLASK}</svg>${labs.count} thí nghiệm vui làm ở nhà</button></div>` : "";
     const worlds = [
       ...(labs ? [["open-labs", "Thí nghiệm vui", `${labs.count} thí nghiệm khoa học an toàn làm ở nhà`, "w-tn", FLASK]] : []),
-      ...(window.NemSoDo ? [["open-mindmap", "Sơ đồ tư duy", "Tóm tắt lý thuyết cả ba môn trong một hình", "w-map", '<circle cx="24" cy="24" r="7"/><path d="M18 20 10 12M30 20l8-8M18 28l-8 8M30 28l8 8"/><g class="i-fill"><circle cx="8" cy="10" r="4"/><circle cx="40" cy="10" r="4"/><circle cx="8" cy="38" r="4"/><circle cx="40" cy="38" r="4"/></g>']] : []),
+      ...(window.NemSoDo ? [["open-mindmap", "Sơ đồ tư duy", "Tóm tắt lý thuyết cả ba môn trong một hình", "w-map", MAP]] : []),
       ["open-dict", "Từ điển Anh Việt", `Khoảng ${english.wordCount.toLocaleString("vi-VN")} từ, có phát âm, không cần mạng`, "w-dict", FIND],
       ["open-stories", "Truyện song ngữ", `${english.storyCount} truyện Anh Việt, chạm vào từ là có nghĩa`, "w-story", BOOK],
       ["open-tenses", "Các thì và động từ", `13 thì, bảng ${english.verbCount} động từ bất quy tắc`, "w-tense", CLOCK],
       ["open-exams", "Đề kiểm tra", `${data.exams.length} bộ đề, có thi thử tính giờ`, "w-exam", NAV_ICONS["open-exams"]],
-      ["open-fun", "Trò chơi và đố vui", "4 trò chơi, chuyện vui, mẹo giải nhanh", "w-fun", NAV_ICONS["open-fun"]],
+      ["open-fun", "Trò chơi và đố vui", `${4 + (window.NemTroChoi?.list.length || 0)} trò chơi, chuyện vui, mẹo giải nhanh`, "w-fun", NAV_ICONS["open-fun"]],
       ["open-periodic", "Bảng tuần hoàn", "Tra cứu 118 nguyên tố hóa học", "w-lab", NAV_ICONS["open-periodic"]],
       ...(data.proofLab ? [["open-proofs", "Luyện chứng minh", `${data.proofLab.count} bài tam giác bằng nhau`, "w-proof", ICONS["m-triangle"]]] : [])
     ];
@@ -216,6 +211,53 @@
     return `<div class="gd-confetti" aria-hidden="true">${Array.from({ length: count }, (_, i) => `<i style="left:${(i * 37) % 100}%;background:${colors[i % 5]};animation-delay:${(i % 12) * .09}s;--spin:${(i % 2 ? 1 : -1) * (300 + i * 14)}deg"></i>`).join("")}</div>`;
   }
 
+  const BOOK = '<path d="M24 13Q16 7 5 9v28q11-2 19 4 8-6 19-4V9q-11-2-19 4zM24 13v28M11 17q4 0 7 2M11 25q4 0 7 2M37 17q-4 0-7 2"/>';
+  const FIND = '<path d="M10 7h22q4 0 4 4v13M10 7q-4 0-4 4v26q0 4 4 4h13M6 35q0-3 4-3h12"/><circle cx="32" cy="33" r="7"/><path d="m37 38 6 6M14 25l5-11 5 11M16 21h6"/>';
+  const CLOCK = '<circle cx="24" cy="24" r="18"/><path d="M24 13v11l8 5M24 6v3M24 39v3M6 24h3M39 24h3"/>';
+  const VERBS = '<rect x="6" y="8" width="36" height="32" rx="5"/><path d="M6 18h36M18 18v22M30 18v22M10 26h4M22 26h4M34 26h4M10 33h4M22 33h4M34 33h4"/>';
+  const FLASK = '<path d="M9 7h14M11 7v27a5 5 0 0 0 10 0V7M11 21h10M27 13h14M29 13v21a5 5 0 0 0 10 0V13M29 27h10"/>';
+  const MAP = '<circle cx="24" cy="24" r="7"/><path d="M18 20 10 12M30 20l8-8M18 28l-8 8M30 28l8 8"/><g class="i-fill"><circle cx="8" cy="10" r="4"/><circle cx="40" cy="10" r="4"/><circle cx="8" cy="38" r="4"/><circle cx="40" cy="38" r="4"/></g>';
+  // Hình nét cho thẻ, tab và trò chơi; nhận tên có sẵn, đoạn vẽ SVG (bắt đầu bằng "<") hoặc một kí tự.
+  const ARTS = {
+    book: BOOK, flask: FLASK, bolt: ICONS["e-energy"],
+    find: FIND,
+    ask: '<circle cx="24" cy="24" r="18"/><path d="M18 19a6 6 0 1 1 9 5q-3 2-3 5M24 35v.1"/>',
+    letters: '<rect x="5" y="14" width="18" height="20" rx="4"/><rect x="25" y="14" width="18" height="20" rx="4"/><path d="M10 29l4-10 4 10M11.500 26h5M30 29V19h4a2.500 2.500 0 0 1 0 5h-4 5a2.500 2.500 0 0 1 0 5z"/>',
+    wave: '<path d="M6 20v8M14 13v22M22 6v36M30 13v22M38 18v12M44 22v4"/>',
+    spiral: '<path d="M24 24q3-4 6 0t-4 8-13-3 1-17 19-3 9 21-5 13-22 2"/>',
+    bulb: '<path d="M24 5a14 14 0 0 0-8 25q3 3 3 6h10q0-3 3-6a14 14 0 0 0-8-25zM19 41h10M24 36V25l-4-4M24 25l4-4"/>',
+    knot: '<path d="M8 8h13v6a4 4 0 1 0 6 0V8h13v13h-6a4 4 0 1 0 0 6h6v13H27v-6a4 4 0 1 0-6 0v6H8V27h6a4 4 0 1 0 0-6H8z"/>'
+  };
+  function art(name) {
+    const shape = ARTS[name] || NAV_ICONS[name] || ICONS[name] || (String(name).startsWith("<") ? name : "");
+    return shape ? `<svg class="gd-icon" viewBox="0 0 48 48" aria-hidden="true">${shape}</svg>` : `<span class="gd-glyph" aria-hidden="true">${esc(name)}</span>`;
+  }
+
+  /* ---------- Cảnh mở đầu của các trang bên trong ----------
+     Cùng bầu trời và đồi với trang chủ; mỗi nơi có màu đất riêng, trùng màu ô ở "Khám phá thêm". */
+  const LANDS = {
+    math: ["#a5dd7d", ""], science: ["#74d8e8", ""], english: ["#cbb6f3", ""],
+    exams: ["#ffcf4a", NAV_ICONS["open-exams"]], mistakes: ["#ffbf8f", NAV_ICONS["open-mistakes"]], periodic: ["#74d8e8", NAV_ICONS["open-periodic"]],
+    fun: ["#ff9f86", NAV_ICONS["open-fun"]], proofs: ["#a5dd7d", ICONS["m-triangle"]], labs: ["#f3b6e4", FLASK], mindmap: ["", MAP],
+    dict: ["#ffb8d2", FIND], stories: ["#8fc7f0", BOOK], tenses: ["#9fdfbe", CLOCK], tense: ["#9fdfbe", CLOCK], verbs: ["#9fdfbe", VERBS]
+  };
+  const HEADS = ".lesson-heading, .exams-hero, .fun-hero, .pf-hero, .mistakes-head, .sd-title, .tn-head, .ta-head";
+  function dress(root) {
+    const head = root.querySelector(HEADS);
+    if (!head || head.classList.contains("gd-scene")) return;
+    const { page, subject, unit } = document.body.dataset;
+    const byTopic = page === "lesson" || page === "mindmap";
+    const [land, shape] = [LANDS[page]?.[0] || LANDS[subject]?.[0] || LANDS.math[0], LANDS[page]?.[1]];
+    const things = !byTopic ? "" : subject === "science" ? sail(800, 178, .62) + wave(560, 214) + wave(930, 222)
+      : subject === "english" ? puff(560, 60, .55) + balloon(690, 112, .62) : tree(760, 160, .62) + tree(812, 172, .46) + peak(930, 158, .62);
+    head.classList.add("gd-scene");
+    head.style.setProperty("--land", land);
+    head.insertAdjacentHTML("afterbegin", `<svg class="gs-land" viewBox="0 0 1200 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle class="h-sun" cx="1112" cy="86" r="34"/><g class="h-cloud gs-deco"><path transform="translate(500 30) scale(.62)" d="M560 96a26 26 0 0 1 50-10 30 30 0 0 1 56 8 20 20 0 0 1-4 40H562a19 19 0 0 1-2-38z"/></g><path class="gs-far" d="M0 176Q170 96 380 150T760 128 1200 150V240H0z"/><path class="gs-mid" d="M0 206Q240 150 520 190T960 172 1200 186V240H0z"/><g class="gs-deco">${things}</g><path class="gs-near" d="M0 226Q300 204 640 224T1200 214V240H0z"/></svg><span class="gs-stone">${page === "lesson" && ICONS[unit] ? icon(unit) : `<svg class="gd-icon" viewBox="0 0 48 48" aria-hidden="true">${shape || MAP}</svg>`}</span>`);
+  }
+  const view = document.getElementById("appView");
+  // Các mô-đun tự vẽ lại trang của mình, nên theo dõi khung chính thay vì gọi từ từng nơi.
+  if (view) new MutationObserver(() => dress(view)).observe(view, { childList: true });
+
   document.addEventListener("click", event => {
     const button = event.target.closest('[data-ui="station"]');
     if (!button || !lastCtx) return;
@@ -234,5 +276,5 @@
     if (art) button.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 48 48" aria-hidden="true">${art}</svg>`);
   });
 
-  window.NemGiaoDien = { home, mate, confetti, icon };
+  window.NemGiaoDien = { home, mate, confetti, icon, art };
 })();

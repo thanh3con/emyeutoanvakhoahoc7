@@ -215,12 +215,12 @@
     EXPAND.forEach(([from, to]) => { out = out.replace(from, to); });
     return out;
   };
-  const TYPE_LABEL = { text: "GÕ CÂU TRẢ LỜI", order: "SẮP XẾP THÀNH CÂU" };
+  const TYPE_LABEL = { text: "Gõ câu trả lời", order: "Sắp xếp thành câu" };
   // Câu ghép cặp là câu sắp xếp có thêm vế trái: vế phải chọn thứ mấy thì đi với vế trái thứ ấy.
   const pairText = (question, rights) => question.left.map((item, i) => `${item} = ${rights[i]}`).join("; ");
   const q = {
     isOwn: question => question.type === "text" || question.type === "order",
-    label: question => question.say ? "NGHE RỒI CHỌN" : question.left ? "GHÉP CẶP" : TYPE_LABEL[question.type],
+    label: question => question.say ? "Nghe rồi chọn" : question.left ? "Ghép cặp" : TYPE_LABEL[question.type],
     isAnswered: (question, answer) => question.type === "text" ? Boolean(answer.textAnswer.trim()) : Array.isArray(answer.selected) && answer.selected.length === question.options.length,
     evaluate(question, answer) {
       const given = normal(question.type === "text" ? answer.textAnswer : answer.selected.map(i => question.options[i]).join(" "));
@@ -350,7 +350,7 @@
   function unitHtml(unit) {
     const at = T.units.indexOf(unit), step = (other, label) => other ? `<button type="button" class="outline-button" data-action="open-lesson" data-unit="${other.id}">${label}</button>` : "<span></span>";
     return `<section class="ta-view"><div class="view-back"><button type="button" class="back-button" data-action="home">← Quay lại hành trình</button><span>Tiếng Anh 7 <i>·</i> ${esc(unit.chapter)}</span></div>
-      <header class="ta-head"><span class="ta-head-icon">${window.NemGiaoDien.icon(unit.id)}</span><div><p class="eyebrow">${esc(unit.chapter)}</p><h1><span lang="en">${esc(unit.title)}</span></h1><p class="ta-head-vi">${esc(unit.vi)}</p><p>${rich(unit.goal)}</p></div>
+      <header class="ta-head"><div><p class="eyebrow">${esc(unit.chapter)}</p><h1><span lang="en">${esc(unit.title)}</span></h1><p class="ta-head-vi">${esc(unit.vi)}</p><p>${rich(unit.goal)}</p></div>
         <div class="ta-head-links"><button type="button" class="outline-button" data-action="open-mindmap" data-map="${unit.id}">${ICON.map} Sơ đồ tư duy</button><button type="button" class="outline-button" data-action="open-dict">${ICON.find} Từ điển</button></div></header>
       <p class="ta-memo"><b>Nhớ một điều.</b> ${rich(unit.remember)}</p>
       <div class="ta-tabs" role="tablist" aria-label="Phần của bài">${TABS.map(([id, name]) => `<button type="button" role="tab" aria-selected="${ui.tab === id}" data-ui="ta-tab" data-tab="${id}">${name}</button>`).join("")}</div>

@@ -1,4 +1,4 @@
-const CACHE = "nem-kham-pha-7-v21";
+const CACHE = "nem-kham-pha-7-v24";
 const FILES = [
   "./",
   "./index.html",
@@ -11,6 +11,7 @@ const FILES = [
   "./stage-exams.js",
   "./periodic-table.js",
   "./fun-hub.js",
+  "./tro-choi-ba-mon.js",
   "./mistakes.js",
   "./mistakes.css",
   "./mock-exam.js",
@@ -53,6 +54,8 @@ const FILES = [
   "./assets/fonts/nunito-latin-wght-normal.woff2",
   "./assets/fonts/nunito-latin-ext-wght-normal.woff2",
   "./assets/fonts/nunito-vietnamese-wght-normal.woff2",
+  "./nhac-nen.css",
+  "./nhac-nen.js",
   "./app.js",
   "./manifest.webmanifest",
   "./assets/nem-chibi.png",
@@ -61,7 +64,8 @@ const FILES = [
   "./assets/icon-192.png",
   "./assets/icon-512.png",
   "./assets/chinh-xac.mp3",
-  "./assets/chua-dung-roi.mp3"
+  "./assets/chua-dung-roi.mp3",
+  "./assets/nhac-suy-nghi.mp3"
 ];
 // Kho từ điển lớn (khoảng 13 MB) để riêng: tải ngầm sau khi app đã chạy, và không phải tải lại mỗi lần app có bản mới.
 // Khi sửa dữ liệu trong thư mục tu-dien thì tăng số của DICT.

@@ -122,7 +122,7 @@
     const weak = weakUnits(helpers.best).slice(0, 3);
     if (!total && !weak.length) return "";
     return `<section class="review-home">
-      <div class="section-title"><div><p class="eyebrow">DỰA TRÊN BÀI EM ĐÃ LÀM</p><h2>Nên ôn lại hôm nay</h2></div></div>
+      <div class="section-title"><div><p class="eyebrow">Dựa trên bài em đã làm</p><h2>Nên ôn lại hôm nay</h2></div></div>
       ${total ? `<div class="review-strip"><span class="review-count">${total}</span><div><h3>câu đang chờ trong sổ câu sai</h3><p>Làm đúng lại câu nào, câu đó được gỡ khỏi sổ.</p></div><div class="review-strip-actions"><button type="button" class="outline-button" data-action="open-mistakes">Mở sổ</button><button type="button" class="small-primary" data-action="practice-mistakes">Luyện ${Math.min(total, SESSION_SIZE)} câu <span>→</span></button></div></div>` : ""}
       ${weak.length ? `<h3 class="weak-heading">Chủ đề còn yếu</h3>${weakCards(weak, helpers)}` : ""}
     </section>`;
@@ -139,7 +139,7 @@
         <button type="button" class="small-primary" data-action="practice-mistakes" data-unit="${unit.id}">Luyện ${Math.min(items.length, SESSION_SIZE)} câu chủ đề này <span>→</span></button>
       </details>`).join("");
     return `<section class="mistakes-view"><div class="view-back"><button type="button" class="back-button" data-action="home">← Quay lại hành trình</button><span>Sổ câu sai</span></div>
-      <div class="mistakes-head"><div><p class="eyebrow">SỔ CÂU SAI</p><h1>${total ? `${total} câu cần làm lại` : "Sổ đang trống"}</h1><p>${total ? "Làm đúng lại câu nào, câu đó được gỡ khỏi sổ." : "Khi em trả lời sai, câu đó sẽ tự vào đây để luyện lại."}</p></div>${total ? `<button type="button" class="primary-button" data-action="practice-mistakes">Luyện ${Math.min(total, SESSION_SIZE)} câu <span>→</span></button>` : ""}</div>
+      <div class="mistakes-head"><div><h1>${total ? `${total} câu cần làm lại` : "Sổ đang trống"}</h1><p>${total ? "Làm đúng lại câu nào, câu đó được gỡ khỏi sổ." : "Khi em trả lời sai, câu đó sẽ tự vào đây để luyện lại."}</p></div>${total ? `<button type="button" class="primary-button" data-action="practice-mistakes">Luyện ${Math.min(total, SESSION_SIZE)} câu <span>→</span></button>` : ""}</div>
       ${book}
       <h2 class="weak-heading">Chủ đề còn yếu</h2>
       ${weak.length ? weakCards(weak, helpers) : `<p class="weak-empty">Chưa có chủ đề nào dưới ${WEAK_BELOW}%. Mỗi chủ đề cần làm ít nhất ${MIN_ANSWERED} câu để có gợi ý.</p>`}

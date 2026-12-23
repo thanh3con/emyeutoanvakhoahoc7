@@ -42,7 +42,7 @@
     const sections = GROUPS.map(group => ({ group, items: shown.filter(lab => lab.group === group) })).filter(part => part.items.length)
       .map(({ group, items }) => `<section class="tn-topic" style="--c:${group.color}"><h2>${esc(unit?.title || group.title)}</h2><div class="tn-grid">${items.map(card).join("")}</div></section>`).join("");
     return `<div class="tn-view">
-      <button class="back-button" type="button" ${unit ? `data-action="open-lesson" data-unit="${unit.id}">← Về bài học` : 'data-action="home">← Trang chủ'}</button>
+      <div class="view-back"><button class="back-button" type="button" ${unit ? `data-action="open-lesson" data-unit="${unit.id}">← Về bài học` : 'data-action="home">← Quay lại hành trình'}</button><span>Khoa học tự nhiên 7</span></div>
       <header class="tn-head"><div><h1>Thí nghiệm vui ở nhà</h1><p>${labs.length} thí nghiệm Khoa học tự nhiên 7, dùng đồ có sẵn trong nhà.</p></div>
         <div class="tn-count"><b>${labs.filter(lab => done.has(lab.id)).length}/${labs.length}</b><span>em đã làm</span></div></header>
       <p class="tn-rule"><b>Trước khi làm:</b> xin phép người lớn và đọc hết phần an toàn. Thí nghiệm có nhãn “Cùng người lớn” thì em không tự làm một mình.</p>
@@ -58,7 +58,7 @@
     const drawn = window.NemThiNghiemHinh?.result(lab.id, esc(lab.title)) || "";
     const list = items => items.map(item => `<li>${format(item)}</li>`).join("");
     return `<article class="tn-view tn-one" style="--c:${lab.group.color}">
-      <button class="back-button" type="button" data-tn="list">← Các thí nghiệm khác</button>
+      <div class="view-back"><button class="back-button" type="button" data-tn="list">← Các thí nghiệm khác</button><span>Khoa học tự nhiên 7</span></div>
       <header class="tn-top"><div class="tn-pic">${picture(lab)}</div><div><p class="eyebrow">${esc(unit?.title)}</p><h1>${esc(lab.title)}</h1>${tags(lab)}</div></header>
       <p class="tn-safe"><b>An toàn trước đã</b>${format(lab.safe)}</p>
       <div class="tn-body"><section class="tn-need"><h2>Cần có</h2><p>Chạm để đánh dấu món đã chuẩn bị xong.</p>${lab.need.map(item => `<label><input type="checkbox"><span>${format(item)}</span></label>`).join("")}</section>

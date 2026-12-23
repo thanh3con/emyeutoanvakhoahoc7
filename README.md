@@ -11,13 +11,14 @@
 - **Học lại từ đầu**: mỗi chủ đề có lý thuyết theo từng bài SGK (37 bài Toán, 42 bài KHTN), giải thích đơn giản, 140 ví dụ giải từng bước, câu tự thử, lỗi hay gặp và 33 hình (các tệp `ly-thuyet*`).
 - **Cách làm từng dạng bài** (Toán, 43 dạng) và **bài tập tự luận có lời giải từng bước** theo đề cuối học kì 1, có hình vẽ (`ly-thuyet-toan-dang-bai.js`, `ly-thuyet-toan-bai-tap.js`).
 - **Gặp ở đâu trong đời sống?** (48 tình huống) cho 10 chủ đề KHTN (`ly-thuyet-khtn-thuc-te.js`).
+- **Đầu trang chung** (`giao-dien.js`, hàm `dress`, và khối "Cảnh mở đầu" trong `giao-dien.css`): mọi trang bên trong mở đầu bằng cùng bầu trời, đồi và biểu tượng tròn như trang chủ. Màu đất và hình của từng trang nằm ở bảng `LANDS`; trang mới chỉ cần thêm một dòng vào đó và dùng lớp đầu trang có trong `HEADS`.
 - **Thí nghiệm vui ở nhà** (`thi-nghiem.js`, `thi-nghiem-hinh.js`, `thi-nghiem.css`): trang riêng gồm 21 thí nghiệm KHTN an toàn, có hình, bộ lọc, đánh dấu đã làm (khóa `nem-kham-pha-7-thi-nghiem-v1`). Nội dung nằm ở trường `home` trong `ly-thuyet-khtn-thuc-te.js`.
 - **Sơ đồ tư duy** (`so-do-tu-duy-data.js`, `so-do-tu-duy.js`, `so-do-tu-duy.css`): 21 sơ đồ tóm tắt lý thuyết Toán và KHTN, hình vẽ nét vector, chế độ che để tự nhớ; riêng Giá trị tuyệt đối có trục số kéo được và 10 dạng bài có lời giải.
 - **1120 câu hỏi luyện tập** (mỗi bài từ 47 câu trở lên) + **15 đề ôn** trộn mới mỗi lượt + **16 đề kiểm tra theo giai đoạn** (giữa và cuối mỗi học kì, Toán và KHTN, mỗi giai đoạn 2 đề cố định, tệp `stage-exams.js`).
 - **Trộn vị trí đáp án mỗi lượt làm bài**: câu chọn một đáp án được chia đều giữa A, B, C, D; câu chọn nhiều được trộn ngẫu nhiên; câu Đúng/Sai giữ nguyên thứ tự.
 - **Biểu diễn toán học chuẩn SGK**: phân số tử trên – mẫu dưới, dấu căn có nét móc và gạch ngang trên toàn bộ biểu thức dưới căn.
 - **Bảng tuần hoàn 118 nguyên tố hóa học** tương tác (tìm kiếm, lọc nhóm, chế độ 20 nguyên tố trọng tâm lớp 7).
-- **Mẹo & trò chơi nhỏ gắn với kiến thức nền**: 4 trò chơi tương tác cho cả 2 môn (Đua tính nhẩm nhanh, Hố đen Kaprekar 6174, Ghép cặp Nguyên tố hóa học, Phòng lab Tốc độ & Tiếng vang), 14 câu chuyện vui, 18 mẹo giải nhanh & đố vui, 12 tình huống thực tế và 14 thẻ gỡ rối.
+- **Mẹo và đố vui cho cả ba môn**: 7 trò chơi (Đua tính nhẩm nhanh, Hố đen Kaprekar 6174, Ghép cặp Nguyên tố, Phòng lab Tốc độ & Âm, Thật hay bịa, Thám tử bắt lỗi, Xếp chữ bí mật), 36 câu chuyện, 80 mẹo và câu đố, 30 tình huống thực tế, 41 thẻ gỡ rối. Nội dung ở `fun-hub.js`, ba trò chơi mới ở `tro-choi-ba-mon.js`.
 - **Giao diện bản đồ phiêu lưu** (`giao-dien.css`, `giao-dien.js`): mỗi chủ đề là một chặng trên bản đồ, có sao, bậc thám hiểm và Nem đồng hành khi làm bài.
 - **Phông chữ Baloo 2 + Nunito** đi kèm trong `assets/fonts`, dùng được khi không có mạng, và **âm thanh giọng nói “chính xác” / “chưa đúng rồi”** áp dụng cho toàn bộ câu hỏi và trò chơi.
 
@@ -41,3 +42,9 @@ Sau đó mở `http://localhost:8000`.
 Mạch chủ đề được đối chiếu với SGK Toán 7, SGK và sách bài tập Khoa học tự nhiên 7 trong `tham khảo`. Hai tệp Word về liên kết tham khảo được dùng để định hướng nguồn bài tập và slide. Nguồn trực tuyến gồm mục lục [Toán 7 Kết nối tri thức](https://loigiaihay.com/sgk-toan-7-ket-noi-tri-thuc-c807.html), [Khoa học tự nhiên 7 Kết nối tri thức](https://loigiaihay.com/giai-khoa-hoc-tu-nhien-7-ket-noi-tri-thuc-a110338.html), học liệu Toán 7 trên [ToanMath](https://thcs.toanmath.com/2024/10/tai-lieu-hoc-tap-mon-toan-7-bo-sach-ket-noi-tri-thuc-voi-cuoc-song.html) và nội dung đo tốc độ trên [VietJack](https://vietjack.com/khoa-hoc-tu-nhien-7-kn/khtn-lop-7-trang-51.jsp).
 
 Câu hỏi, phần nhắc nhanh và hình minh họa được biên soạn riêng, không chép nguyên văn bài tập trong sách. Đây là học liệu ôn tập; giáo viên nên rà soát đáp án, thuật ngữ và mức độ theo tiến độ dạy học trước khi dùng làm đánh giá chính thức.
+
+## Âm thanh
+
+- `assets/chinh-xac.mp3`, `assets/chua-dung-roi.mp3`: tiếng khi trả lời đúng, sai.
+- `assets/nhac-suy-nghi.mp3`: nhạc nền khi suy nghĩ câu hỏi, bật tắt bằng nút "Nhạc nền" ở trang làm bài (`nhac-nen.js`, `nhac-nen.css`).
+- Muốn đổi tiếng: thay tệp cùng tên, rồi tăng số CACHE trong `service-worker.js`.

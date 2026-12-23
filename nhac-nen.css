@@ -1,0 +1,9 @@
+/* Nút bật tắt nhạc nền ở đầu trang làm bài. */
+.nhac-nut { min-height: 44px; margin-left: auto; padding: 0 14px; border: 2px solid #d5e3ee; border-radius: 999px; background: #fff; color: #4d6478; font: inherit; font-size: .9rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.nhac-nut.is-on { border-color: #7cc7f2; background: #e8f6ff; color: #0b5c8a; }
+.nhac-nut:focus-visible { outline: 3px solid #ffb703; outline-offset: 2px; }
+.view-back .nhac-nut + .quiz-context { margin-left: 12px; }
+@media (max-width: 600px) {
+  .quiz-view:not(.mock-view) .view-back:has(.nhac-nut) { flex-wrap: wrap; row-gap: 4px; }
+  .quiz-view:not(.mock-view) .nhac-nut + .quiz-context { flex-basis: 100%; max-width: none; margin-left: 0; text-align: left; }
+}

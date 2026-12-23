@@ -8,7 +8,7 @@
   const MASCOT_SRC = "./assets/nem-chibi.png";
   const VOICE_CORRECT_SRC = "./assets/chinh-xac.mp3";
   const VOICE_WRONG_SRC = "./assets/chua-dung-roi.mp3";
-  const blankProgress = () => ({ stars: 0, best: {}, completed: [], sessions: 0, sound: true, lastDay: "", examAttempts: {} });
+  const blankProgress = () => ({ stars: 0, best: {}, completed: [], sessions: 0, sound: true, music: true, lastDay: "", examAttempts: {} });
   let progress = loadProgress();
   let state = {
     page: "home",
@@ -26,6 +26,7 @@
     dictQuery: "",
     funTab: "games",
     funGame: "math-sprint",
+    funKind: "all",
     funSubject: "all",
     revealedRiddles: {},
     kaprekarInput: "2026",
@@ -194,6 +195,8 @@
   let shownPage = "";
   function render() {
     document.body.dataset.page = state.page;
+    document.body.dataset.subject = state.subjectId;
+    document.body.dataset.unit = state.unitId;
     // Đổi trang thì về đầu trang; vẽ lại cùng trang thì giữ nguyên chỗ đang xem.
     const pageKey = `${state.page}:${state.page === "lesson" ? state.unitId : state.page === "mindmap" ? state.mapId : state.page === "story" ? state.storyId : ""}`;
     if (shownPage && shownPage !== pageKey) window.scrollTo(0, 0);
@@ -215,7 +218,17 @@
     else if (state.page === "proofs") mountProofs();
     else if (state.page === "labs") window.NemThiNghiem.mount(appView, { data, unitId: state.labUnit, format: formatMathHtml });
     else if (state.page === "mindmap") window.NemSoDo.mount(appView, { data, subject: selectedSubject(), mapId: state.mapId, format: formatMathHtml, absCount: absQuestions().length });
+    updateMusic();
     appView.focus({ preventScroll: true });
+  }
+
+  // Nhạc nền chỉ chạy khi câu hỏi đang chờ trả lời; câu nghe Tiếng Anh thì để yên lặng.
+  function updateMusic() {
+    const run = state.run;
+    let question = null;
+    if (state.page === "mock") question = mockExam.openQuestion();
+    else if (run && !run.checked && (state.page === "quiz" || state.page === "exam")) question = run.items[run.index];
+    music.update(Boolean(question) && !question.say, question?.id);
   }
 
   function mountProofs() {
@@ -247,56 +260,56 @@
     const tips = theory.tips.map(item => `<li>${formatMathHtml(item)}</li>`).join("");
     const workedSteps = theory.example.steps.map((item, index) => `<li><span>${index + 1}</span><p>${formatMathHtml(item)}</p></li>`).join("");
     const periodicLink = (unit.id === "s-atoms" || unit.id === "s-molecules")
-      ? `<button type="button" class="outline-button" data-action="open-periodic">⚛ Mở bảng tuần hoàn tương tác</button>`
+      ? `<button type="button" class="outline-button" data-action="open-periodic">Mở bảng tuần hoàn</button>`
       : "";
-    const proofLink = unit.id === "m-congruent" ? `<button type="button" class="outline-button" data-action="open-proofs">△ Luyện chứng minh</button>` : "";
+    const proofLink = unit.id === "m-congruent" ? `<button type="button" class="outline-button" data-action="open-proofs">Luyện chứng minh</button>` : "";
     return `<section class="lesson-view">
       <div class="view-back"><button type="button" class="back-button" data-action="home">← Quay lại hành trình</button><span>${selectedSubject().title} <i>·</i> ${escapeHtml(unit.chapter)}</span></div>
-      <div class="lesson-heading"><div><p class="eyebrow">${escapeHtml(unit.chapter)}</p><h1>${escapeHtml(unit.title)}</h1><p>${formatMathHtml(unit.goal)}</p></div><span class="lesson-big-icon ${selectedSubject().id === "science" ? "is-sci" : "is-math"}">${escapeHtml(unit.icon)}</span></div>
-      <div class="slide-layout"><aside class="slide-aside"><div class="slide-aside-top"><span class="eyebrow">SLIDE TƯƠNG TÁC</span><span>${state.slide + 1} / ${unit.slides.length}</span></div><div class="slide-steps">${steps}</div><h2>${formatMathHtml(slide.title)}</h2><p>${formatMathHtml(slide.text)}</p><span class="slide-label">${formatMathHtml(slide.label)}</span><div class="slide-controls"><button type="button" class="circle-button" data-action="slide-prev" ${state.slide === 0 ? "disabled" : ""} aria-label="Slide trước">←</button><button type="button" class="circle-button next" data-action="slide-next" ${state.slide === unit.slides.length - 1 ? "disabled" : ""} aria-label="Slide tiếp">→</button></div></aside><div class="visual-stage" data-step="${state.slide}"><div class="visual-stage-head"><span class="visual-stage-label">${escapeHtml(unit.title)}</span><span class="visual-step-pill">Bước ${state.slide + 1}/${unit.slides.length} · ${escapeHtml(slide.label)}</span></div>${visualFor(unit, state.slide)}<div class="visual-caption">${formatMathHtml(slide.title)} — dùng nút mũi tên để chuyển bước.</div></div></div>
-      <div class="remember-card"><span class="remember-mark">✓</span><div><p class="eyebrow">NEM NHẮC NHẸ</p><p>${formatMathHtml(unit.remember)}</p></div></div>
+      <div class="lesson-heading"><div><p class="eyebrow">${escapeHtml(unit.chapter)}</p><h1>${escapeHtml(unit.title)}</h1><p>${formatMathHtml(unit.goal)}</p></div></div>
+      <div class="slide-layout"><aside class="slide-aside"><div class="slide-aside-top"><span class="eyebrow">Xem từng bước</span><span>${state.slide + 1} / ${unit.slides.length}</span></div><div class="slide-steps">${steps}</div><h2>${formatMathHtml(slide.title)}</h2><p>${formatMathHtml(slide.text)}</p><span class="slide-label">${formatMathHtml(slide.label)}</span><div class="slide-controls"><button type="button" class="circle-button" data-action="slide-prev" ${state.slide === 0 ? "disabled" : ""} aria-label="Slide trước">←</button><button type="button" class="circle-button next" data-action="slide-next" ${state.slide === unit.slides.length - 1 ? "disabled" : ""} aria-label="Slide tiếp">→</button></div></aside><div class="visual-stage" data-step="${state.slide}"><div class="visual-stage-head"><span class="visual-stage-label">${escapeHtml(unit.title)}</span><span class="visual-step-pill">Bước ${state.slide + 1}/${unit.slides.length} · ${escapeHtml(slide.label)}</span></div>${visualFor(unit, state.slide)}<div class="visual-caption">${formatMathHtml(slide.title)} — dùng nút mũi tên để chuyển bước.</div></div></div>
+      <div class="remember-card"><span class="remember-mark">✓</span><div><p class="eyebrow">Nem nhắc nhẹ</p><p>${formatMathHtml(unit.remember)}</p></div></div>
       ${window.NemSoDo?.link(unit.id) || ""}
       ${window.NemLyThuyet?.html(unit.id, formatMathHtml) || ""}
-      <section class="knowledge-section"><div class="knowledge-heading"><div><p class="eyebrow">ÔN TẬP TỪNG BƯỚC</p><h2>Kiến thức chi tiết & cách làm</h2></div><span>${theory.concepts.length} ý trọng tâm · ví dụ giải mẫu</span></div><p class="knowledge-intro">${formatMathHtml(theory.intro)}</p><div class="knowledge-grid">
+      <section class="knowledge-section"><div class="knowledge-heading"><div><p class="eyebrow">Ôn tập từng bước</p><h2>Kiến thức chi tiết & cách làm</h2></div><span>${theory.concepts.length} ý trọng tâm · ví dụ giải mẫu</span></div><p class="knowledge-intro">${formatMathHtml(theory.intro)}</p><div class="knowledge-grid">
         <article class="knowledge-card core-card"><div class="knowledge-card-title"><span>01</span><h3>Hiểu và nhớ</h3></div><ul>${concepts}</ul></article>
         <article class="knowledge-card example-card"><div class="knowledge-card-title"><span>02</span><h3>Ví dụ giải từng bước</h3></div><p class="example-task">${formatMathHtml(theory.example.task)}</p><ol class="worked-steps">${workedSteps}</ol><div class="example-result"><b>Kết luận</b><span>${formatMathHtml(theory.example.answer)}</span></div></article>
         <article class="knowledge-card tips-card"><div class="knowledge-card-title"><span>03</span><h3>Mẹo làm bài</h3></div><ul>${tips}</ul></article>
         <article class="knowledge-card trap-card"><div class="knowledge-card-title"><span>!</span><h3>Lỗi dễ nhầm</h3></div><p>${formatMathHtml(theory.trap)}</p></article>
       </div></section>
-      <div class="lesson-bottom"><p>Chủ đề có <strong>${unit.questions.length} câu thực hành</strong>: trắc nghiệm, đúng/sai, chọn nhiều và nhập kết quả. Có lời giải chi tiết sau mỗi câu.</p><div class="lesson-bottom-actions">${periodicLink}${proofLink}<button type="button" class="outline-button" data-action="open-fun">★ Xem mẹo & đố vui</button><button type="button" class="primary-button" data-action="start-unit" data-unit="${unit.id}">Luyện ${unit.questions.length} câu <span>→</span></button></div></div>
+      <div class="lesson-bottom"><p>Chủ đề có <strong>${unit.questions.length} câu thực hành</strong>: trắc nghiệm, đúng/sai, chọn nhiều và nhập kết quả. Có lời giải chi tiết sau mỗi câu.</p><div class="lesson-bottom-actions">${periodicLink}${proofLink}<button type="button" class="outline-button" data-action="open-fun">Xem mẹo và đố vui</button><button type="button" class="primary-button" data-action="start-unit" data-unit="${unit.id}">Luyện ${unit.questions.length} câu <span>→</span></button></div></div>
     </section>`;
   }
 
   function visualFor(unit, stepIndex = 0) {
     const common = `role="img" class="diagram-svg step-${stepIndex}" aria-label="Hình minh họa ${escapeHtml(unit.title)}"`;
     const defs = `<defs>
-      <filter id="dShadow" x="-12%" y="-12%" width="128%" height="132%"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#2b2758" flood-opacity="0.14"/></filter>
-      <linearGradient id="gIndigo" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8b83ff"/><stop offset="100%" stop-color="#584ce8"/></linearGradient>
+      <filter id="dShadow" x="-12%" y="-12%" width="128%" height="132%"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#17324d" flood-opacity="0.14"/></filter>
+      <linearGradient id="gIndigo" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4db2e6"/><stop offset="100%" stop-color="#1482bd"/></linearGradient>
       <linearGradient id="gCoral" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff8ea3"/><stop offset="100%" stop-color="#f04b6e"/></linearGradient>
       <linearGradient id="gTeal" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4fd1a5"/><stop offset="100%" stop-color="#0f9f78"/></linearGradient>
       <linearGradient id="gAmber" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffd166"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient>
       <linearGradient id="gSky" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7cc4ff"/><stop offset="100%" stop-color="#2563eb"/></linearGradient>
-      <linearGradient id="gSoftCard" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#f2f4ff"/></linearGradient>
+      <linearGradient id="gSoftCard" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#eef8fe"/></linearGradient>
     </defs>`;
     const diagrams = {
-      method: `<svg ${common} viewBox="0 0 620 300">${defs}<path d="M115 148h390" stroke="#c4c0f8" stroke-width="6" stroke-dasharray="10 9" stroke-linecap="round"/><g filter="url(#dShadow)"><circle cx="120" cy="148" r="46" fill="url(#gIndigo)"/><circle cx="310" cy="148" r="46" fill="url(#gCoral)"/><circle cx="500" cy="148" r="46" fill="url(#gTeal)"/></g><text x="120" y="159" text-anchor="middle" fill="#fff" font-size="30">?</text><text x="310" y="159" text-anchor="middle" fill="#fff" font-size="28">✓</text><text x="500" y="159" text-anchor="middle" fill="#fff" font-size="28">↗</text><text x="120" y="226" text-anchor="middle">Câu hỏi</text><text x="310" y="226" text-anchor="middle">Thử nghiệm</text><text x="500" y="226" text-anchor="middle">Bằng chứng</text><rect x="178" y="42" width="264" height="36" rx="18" fill="#eef0ff" stroke="#c8c4f8"/><text x="310" y="65" text-anchor="middle" fill="#4f46e5">đo · ghi · so sánh · kết luận</text></svg>`,
-      numberline: `<svg ${common} viewBox="0 0 620 300">${defs}<rect x="52" y="138" width="516" height="32" rx="16" fill="#f1f4ff"/><path class="diagram-axis" d="M68 154H548"/><path class="diagram-tick" d="M130 138v32m110-32v32m110-32v32m110-32v32"/><path class="diagram-arrow" d="m542 146 13 8-13 8"/><g filter="url(#dShadow)"><circle cx="268" cy="154" r="13" fill="url(#gIndigo)" stroke="#fff" stroke-width="3"/><circle cx="350" cy="154" r="13" fill="url(#gCoral)" stroke="#fff" stroke-width="3"/><circle cx="423" cy="154" r="13" fill="url(#gTeal)" stroke="#fff" stroke-width="3"/></g><text x="130" y="211" text-anchor="middle">−2</text><text x="240" y="211" text-anchor="middle">−1</text><text x="350" y="211" text-anchor="middle">0</text><text x="460" y="211" text-anchor="middle">1</text><text x="246" y="106" text-anchor="middle" fill="#4f46e5">−</text><text x="268" y="96" text-anchor="middle" fill="#4f46e5">3</text><line x1="257" y1="102" x2="279" y2="102" stroke="#4f46e5" stroke-width="2.2"/><text x="268" y="119" text-anchor="middle" fill="#4f46e5">4</text><text x="350" y="110" text-anchor="middle" fill="#e11d48">0</text><text x="423" y="96" text-anchor="middle" fill="#0f9f78">2</text><line x1="412" y1="102" x2="434" y2="102" stroke="#0f9f78" stroke-width="2.2"/><text x="423" y="119" text-anchor="middle" fill="#0f9f78">3</text></svg>`,
-      root: `<svg ${common} viewBox="0 0 620 300">${defs}<g filter="url(#dShadow)"><rect x="98" y="48" width="154" height="154" rx="6" fill="#edeaff" stroke="#635bff" stroke-width="4"/></g><text x="175" y="120" text-anchor="middle" fill="#4f46e5">Diện tích</text><text x="175" y="146" text-anchor="middle" fill="#4f46e5" font-size="26">81</text><text x="175" y="226" text-anchor="middle" fill="#4f46e5">cạnh 9, vì 9 × 9 = 81</text><path d="M134 262l5 -3 4 11 8 -24h19" fill="none" stroke="#312e81" stroke-width="2.8" stroke-linecap="square"/><text x="161" y="268" text-anchor="middle" fill="#312e81" font-size="19">81</text><text x="178" y="268" text-anchor="start" fill="#312e81" font-size="19">= 9</text><path d="M340 150H580" stroke="#7470ac" stroke-width="5" stroke-linecap="round"/><path d="M360 138v24M560 138v24" stroke="#7470ac" stroke-width="4"/><circle cx="442.8" cy="150" r="11" fill="url(#gCoral)" stroke="#fff" stroke-width="3"/><text x="360" y="190" text-anchor="middle" fill="#312e81">1</text><text x="560" y="190" text-anchor="middle" fill="#312e81">2</text><path d="M424 106l5 -3 4 11 8 -24h19" fill="none" stroke="#b45309" stroke-width="2.8" stroke-linecap="square"/><text x="451" y="112" text-anchor="middle" fill="#b45309" font-size="19">2</text><text x="460" y="226" text-anchor="middle" fill="#b45309">1 &lt; √2 &lt; 2, √2 ≈ 1,41</text></svg>`,
-      parallel: `<svg ${common} viewBox="0 0 620 300">${defs}<rect x="75" y="62" width="470" height="176" rx="22" fill="#f7f8ff"/><g filter="url(#dShadow)"><path d="M95 95h425M95 205h425" stroke="#584ce8" stroke-width="6" stroke-linecap="round"/><path d="M210 255 400 42" stroke="#f43f5e" stroke-width="6" stroke-linecap="round"/></g><path d="M314.7 95.0A38 38 0 0 0 327.4 123.4" fill="none" stroke="#0f9f78" stroke-width="6"/><path d="M292.6 205.0A38 38 0 0 0 279.9 176.6" fill="none" stroke="#0f9f78" stroke-width="6"/><text x="108" y="86" text-anchor="middle" fill="#4f46e5">a</text><text x="108" y="196" text-anchor="middle" fill="#4f46e5">b</text><text x="412" y="52" text-anchor="middle" fill="#e11d48">d</text><text x="301" y="127" text-anchor="end" fill="#0f9f78">góc 1</text><text x="305" y="184" text-anchor="start" fill="#0f9f78">góc 2</text><text x="310" y="280" text-anchor="middle" fill="#0f9f78">a // b thì hai góc so le trong bằng nhau: góc 1 = góc 2</text></svg>`,
-      triangles: `<svg ${common} viewBox="0 0 620 300">${defs}<path d="M130 66 70 228H260z" fill="#e8e6ff" stroke="#584ce8" stroke-width="5" stroke-linejoin="round"/><path d="M91.6 143.9L108.4 150.1" stroke="#f43f5e" stroke-width="4" stroke-linecap="round"/><path d="M185.5 149.5L199.5 138.2M190.5 155.8L204.5 144.5" stroke="#f43f5e" stroke-width="4" stroke-linecap="round"/><path d="M157.0 237.0L157.0 219.0M165.0 237.0L165.0 219.0M173.0 237.0L173.0 219.0" stroke="#f43f5e" stroke-width="4" stroke-linecap="round"/><text x="130" y="52" text-anchor="middle" fill="#312e81">A</text><text x="66" y="252" text-anchor="middle" fill="#312e81">B</text><text x="264" y="252" text-anchor="middle" fill="#312e81">C</text><path d="M420 66 360 228H550z" fill="#fff1d6" stroke="#f59e0b" stroke-width="5" stroke-linejoin="round"/><path d="M381.6 143.9L398.4 150.1" stroke="#f43f5e" stroke-width="4" stroke-linecap="round"/><path d="M475.5 149.5L489.5 138.2M480.5 155.8L494.5 144.5" stroke="#f43f5e" stroke-width="4" stroke-linecap="round"/><path d="M447.0 237.0L447.0 219.0M455.0 237.0L455.0 219.0M463.0 237.0L463.0 219.0" stroke="#f43f5e" stroke-width="4" stroke-linecap="round"/><text x="420" y="52" text-anchor="middle" fill="#312e81">D</text><text x="356" y="252" text-anchor="middle" fill="#312e81">E</text><text x="554" y="252" text-anchor="middle" fill="#312e81">F</text><text x="310" y="284" text-anchor="middle" fill="#4f46e5">AB = DE, AC = DF, BC = EF nên △ABC = △DEF (c.c.c)</text></svg>`,
-      triangle: `<svg ${common} viewBox="0 0 620 300">${defs}<g filter="url(#dShadow)"><path d="M290 48 160 238H480z" fill="url(#gSoftCard)" stroke="#584ce8" stroke-width="5" stroke-linejoin="round"/></g><path d="M290 48V238M160 238 320 78M480 238 262 88.9" stroke="#f43f5e" stroke-width="4" stroke-dasharray="9 7"/><path d="M290 222h16v16M308.7 89.3l11.3 11.3 11.3-11.3M275.2 97.9l-9 13.2-13.2-9" fill="none" stroke="#0f9f78" stroke-width="3"/><circle cx="290" cy="108" r="9" fill="url(#gCoral)" stroke="#fff" stroke-width="3"/><text x="290" y="38" text-anchor="middle" fill="#312e81">A</text><text x="144" y="254" text-anchor="middle" fill="#312e81">B</text><text x="496" y="254" text-anchor="middle" fill="#312e81">C</text><text x="420" y="112" text-anchor="start" fill="#e11d48">H: trực tâm</text><path d="M414 108H304" stroke="#f43f5e" stroke-width="2"/><text x="310" y="284" text-anchor="middle" fill="#e11d48">Ba đường cao cùng đi qua trực tâm H</text></svg>`,
+      method: `<svg ${common} viewBox="0 0 620 300">${defs}<path d="M115 148h390" stroke="#a9d8f1" stroke-width="6" stroke-dasharray="10 9" stroke-linecap="round"/><g filter="url(#dShadow)"><circle cx="120" cy="148" r="46" fill="url(#gIndigo)"/><circle cx="310" cy="148" r="46" fill="url(#gCoral)"/><circle cx="500" cy="148" r="46" fill="url(#gTeal)"/></g><text x="120" y="159" text-anchor="middle" fill="#fff" font-size="30">?</text><text x="310" y="159" text-anchor="middle" fill="#fff" font-size="28">✓</text><text x="500" y="159" text-anchor="middle" fill="#fff" font-size="28">↗</text><text x="120" y="226" text-anchor="middle">Câu hỏi</text><text x="310" y="226" text-anchor="middle">Thử nghiệm</text><text x="500" y="226" text-anchor="middle">Bằng chứng</text><rect x="178" y="42" width="264" height="36" rx="18" fill="#e3f4fe" stroke="#a9d8f1"/><text x="310" y="65" text-anchor="middle" fill="#0f6a9c">đo · ghi · so sánh · kết luận</text></svg>`,
+      numberline: `<svg ${common} viewBox="0 0 620 300">${defs}<rect x="52" y="138" width="516" height="32" rx="16" fill="#e9f5fc"/><path class="diagram-axis" d="M68 154H548"/><path class="diagram-tick" d="M130 138v32m110-32v32m110-32v32m110-32v32"/><path class="diagram-arrow" d="m542 146 13 8-13 8"/><g filter="url(#dShadow)"><circle cx="268" cy="154" r="13" fill="url(#gIndigo)" stroke="#fff" stroke-width="3"/><circle cx="350" cy="154" r="13" fill="url(#gCoral)" stroke="#fff" stroke-width="3"/><circle cx="423" cy="154" r="13" fill="url(#gTeal)" stroke="#fff" stroke-width="3"/></g><text x="130" y="211" text-anchor="middle">−2</text><text x="240" y="211" text-anchor="middle">−1</text><text x="350" y="211" text-anchor="middle">0</text><text x="460" y="211" text-anchor="middle">1</text><text x="246" y="106" text-anchor="middle" fill="#0f6a9c">−</text><text x="268" y="96" text-anchor="middle" fill="#0f6a9c">3</text><line x1="257" y1="102" x2="279" y2="102" stroke="#0f6a9c" stroke-width="2.2"/><text x="268" y="119" text-anchor="middle" fill="#0f6a9c">4</text><text x="350" y="110" text-anchor="middle" fill="#e11d48">0</text><text x="423" y="96" text-anchor="middle" fill="#0f9f78">2</text><line x1="412" y1="102" x2="434" y2="102" stroke="#0f9f78" stroke-width="2.2"/><text x="423" y="119" text-anchor="middle" fill="#0f9f78">3</text></svg>`,
+      root: `<svg ${common} viewBox="0 0 620 300">${defs}<g filter="url(#dShadow)"><rect x="98" y="48" width="154" height="154" rx="6" fill="#e3f4fe" stroke="#1482bd" stroke-width="4"/></g><text x="175" y="120" text-anchor="middle" fill="#0f6a9c">Diện tích</text><text x="175" y="146" text-anchor="middle" fill="#0f6a9c" font-size="26">81</text><text x="175" y="226" text-anchor="middle" fill="#0f6a9c">cạnh 9, vì 9 × 9 = 81</text><path d="M134 262l5 -3 4 11 8 -24h19" fill="none" stroke="#17324d" stroke-width="2.8" stroke-linecap="square"/><text x="161" y="268" text-anchor="middle" fill="#17324d" font-size="19">81</text><text x="178" y="268" text-anchor="start" fill="#17324d" font-size="19">= 9</text><path d="M340 150H580" stroke="#6b8193" stroke-width="5" stroke-linecap="round"/><path d="M360 138v24M560 138v24" stroke="#6b8193" stroke-width="4"/><circle cx="442.8" cy="150" r="11" fill="url(#gCoral)" stroke="#fff" stroke-width="3"/><text x="360" y="190" text-anchor="middle" fill="#17324d">1</text><text x="560" y="190" text-anchor="middle" fill="#17324d">2</text><path d="M424 106l5 -3 4 11 8 -24h19" fill="none" stroke="#b45309" stroke-width="2.8" stroke-linecap="square"/><text x="451" y="112" text-anchor="middle" fill="#b45309" font-size="19">2</text><text x="460" y="226" text-anchor="middle" fill="#b45309">1 &lt; √2 &lt; 2, √2 ≈ 1,41</text></svg>`,
+      parallel: `<svg ${common} viewBox="0 0 620 300">${defs}<rect x="75" y="62" width="470" height="176" rx="22" fill="#f3f9fd"/><g filter="url(#dShadow)"><path d="M95 95h425M95 205h425" stroke="#1482bd" stroke-width="6" stroke-linecap="round"/><path d="M210 255 400 42" stroke="#f43f5e" stroke-width="6" stroke-linecap="round"/></g><path d="M314.7 95.0A38 38 0 0 0 327.4 123.4" fill="none" stroke="#0f9f78" stroke-width="6"/><path d="M292.6 205.0A38 38 0 0 0 279.9 176.6" fill="none" stroke="#0f9f78" stroke-width="6"/><text x="108" y="86" text-anchor="middle" fill="#0f6a9c">a</text><text x="108" y="196" text-anchor="middle" fill="#0f6a9c">b</text><text x="412" y="52" text-anchor="middle" fill="#e11d48">d</text><text x="301" y="127" text-anchor="end" fill="#0f9f78">góc 1</text><text x="305" y="184" text-anchor="start" fill="#0f9f78">góc 2</text><text x="310" y="280" text-anchor="middle" fill="#0f9f78">a // b thì hai góc so le trong bằng nhau: góc 1 = góc 2</text></svg>`,
+      triangles: `<svg ${common} viewBox="0 0 620 300">${defs}<path d="M130 66 70 228H260z" fill="#d9effb" stroke="#1482bd" stroke-width="5" stroke-linejoin="round"/><path d="M91.6 143.9L108.4 150.1" stroke="#f43f5e" stroke-width="4" stroke-linecap="round"/><path d="M185.5 149.5L199.5 138.2M190.5 155.8L204.5 144.5" stroke="#f43f5e" stroke-width="4" stroke-linecap="round"/><path d="M157.0 237.0L157.0 219.0M165.0 237.0L165.0 219.0M173.0 237.0L173.0 219.0" stroke="#f43f5e" stroke-width="4" stroke-linecap="round"/><text x="130" y="52" text-anchor="middle" fill="#17324d">A</text><text x="66" y="252" text-anchor="middle" fill="#17324d">B</text><text x="264" y="252" text-anchor="middle" fill="#17324d">C</text><path d="M420 66 360 228H550z" fill="#fff1d6" stroke="#f59e0b" stroke-width="5" stroke-linejoin="round"/><path d="M381.6 143.9L398.4 150.1" stroke="#f43f5e" stroke-width="4" stroke-linecap="round"/><path d="M475.5 149.5L489.5 138.2M480.5 155.8L494.5 144.5" stroke="#f43f5e" stroke-width="4" stroke-linecap="round"/><path d="M447.0 237.0L447.0 219.0M455.0 237.0L455.0 219.0M463.0 237.0L463.0 219.0" stroke="#f43f5e" stroke-width="4" stroke-linecap="round"/><text x="420" y="52" text-anchor="middle" fill="#17324d">D</text><text x="356" y="252" text-anchor="middle" fill="#17324d">E</text><text x="554" y="252" text-anchor="middle" fill="#17324d">F</text><text x="310" y="284" text-anchor="middle" fill="#0f6a9c">AB = DE, AC = DF, BC = EF nên △ABC = △DEF (c.c.c)</text></svg>`,
+      triangle: `<svg ${common} viewBox="0 0 620 300">${defs}<g filter="url(#dShadow)"><path d="M290 48 160 238H480z" fill="url(#gSoftCard)" stroke="#1482bd" stroke-width="5" stroke-linejoin="round"/></g><path d="M290 48V238M160 238 320 78M480 238 262 88.9" stroke="#f43f5e" stroke-width="4" stroke-dasharray="9 7"/><path d="M290 222h16v16M308.7 89.3l11.3 11.3 11.3-11.3M275.2 97.9l-9 13.2-13.2-9" fill="none" stroke="#0f9f78" stroke-width="3"/><circle cx="290" cy="108" r="9" fill="url(#gCoral)" stroke="#fff" stroke-width="3"/><text x="290" y="38" text-anchor="middle" fill="#17324d">A</text><text x="144" y="254" text-anchor="middle" fill="#17324d">B</text><text x="496" y="254" text-anchor="middle" fill="#17324d">C</text><text x="420" y="112" text-anchor="start" fill="#e11d48">H: trực tâm</text><path d="M414 108H304" stroke="#f43f5e" stroke-width="2"/><text x="310" y="284" text-anchor="middle" fill="#e11d48">Ba đường cao cùng đi qua trực tâm H</text></svg>`,
       data: `<svg ${common} viewBox="0 0 620 300">${defs}<path d="M93 245V55M93 245h452" class="diagram-axis"/><g filter="url(#dShadow)"><rect x="136" y="192" width="64" height="48" rx="10" fill="url(#gSky)"/><rect x="235" y="148" width="64" height="92" rx="10" fill="url(#gIndigo)"/><rect x="334" y="106" width="64" height="134" rx="10" fill="url(#gTeal)"/><rect x="433" y="70" width="64" height="170" rx="10" fill="url(#gAmber)"/></g><path d="m168 184 99-44 99-42 99-36" fill="none" stroke="#f43f5e" stroke-width="5" stroke-linecap="round"/><circle cx="168" cy="184" r="8" fill="#f43f5e" stroke="#fff" stroke-width="3"/><circle cx="267" cy="140" r="8" fill="#f43f5e" stroke="#fff" stroke-width="3"/><circle cx="366" cy="98" r="8" fill="#f43f5e" stroke="#fff" stroke-width="3"/><circle cx="465" cy="62" r="8" fill="#f43f5e" stroke="#fff" stroke-width="3"/><text x="310" y="282" text-anchor="middle">thời gian</text><text x="32" y="164" transform="rotate(-90 32 164)" text-anchor="middle">giá trị</text></svg>`,
-      ratio: `<svg ${common} viewBox="0 0 620 300">${defs}<rect x="82" y="46" width="212" height="236" rx="20" fill="#f3f2ff"/><rect x="324" y="46" width="212" height="236" rx="20" fill="#fff2f4"/><path d="M104 235h168M104 235V82M346 235h168M346 235V82" class="diagram-axis"/><path d="M104 235 264 92" stroke="url(#gIndigo)" stroke-width="6" stroke-linecap="round"/><path d="M374 95.7L382 126.7L390 146.4L398 160.0L406 170.0L414 177.6L422 183.7L430 188.6L438 192.6L446 196.0L454 198.9L462 201.4L470 203.5L478 205.5L486 207.1L494 208.6L502 210.0L510 211.2" fill="none" stroke="url(#gCoral)" stroke-width="6" stroke-linecap="round"/><circle cx="184" cy="163.5" r="9" fill="#584ce8" stroke="#fff" stroke-width="3"/><circle cx="406" cy="170" r="9" fill="#f43f5e" stroke="#fff" stroke-width="3"/><text x="188" y="70" text-anchor="middle" fill="#4f46e5">Tỉ lệ thuận y = kx</text><text x="430" y="70" text-anchor="middle" fill="#e11d48">Tỉ lệ nghịch xy = a</text><text x="188" y="268" text-anchor="middle">x tăng → y tăng</text><text x="430" y="268" text-anchor="middle">x tăng → y giảm</text></svg>`,
-      algebra: `<svg ${common} viewBox="0 0 620 300">${defs}<g filter="url(#dShadow)"><rect x="96" y="76" width="428" height="160" rx="24" fill="url(#gSoftCard)" stroke="#c7c4f8" stroke-width="3"/><rect x="136" y="122" width="120" height="72" rx="16" fill="url(#gIndigo)"/><rect x="278" y="122" width="120" height="72" rx="16" fill="url(#gAmber)"/><rect x="420" y="122" width="76" height="72" rx="16" fill="url(#gTeal)"/></g><text x="196" y="166" text-anchor="middle" fill="#fff" font-size="24">2x²</text><text x="338" y="166" text-anchor="middle" fill="#fff" font-size="24">+ 3x</text><text x="458" y="166" text-anchor="middle" fill="#fff" font-size="24">− 5</text><text x="310" y="56" text-anchor="middle" fill="#4f46e5">Đa thức một biến · bậc 2 · hệ số tự do −5</text><text x="310" y="272" text-anchor="middle">Cộng / trừ các hạng tử cùng bậc với nhau</text></svg>`,
-      probability: `<svg ${common} viewBox="0 0 620 300">${defs}<text x="310" y="48" text-anchor="middle" fill="#4f46e5">Gieo một con xúc xắc cân đối: 6 kết quả đồng khả năng</text><g filter="url(#dShadow)"><rect x="62" y="82" width="66" height="66" rx="14" fill="#fff" stroke="#584ce8" stroke-width="4"/><rect x="148" y="82" width="66" height="66" rx="14" fill="#ffe0e6" stroke="#e11d48" stroke-width="4"/><rect x="234" y="82" width="66" height="66" rx="14" fill="#fff" stroke="#584ce8" stroke-width="4"/><rect x="320" y="82" width="66" height="66" rx="14" fill="#ffe0e6" stroke="#e11d48" stroke-width="4"/><rect x="406" y="82" width="66" height="66" rx="14" fill="#fff" stroke="#584ce8" stroke-width="4"/><rect x="492" y="82" width="66" height="66" rx="14" fill="#ffe0e6" stroke="#e11d48" stroke-width="4"/></g><circle cx="95" cy="115" r="5.5" fill="#312e81"/><circle cx="167" cy="101" r="5.5" fill="#312e81"/><circle cx="195" cy="129" r="5.5" fill="#312e81"/><circle cx="253" cy="101" r="5.5" fill="#312e81"/><circle cx="267" cy="115" r="5.5" fill="#312e81"/><circle cx="281" cy="129" r="5.5" fill="#312e81"/><circle cx="339" cy="101" r="5.5" fill="#312e81"/><circle cx="367" cy="101" r="5.5" fill="#312e81"/><circle cx="339" cy="129" r="5.5" fill="#312e81"/><circle cx="367" cy="129" r="5.5" fill="#312e81"/><circle cx="425" cy="101" r="5.5" fill="#312e81"/><circle cx="453" cy="101" r="5.5" fill="#312e81"/><circle cx="439" cy="115" r="5.5" fill="#312e81"/><circle cx="425" cy="129" r="5.5" fill="#312e81"/><circle cx="453" cy="129" r="5.5" fill="#312e81"/><circle cx="511" cy="101" r="5.5" fill="#312e81"/><circle cx="539" cy="101" r="5.5" fill="#312e81"/><circle cx="511" cy="115" r="5.5" fill="#312e81"/><circle cx="539" cy="115" r="5.5" fill="#312e81"/><circle cx="511" cy="129" r="5.5" fill="#312e81"/><circle cx="539" cy="129" r="5.5" fill="#312e81"/><text x="310" y="196" text-anchor="middle" fill="#e11d48">Biến cố “số chấm là số chẵn” xảy ra với 3 kết quả: 2, 4, 6</text><text x="262" y="247" text-anchor="middle" fill="#312e81">Xác suất =</text><text x="326" y="236" text-anchor="middle" fill="#312e81">3</text><line x1="312" y1="242" x2="340" y2="242" stroke="#312e81" stroke-width="2.2"/><text x="326" y="260" text-anchor="middle" fill="#312e81">6</text><text x="356" y="247" text-anchor="middle" fill="#312e81">=</text><text x="384" y="236" text-anchor="middle" fill="#312e81">1</text><line x1="370" y1="242" x2="398" y2="242" stroke="#312e81" stroke-width="2.2"/><text x="384" y="260" text-anchor="middle" fill="#312e81">2</text></svg>`,
-      solid: `<svg ${common} viewBox="0 0 620 300">${defs}<g filter="url(#dShadow)"><path d="M170 100 240 50H470L400 100z" fill="#c7c3ff" stroke="#4f46e5" stroke-width="4" stroke-linejoin="round"/><path d="M170 100H400V225H170z" fill="#eef0ff" stroke="#4f46e5" stroke-width="4" stroke-linejoin="round"/><path d="M400 100 470 50V175L400 225z" fill="#dcd9ff" stroke="#4f46e5" stroke-width="4" stroke-linejoin="round"/></g><path d="M170 225 240 175H470M240 175V50" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-dasharray="7 7"/><text x="285" y="250" text-anchor="middle" fill="#e11d48">chiều dài</text><text x="446" y="216" fill="#0f9f78">chiều rộng</text><text x="156" y="168" text-anchor="end" fill="#b45309">chiều cao</text><text x="310" y="284" text-anchor="middle" fill="#4f46e5">Thể tích = dài × rộng × cao</text></svg>`,
-      atom: `<svg ${common} viewBox="0 0 620 300">${defs}<circle cx="230" cy="142" r="66" fill="none" stroke="#a5a0f5" stroke-width="3"/><circle cx="230.0" cy="76.0" r="10" fill="#2563eb" stroke="#fff" stroke-width="3"/><circle cx="230.0" cy="208.0" r="10" fill="#2563eb" stroke="#fff" stroke-width="3"/><circle cx="230" cy="142" r="116" fill="none" stroke="#a5a0f5" stroke-width="3"/><circle cx="230.0" cy="26.0" r="10" fill="#2563eb" stroke="#fff" stroke-width="3"/><circle cx="129.5" cy="84.0" r="10" fill="#2563eb" stroke="#fff" stroke-width="3"/><circle cx="129.5" cy="200.0" r="10" fill="#2563eb" stroke="#fff" stroke-width="3"/><circle cx="230.0" cy="258.0" r="10" fill="#2563eb" stroke="#fff" stroke-width="3"/><circle cx="330.5" cy="200.0" r="10" fill="#2563eb" stroke="#fff" stroke-width="3"/><circle cx="330.5" cy="84.0" r="10" fill="#2563eb" stroke="#fff" stroke-width="3"/><g filter="url(#dShadow)"><circle cx="230" cy="142" r="32" fill="url(#gCoral)"/></g><text x="230" y="149" text-anchor="middle" fill="#fff" font-size="20">+8</text><text x="400" y="92" text-anchor="start" fill="#e11d48">Hạt nhân: 8 proton (+)</text><text x="400" y="118" text-anchor="start" fill="#e11d48">và các neutron</text><text x="400" y="156" text-anchor="start" fill="#2563eb">Lớp 1: 2 electron (−)</text><text x="400" y="186" text-anchor="start" fill="#2563eb">Lớp 2: 6 electron (−)</text><text x="310" y="290" text-anchor="middle" fill="#312e81">Mô hình nguyên tử oxygen: số electron = số proton = 8</text></svg>`,
-      molecule: `<svg ${common} viewBox="0 0 620 300">${defs}<path d="M310 112 214 186M310 112l96 74" stroke="#4f46e5" stroke-width="18" stroke-linecap="round"/><g filter="url(#dShadow)"><circle cx="310" cy="108" r="54" fill="url(#gCoral)"/><circle cx="214" cy="186" r="36" fill="url(#gSky)"/><circle cx="406" cy="186" r="36" fill="url(#gSky)"/></g><text x="310" y="118" text-anchor="middle" fill="#fff" font-size="28">O</text><text x="214" y="195" text-anchor="middle" fill="#fff" font-size="24">H</text><text x="406" y="195" text-anchor="middle" fill="#fff" font-size="24">H</text><text x="310" y="270" text-anchor="middle" fill="#312e81">2 nguyên tử H + 1 nguyên tử O → H₂O</text></svg>`,
+      ratio: `<svg ${common} viewBox="0 0 620 300">${defs}<rect x="82" y="46" width="212" height="236" rx="20" fill="#e9f5fc"/><rect x="324" y="46" width="212" height="236" rx="20" fill="#fff2f4"/><path d="M104 235h168M104 235V82M346 235h168M346 235V82" class="diagram-axis"/><path d="M104 235 264 92" stroke="url(#gIndigo)" stroke-width="6" stroke-linecap="round"/><path d="M374 95.7L382 126.7L390 146.4L398 160.0L406 170.0L414 177.6L422 183.7L430 188.6L438 192.6L446 196.0L454 198.9L462 201.4L470 203.5L478 205.5L486 207.1L494 208.6L502 210.0L510 211.2" fill="none" stroke="url(#gCoral)" stroke-width="6" stroke-linecap="round"/><circle cx="184" cy="163.5" r="9" fill="#1482bd" stroke="#fff" stroke-width="3"/><circle cx="406" cy="170" r="9" fill="#f43f5e" stroke="#fff" stroke-width="3"/><text x="188" y="70" text-anchor="middle" fill="#0f6a9c">Tỉ lệ thuận y = kx</text><text x="430" y="70" text-anchor="middle" fill="#e11d48">Tỉ lệ nghịch xy = a</text><text x="188" y="268" text-anchor="middle">x tăng → y tăng</text><text x="430" y="268" text-anchor="middle">x tăng → y giảm</text></svg>`,
+      algebra: `<svg ${common} viewBox="0 0 620 300">${defs}<g filter="url(#dShadow)"><rect x="96" y="76" width="428" height="160" rx="24" fill="url(#gSoftCard)" stroke="#a9d8f1" stroke-width="3"/><rect x="136" y="122" width="120" height="72" rx="16" fill="url(#gIndigo)"/><rect x="278" y="122" width="120" height="72" rx="16" fill="url(#gAmber)"/><rect x="420" y="122" width="76" height="72" rx="16" fill="url(#gTeal)"/></g><text x="196" y="166" text-anchor="middle" fill="#fff" font-size="24">2x²</text><text x="338" y="166" text-anchor="middle" fill="#fff" font-size="24">+ 3x</text><text x="458" y="166" text-anchor="middle" fill="#fff" font-size="24">− 5</text><text x="310" y="56" text-anchor="middle" fill="#0f6a9c">Đa thức một biến · bậc 2 · hệ số tự do −5</text><text x="310" y="272" text-anchor="middle">Cộng / trừ các hạng tử cùng bậc với nhau</text></svg>`,
+      probability: `<svg ${common} viewBox="0 0 620 300">${defs}<text x="310" y="48" text-anchor="middle" fill="#0f6a9c">Gieo một con xúc xắc cân đối: 6 kết quả đồng khả năng</text><g filter="url(#dShadow)"><rect x="62" y="82" width="66" height="66" rx="14" fill="#fff" stroke="#1482bd" stroke-width="4"/><rect x="148" y="82" width="66" height="66" rx="14" fill="#ffe0e6" stroke="#e11d48" stroke-width="4"/><rect x="234" y="82" width="66" height="66" rx="14" fill="#fff" stroke="#1482bd" stroke-width="4"/><rect x="320" y="82" width="66" height="66" rx="14" fill="#ffe0e6" stroke="#e11d48" stroke-width="4"/><rect x="406" y="82" width="66" height="66" rx="14" fill="#fff" stroke="#1482bd" stroke-width="4"/><rect x="492" y="82" width="66" height="66" rx="14" fill="#ffe0e6" stroke="#e11d48" stroke-width="4"/></g><circle cx="95" cy="115" r="5.5" fill="#17324d"/><circle cx="167" cy="101" r="5.5" fill="#17324d"/><circle cx="195" cy="129" r="5.5" fill="#17324d"/><circle cx="253" cy="101" r="5.5" fill="#17324d"/><circle cx="267" cy="115" r="5.5" fill="#17324d"/><circle cx="281" cy="129" r="5.5" fill="#17324d"/><circle cx="339" cy="101" r="5.5" fill="#17324d"/><circle cx="367" cy="101" r="5.5" fill="#17324d"/><circle cx="339" cy="129" r="5.5" fill="#17324d"/><circle cx="367" cy="129" r="5.5" fill="#17324d"/><circle cx="425" cy="101" r="5.5" fill="#17324d"/><circle cx="453" cy="101" r="5.5" fill="#17324d"/><circle cx="439" cy="115" r="5.5" fill="#17324d"/><circle cx="425" cy="129" r="5.5" fill="#17324d"/><circle cx="453" cy="129" r="5.5" fill="#17324d"/><circle cx="511" cy="101" r="5.5" fill="#17324d"/><circle cx="539" cy="101" r="5.5" fill="#17324d"/><circle cx="511" cy="115" r="5.5" fill="#17324d"/><circle cx="539" cy="115" r="5.5" fill="#17324d"/><circle cx="511" cy="129" r="5.5" fill="#17324d"/><circle cx="539" cy="129" r="5.5" fill="#17324d"/><text x="310" y="196" text-anchor="middle" fill="#e11d48">Biến cố “số chấm là số chẵn” xảy ra với 3 kết quả: 2, 4, 6</text><text x="262" y="247" text-anchor="middle" fill="#17324d">Xác suất =</text><text x="326" y="236" text-anchor="middle" fill="#17324d">3</text><line x1="312" y1="242" x2="340" y2="242" stroke="#17324d" stroke-width="2.2"/><text x="326" y="260" text-anchor="middle" fill="#17324d">6</text><text x="356" y="247" text-anchor="middle" fill="#17324d">=</text><text x="384" y="236" text-anchor="middle" fill="#17324d">1</text><line x1="370" y1="242" x2="398" y2="242" stroke="#17324d" stroke-width="2.2"/><text x="384" y="260" text-anchor="middle" fill="#17324d">2</text></svg>`,
+      solid: `<svg ${common} viewBox="0 0 620 300">${defs}<g filter="url(#dShadow)"><path d="M170 100 240 50H470L400 100z" fill="#b4dcf2" stroke="#0f6a9c" stroke-width="4" stroke-linejoin="round"/><path d="M170 100H400V225H170z" fill="#e3f4fe" stroke="#0f6a9c" stroke-width="4" stroke-linejoin="round"/><path d="M400 100 470 50V175L400 225z" fill="#cde9f8" stroke="#0f6a9c" stroke-width="4" stroke-linejoin="round"/></g><path d="M170 225 240 175H470M240 175V50" fill="none" stroke="#0f6a9c" stroke-width="2.5" stroke-dasharray="7 7"/><text x="285" y="250" text-anchor="middle" fill="#e11d48">chiều dài</text><text x="446" y="216" fill="#0f9f78">chiều rộng</text><text x="156" y="168" text-anchor="end" fill="#b45309">chiều cao</text><text x="310" y="284" text-anchor="middle" fill="#0f6a9c">Thể tích = dài × rộng × cao</text></svg>`,
+      atom: `<svg ${common} viewBox="0 0 620 300">${defs}<circle cx="230" cy="142" r="66" fill="none" stroke="#8fcdef" stroke-width="3"/><circle cx="230.0" cy="76.0" r="10" fill="#2563eb" stroke="#fff" stroke-width="3"/><circle cx="230.0" cy="208.0" r="10" fill="#2563eb" stroke="#fff" stroke-width="3"/><circle cx="230" cy="142" r="116" fill="none" stroke="#8fcdef" stroke-width="3"/><circle cx="230.0" cy="26.0" r="10" fill="#2563eb" stroke="#fff" stroke-width="3"/><circle cx="129.5" cy="84.0" r="10" fill="#2563eb" stroke="#fff" stroke-width="3"/><circle cx="129.5" cy="200.0" r="10" fill="#2563eb" stroke="#fff" stroke-width="3"/><circle cx="230.0" cy="258.0" r="10" fill="#2563eb" stroke="#fff" stroke-width="3"/><circle cx="330.5" cy="200.0" r="10" fill="#2563eb" stroke="#fff" stroke-width="3"/><circle cx="330.5" cy="84.0" r="10" fill="#2563eb" stroke="#fff" stroke-width="3"/><g filter="url(#dShadow)"><circle cx="230" cy="142" r="32" fill="url(#gCoral)"/></g><text x="230" y="149" text-anchor="middle" fill="#fff" font-size="20">+8</text><text x="400" y="92" text-anchor="start" fill="#e11d48">Hạt nhân: 8 proton (+)</text><text x="400" y="118" text-anchor="start" fill="#e11d48">và các neutron</text><text x="400" y="156" text-anchor="start" fill="#2563eb">Lớp 1: 2 electron (−)</text><text x="400" y="186" text-anchor="start" fill="#2563eb">Lớp 2: 6 electron (−)</text><text x="310" y="290" text-anchor="middle" fill="#17324d">Mô hình nguyên tử oxygen: số electron = số proton = 8</text></svg>`,
+      molecule: `<svg ${common} viewBox="0 0 620 300">${defs}<path d="M310 112 214 186M310 112l96 74" stroke="#0f6a9c" stroke-width="18" stroke-linecap="round"/><g filter="url(#dShadow)"><circle cx="310" cy="108" r="54" fill="url(#gCoral)"/><circle cx="214" cy="186" r="36" fill="url(#gSky)"/><circle cx="406" cy="186" r="36" fill="url(#gSky)"/></g><text x="310" y="118" text-anchor="middle" fill="#fff" font-size="28">O</text><text x="214" y="195" text-anchor="middle" fill="#fff" font-size="24">H</text><text x="406" y="195" text-anchor="middle" fill="#fff" font-size="24">H</text><text x="310" y="270" text-anchor="middle" fill="#17324d">2 nguyên tử H + 1 nguyên tử O → H₂O</text></svg>`,
       speed: `<svg ${common} viewBox="0 0 620 300">${defs}<path d="M96 242V52M96 242h448" class="diagram-axis"/><path d="M96 242 486 70" fill="none" stroke="url(#gCoral)" stroke-width="7" stroke-linecap="round"/><g filter="url(#dShadow)"><circle cx="96" cy="242" r="10" fill="url(#gIndigo)" stroke="#fff" stroke-width="3"/><circle cx="486" cy="70" r="10" fill="url(#gTeal)" stroke="#fff" stroke-width="3"/></g><text x="420" y="196" text-anchor="middle" fill="#e11d48">độ dốc = tốc độ (v = s / t)</text><text x="315" y="280" text-anchor="middle">thời gian (s)</text><text x="35" y="162" transform="rotate(-90 35 162)" text-anchor="middle">quãng đường (m)</text></svg>`,
-      sound: `<svg ${common} viewBox="0 0 620 300">${defs}<g filter="url(#dShadow)"><path d="M68 152h76l64-60v120l-64-60z" fill="url(#gIndigo)"/></g><path d="M262 110q35 42 0 84m42-122q68 80 0 160m44-198q100 118 0 236" fill="none" stroke="url(#gTeal)" stroke-width="9" stroke-linecap="round"/><path d="M225 56v192" stroke="#f43f5e" stroke-width="5" stroke-dasharray="8 8"/><text x="145" y="278" text-anchor="middle" fill="#4f46e5">nguồn âm dao động</text><text x="492" y="278" text-anchor="middle" fill="#0f9f78">sóng âm lan truyền</text></svg>`,
-      light: `<svg ${common} viewBox="0 0 620 300">${defs}<path d="M110 232H510" stroke="#2563eb" stroke-width="9" stroke-linecap="round"/><path d="M130 238l-12 13M154 238l-12 13M178 238l-12 13M202 238l-12 13M226 238l-12 13M250 238l-12 13M274 238l-12 13M298 238l-12 13M322 238l-12 13M346 238l-12 13M370 238l-12 13M394 238l-12 13M418 238l-12 13M442 238l-12 13M466 238l-12 13M490 238l-12 13" stroke="#93b4e8" stroke-width="3"/><path d="M310 226V46" stroke="#635bff" stroke-width="4" stroke-dasharray="8 7"/><path d="M130 76 310 226M310 226 490 76" stroke="#f43f5e" stroke-width="6" stroke-linecap="round"/><path d="M215.2 138.9L220.0 151.0L207.2 148.5" fill="none" stroke="#f43f5e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M396.2 146.0L409.0 143.5L404.2 155.6" fill="none" stroke="#f43f5e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M310.0 168.0A58 58 0 0 0 265.4 188.9M0 0" fill="none" stroke="#0f9f78" stroke-width="4"/><path d="M354.6 188.9A58 58 0 0 0 310.0 168.0" fill="none" stroke="#0f9f78" stroke-width="4"/><text x="284" y="156" text-anchor="middle" fill="#0f9f78" font-size="20">i</text><text x="338" y="156" text-anchor="middle" fill="#0f9f78" font-size="20">i’</text><text x="150" y="136" text-anchor="middle" fill="#e11d48">tia tới</text><text x="480" y="136" text-anchor="middle" fill="#e11d48">tia phản xạ</text><text x="320" y="58" text-anchor="start" fill="#4f46e5">pháp tuyến</text><text x="310" y="282" text-anchor="middle" fill="#2563eb">gương phẳng · góc phản xạ i’ bằng góc tới i</text></svg>`,
+      sound: `<svg ${common} viewBox="0 0 620 300">${defs}<g filter="url(#dShadow)"><path d="M68 152h76l64-60v120l-64-60z" fill="url(#gIndigo)"/></g><path d="M262 110q35 42 0 84m42-122q68 80 0 160m44-198q100 118 0 236" fill="none" stroke="url(#gTeal)" stroke-width="9" stroke-linecap="round"/><path d="M225 56v192" stroke="#f43f5e" stroke-width="5" stroke-dasharray="8 8"/><text x="145" y="278" text-anchor="middle" fill="#0f6a9c">nguồn âm dao động</text><text x="492" y="278" text-anchor="middle" fill="#0f9f78">sóng âm lan truyền</text></svg>`,
+      light: `<svg ${common} viewBox="0 0 620 300">${defs}<path d="M110 232H510" stroke="#2563eb" stroke-width="9" stroke-linecap="round"/><path d="M130 238l-12 13M154 238l-12 13M178 238l-12 13M202 238l-12 13M226 238l-12 13M250 238l-12 13M274 238l-12 13M298 238l-12 13M322 238l-12 13M346 238l-12 13M370 238l-12 13M394 238l-12 13M418 238l-12 13M442 238l-12 13M466 238l-12 13M490 238l-12 13" stroke="#93b4e8" stroke-width="3"/><path d="M310 226V46" stroke="#1482bd" stroke-width="4" stroke-dasharray="8 7"/><path d="M130 76 310 226M310 226 490 76" stroke="#f43f5e" stroke-width="6" stroke-linecap="round"/><path d="M215.2 138.9L220.0 151.0L207.2 148.5" fill="none" stroke="#f43f5e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M396.2 146.0L409.0 143.5L404.2 155.6" fill="none" stroke="#f43f5e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M310.0 168.0A58 58 0 0 0 265.4 188.9M0 0" fill="none" stroke="#0f9f78" stroke-width="4"/><path d="M354.6 188.9A58 58 0 0 0 310.0 168.0" fill="none" stroke="#0f9f78" stroke-width="4"/><text x="284" y="156" text-anchor="middle" fill="#0f9f78" font-size="20">i</text><text x="338" y="156" text-anchor="middle" fill="#0f9f78" font-size="20">i’</text><text x="150" y="136" text-anchor="middle" fill="#e11d48">tia tới</text><text x="480" y="136" text-anchor="middle" fill="#e11d48">tia phản xạ</text><text x="320" y="58" text-anchor="start" fill="#0f6a9c">pháp tuyến</text><text x="310" y="282" text-anchor="middle" fill="#2563eb">gương phẳng · góc phản xạ i’ bằng góc tới i</text></svg>`,
       magnet: `<svg ${common} viewBox="0 0 620 300">${defs}<path d="M226 134C162 62 458 62 394 134" fill="none" stroke="#0f9f78" stroke-width="3.5"/><path d="M303 72.0l13 8-13 8" fill="none" stroke="#0f9f78" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M226 166C162 238 458 238 394 166" fill="none" stroke="#0f9f78" stroke-width="3.5"/><path d="M303 212.0l13 8-13 8" fill="none" stroke="#0f9f78" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M226 134C74 14 546 14 394 134" fill="none" stroke="#0f9f78" stroke-width="3.5"/><path d="M303 36.0l13 8-13 8" fill="none" stroke="#0f9f78" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M226 166C74 286 546 286 394 166" fill="none" stroke="#0f9f78" stroke-width="3.5"/><path d="M303 248.0l13 8-13 8" fill="none" stroke="#0f9f78" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g filter="url(#dShadow)"><rect x="220" y="122" width="90" height="56" rx="8" fill="url(#gCoral)"/><rect x="310" y="122" width="90" height="56" rx="8" fill="url(#gSky)"/></g><text x="265" y="160" text-anchor="middle" fill="#fff" font-size="26">N</text><text x="355" y="160" text-anchor="middle" fill="#fff" font-size="26">S</text><text x="310" y="292" text-anchor="middle" fill="#0f9f78">Bên ngoài nam châm, đường sức từ đi ra từ cực N, đi vào cực S</text></svg>`,
-      photosynthesis: `<svg ${common} viewBox="0 0 620 300">${defs}<g filter="url(#dShadow)"><circle cx="308" cy="58" r="30" fill="url(#gAmber)"/></g><path d="M300 238V130" stroke="#0f9f78" stroke-width="11" stroke-linecap="round"/><g filter="url(#dShadow)"><path d="M300 166q-102-112-156-34 54 84 156 46m0 4q106-118 158-38-54 84-158 49" fill="url(#gTeal)" stroke="#0d7a5c" stroke-width="3"/></g><path d="M60 112h82m318 0h88" stroke="#635bff" stroke-width="4" stroke-dasharray="8 7"/><path d="m132 104 12 8-12 8m404-16 12 8-12 8" fill="none" stroke="#635bff" stroke-width="4"/><text x="64" y="100" fill="#4f46e5">CO₂ đi vào</text><path d="M326 244v-34m-7 9 7-10 7 10" fill="none" stroke="#2563eb" stroke-width="4"/><text x="342" y="236" fill="#2563eb">nước từ rễ</text><text x="454" y="100" fill="#0f9f78">O₂ thoát ra</text><text x="310" y="280" text-anchor="middle" fill="#0d7a5c">ánh sáng → chất hữu cơ + oxygen</text></svg>`,
+      photosynthesis: `<svg ${common} viewBox="0 0 620 300">${defs}<g filter="url(#dShadow)"><circle cx="308" cy="58" r="30" fill="url(#gAmber)"/></g><path d="M300 238V130" stroke="#0f9f78" stroke-width="11" stroke-linecap="round"/><g filter="url(#dShadow)"><path d="M300 166q-102-112-156-34 54 84 156 46m0 4q106-118 158-38-54 84-158 49" fill="url(#gTeal)" stroke="#0d7a5c" stroke-width="3"/></g><path d="M60 112h82m318 0h88" stroke="#1482bd" stroke-width="4" stroke-dasharray="8 7"/><path d="m132 104 12 8-12 8m404-16 12 8-12 8" fill="none" stroke="#1482bd" stroke-width="4"/><text x="64" y="100" fill="#0f6a9c">CO₂ đi vào</text><path d="M326 244v-34m-7 9 7-10 7 10" fill="none" stroke="#2563eb" stroke-width="4"/><text x="342" y="236" fill="#2563eb">nước từ rễ</text><text x="454" y="100" fill="#0f9f78">O₂ thoát ra</text><text x="310" y="280" text-anchor="middle" fill="#0d7a5c">ánh sáng → chất hữu cơ + oxygen</text></svg>`,
       water: `<svg ${common} viewBox="0 0 620 300">${defs}<rect x="74" y="224" width="472" height="44" rx="14" fill="#c28e5c"/><path d="M296 222V104" stroke="#0f9f78" stroke-width="12" stroke-linecap="round"/><g filter="url(#dShadow)"><path d="M296 144q-72-78-126-34 42 66 126 42m0 0q76-88 134-40-40 70-134 48" fill="url(#gTeal)" stroke="#0d7a5c" stroke-width="3"/></g><path d="M296 222q-14 28-74 34M296 222q14 28 74 34M296 222v38" fill="none" stroke="#f4e3cc" stroke-width="6" stroke-linecap="round"/><path d="M296 176V104" stroke="#2563eb" stroke-width="5" stroke-dasharray="7 7"/><path d="m286 112 10-13 10 13" fill="none" stroke="#2563eb" stroke-width="4"/><text x="296" y="290" text-anchor="middle" fill="#8a5a30">rễ hút nước và muối khoáng</text><text x="310" y="74" text-anchor="middle" fill="#2563eb">mạch gỗ đưa nước lên lá</text><text x="456" y="198" fill="#0f9f78">thoát hơi nước</text></svg>`,
       living: `<svg ${common} viewBox="0 0 620 300">${defs}<g filter="url(#dShadow)"><circle cx="110" cy="80" r="34" fill="url(#gAmber)"/></g><path d="M158 96 268 122M152 116 252 154" stroke="#f59e0b" stroke-width="4" stroke-dasharray="9 7"/><path d="M400 214C402 160 372 118 312 104" fill="none" stroke="#0f9f78" stroke-width="11" stroke-linecap="round"/><g filter="url(#dShadow)"><path d="M314 104q-10-48-58-44 4 46 58 44m0 0q-46 12-40 58 42-10 40-58M382 140q18-46 66-36-14 46-66 36" fill="url(#gTeal)" stroke="#0d7a5c" stroke-width="3" stroke-linejoin="round"/><path d="M352 212h96l-14 44h-68z" fill="#c28e5c" stroke="#8a5a30" stroke-width="3" stroke-linejoin="round"/></g><text x="110" y="146" text-anchor="middle" fill="#b45309">ánh sáng</text><text x="110" y="168" text-anchor="middle" fill="#b45309">(kích thích)</text><text x="478" y="160" text-anchor="start" fill="#0d7a5c">ngọn cong</text><text x="478" y="182" text-anchor="start" fill="#0d7a5c">về phía sáng</text><text x="478" y="204" text-anchor="start" fill="#0d7a5c">(phản ứng)</text><text x="310" y="288" text-anchor="middle" fill="#e11d48">Cảm ứng: sinh vật trả lời kích thích từ môi trường</text></svg>`
     };
@@ -340,6 +353,9 @@
     { prompt: "Số đối của -5/7 là:", choices: ["5/7", "-7/5", "7/5", "-5/7"], answer: 0, explain: "Hai số đối nhau có tổng bằng 0, nên số đối của -5/7 là 5/7." },
     { prompt: "Nếu đại lượng y tỉ lệ thuận với x theo hệ số k = 3 và x = -4 thì y bằng:", choices: ["-12", "12", "-7", "-4/3"], answer: 0, explain: "y = k·x = 3·(-4) = -12." }
   ];
+
+  // Câu bổ sung soạn trong fun-hub.js.
+  MATH_SPRINT_POOL.push(...(data.funHub?.sprintExtra || []));
 
   function createMathSprint() {
     const items = shuffle(MATH_SPRINT_POOL).slice(0, 10).map(item => {
@@ -391,7 +407,7 @@
   }
 
   const SOUND_MEDIA = {
-    air: { label: "Không khí (20°C)", speed: 340, color: "#4f46e5", scene: "Vách núi / sân trường" },
+    air: { label: "Không khí (khoảng 15°C)", speed: 340, color: "#0f6a9c", scene: "Vách núi / sân trường" },
     water: { label: "Nước biển (Sonar)", speed: 1500, color: "#0284c7", scene: "Tàu đo độ sâu đáy biển" },
     steel: { label: "Đường ray thép", speed: 6100, color: "#0f766e", scene: "Âm truyền qua chất rắn" }
   };
@@ -405,6 +421,8 @@
     { prompt: "Đổi tốc độ 36 km/h sang đơn vị m/s ta được:", choices: ["10 m/s", "3,6 m/s", "100 m/s", "12 m/s"], answer: 0, explain: "Chia cho 3,6: 36 : 3,6 = 10 m/s." }
   ];
 
+  LAB_CHALLENGES.push(...(data.funHub?.labExtra || []));
+
   function nextLabChallenge(excludePrompt) {
     const pool = LAB_CHALLENGES.filter(c => c.prompt !== excludePrompt);
     const base = pool[Math.floor(Math.random() * pool.length)] || LAB_CHALLENGES[0];
@@ -417,34 +435,44 @@
     };
   }
 
+  const GAMES = [
+    { id: "math-sprint", subj: "math", badge: "Toán 7", icon: "bolt", title: "Đua tính nhẩm nhanh", desc: "Phân số, căn bậc hai, lũy thừa, tỉ lệ thức" },
+    { id: "chem-match", subj: "science", badge: "KHTN 7", icon: "flask", title: "Ghép cặp Nguyên tố", desc: "Nối tên nguyên tố với kí hiệu hóa học" },
+    { id: "sound-lab", subj: "science", badge: "KHTN 7", icon: "wave", title: "Phòng lab Tốc độ & Âm", desc: "Kéo thanh trượt đo tiếng vang & thử thách nhanh" },
+    { id: "kaprekar", subj: "math", badge: "Toán 7", icon: "spiral", title: "Hố đen Kaprekar 6174", desc: "Khám phá con số kì diệu mọi số 4 chữ số đều rơi về" }
+  ];
+  // Trò chơi thêm nằm trong mô-đun riêng (window.NemTroChoi); chưa có mô-đun đó thì vẫn chạy với các trò ở trên.
+  const moreGames = window.NemTroChoi;
+  const allGames = () => [...GAMES, ...(moreGames?.list || [])];
+  if (moreGames) moreGames.onSound = kind => playTone(kind);
+  const SUBJECT_SHORT = { math: "Toán 7", science: "KHTN 7", english: "Tiếng Anh 7" };
+  const subjectPill = id => `<span class="subj-pill ${id}">${SUBJECT_SHORT[id] || "Cả ba môn"}</span>`;
+
   function renderGamesHtml() {
     if (!state.mathSprint) state.mathSprint = createMathSprint();
     if (!state.chemMatch) state.chemMatch = createChemMatch();
     if (!state.soundLab.challenge) state.soundLab.challenge = nextLabChallenge("");
 
-    const gameList = [
-      { id: "math-sprint", subj: "math", badge: "TOÁN 7", icon: "⚡", title: "Đua tính nhẩm nhanh", desc: "Phân số, căn bậc hai, lũy thừa, tỉ lệ thức" },
-      { id: "chem-match", subj: "science", badge: "KHTN 7", icon: "🧪", title: "Ghép cặp Nguyên tố", desc: "Nối tên nguyên tố với kí hiệu hóa học" },
-      { id: "sound-lab", subj: "science", badge: "KHTN 7", icon: "📡", title: "Phòng lab Tốc độ & Âm", desc: "Kéo thanh trượt đo tiếng vang & thử thách nhanh" },
-      { id: "kaprekar", subj: "math", badge: "TOÁN 7", icon: "🌀", title: "Hố đen Kaprekar 6174", desc: "Khám phá con số kì diệu mọi số 4 chữ số đều rơi về" }
-    ];
+    const gameList = allGames();
 
     const switcherHtml = `<div class="game-switcher">${gameList.map(g => `
       <button type="button" class="game-pill game-${g.subj} ${state.funGame === g.id ? "active" : ""}" data-action="fun-game" data-game="${g.id}">
-        <span class="game-pill-icon">${g.icon}</span>
+        <span class="game-pill-icon">${window.NemGiaoDien.art(g.icon)}</span>
         <span class="game-pill-text"><small>${g.badge}</small><strong>${g.title}</strong><em>${g.desc}</em></span>
       </button>`).join("")}</div>`;
 
     let stageHtml = "";
-    if (state.funGame === "math-sprint") {
+    if (moreGames?.list.some(game => game.id === state.funGame)) {
+      stageHtml = moreGames.render(state.funGame);
+    } else if (state.funGame === "math-sprint") {
       const ms = state.mathSprint;
       if (ms.done) {
         stageHtml = `<div class="mini-game-card game-stage-math">
           <div class="game-done-box">
-            <p class="eyebrow">HOÀN THÀNH ĐUA TÍNH NHẨM · TOÁN 7</p>
+            <p class="eyebrow">Toán 7 · Xong một lượt đua</p>
             <h3>Bạn đạt ${ms.score}/${ms.items.length} câu đúng!</h3>
             <p>Chuỗi đúng dài nhất: <strong>${ms.bestStreak} câu liên tiếp</strong>. Luyện thêm 1 lượt để phá kỉ lục nhé!</p>
-            <button type="button" class="primary-button" data-action="sprint-restart">Chơi lượt mới ⚡</button>
+            <button type="button" class="primary-button" data-action="sprint-restart">Chơi lượt mới</button>
           </div>
         </div>`;
       } else {
@@ -453,11 +481,11 @@
         const isCorrect = answered && ms.picked === q.answer;
         stageHtml = `<div class="mini-game-card game-stage-math">
           <div class="game-topbar">
-            <div><p class="eyebrow">TOÁN 7 · ĐUA TÍNH NHẨM NHANH</p><h3>Câu ${ms.index + 1}/${ms.items.length}</h3></div>
+            <div><p class="eyebrow">Toán 7 · Đua tính nhẩm nhanh</p><h3>Câu ${ms.index + 1}/${ms.items.length}</h3></div>
             <div class="game-badges">
               <span class="game-stat">Đúng: <strong>${ms.score}</strong></span>
-              <span class="game-stat">Chuỗi: <strong>🔥 ${ms.streak}</strong></span>
-              <button type="button" class="outline-button" data-action="sprint-restart">Đổi bộ câu 🔀</button>
+              <span class="game-stat">Chuỗi: <strong>${ms.streak}</strong></span>
+              <button type="button" class="outline-button" data-action="sprint-restart">Đổi bộ câu</button>
             </div>
           </div>
           <div class="sprint-prompt">${formatMathHtml(q.prompt)}</div>
@@ -480,14 +508,14 @@
       const done = cm.matched.length === cm.names.length;
       stageHtml = `<div class="mini-game-card game-stage-science">
         <div class="game-topbar">
-          <div><p class="eyebrow">KHTN 7 · GHÉP CẶP NGUYÊN TỐ HÓA HỌC</p><h3>Nối tên nguyên tố với kí hiệu chuẩn</h3></div>
+          <div><p class="eyebrow">KHTN 7 · Ghép cặp nguyên tố</p><h3>Nối tên nguyên tố với kí hiệu chuẩn</h3></div>
           <div class="game-badges">
             <span class="game-stat">Đã ghép: <strong>${cm.matched.length}/6</strong></span>
             <span class="game-stat">Lượt thử: <strong>${cm.moves}</strong></span>
-            <button type="button" class="outline-button" data-action="chem-restart">Ván mới 🔀</button>
+            <button type="button" class="outline-button" data-action="chem-restart">Ván mới</button>
           </div>
         </div>
-        <p class="game-guide">${done ? `🎉 Tuyệt vời! Bạn đã ghép xong cả 6 cặp nguyên tố chỉ sau ${cm.moves} lượt thử!` : escapeHtml(cm.message)}</p>
+        <p class="game-guide">${done ? `Tuyệt vời! Bạn đã ghép xong cả 6 cặp nguyên tố chỉ sau ${cm.moves} lượt thử!` : escapeHtml(cm.message)}</p>
         <div class="match-board">
           <div class="match-col">
             <p class="match-col-title">Tên nguyên tố & gợi ý</p>
@@ -521,10 +549,10 @@
       const chRight = chPicked && lab.feedback === ch.answer;
       stageHtml = `<div class="mini-game-card game-stage-science">
         <div class="game-topbar">
-          <div><p class="eyebrow">KHTN 7 · PHÒNG THÍ NGHIỆM MINI</p><h3>Mô phỏng Tốc độ truyền âm & Tiếng vang</h3></div>
+          <div><p class="eyebrow">KHTN 7 · Phòng thí nghiệm mini</p><h3>Mô phỏng Tốc độ truyền âm & Tiếng vang</h3></div>
           <div class="game-badges">
-            <button type="button" class="${lab.mode === "explore" ? "small-primary" : "outline-button"}" data-action="lab-mode" data-mode="explore">🔬 Khám phá</button>
-            <button type="button" class="${lab.mode === "challenge" ? "small-primary" : "outline-button"}" data-action="lab-mode" data-mode="challenge">🎯 Thử thách nhanh</button>
+            <button type="button" class="${lab.mode === "explore" ? "small-primary" : "outline-button"}" data-action="lab-mode" data-mode="explore">Khám phá</button>
+            <button type="button" class="${lab.mode === "challenge" ? "small-primary" : "outline-button"}" data-action="lab-mode" data-mode="challenge">Thử thách nhanh</button>
           </div>
         </div>
         ${lab.mode === "explore" ? `
@@ -534,7 +562,7 @@
           </div>
           <div class="lab-visual">
             <svg viewBox="0 0 600 150" role="img" aria-label="Sơ đồ sóng âm phản xạ">
-              <rect x="8" y="10" width="584" height="130" rx="18" fill="#f8faff" stroke="#dbe2f5" stroke-width="2"/>
+              <rect x="8" y="10" width="584" height="130" rx="18" fill="#f8faff" stroke="#d5e4ec" stroke-width="2"/>
               <circle cx="62" cy="75" r="24" fill="${med.color}"/>
               <text x="62" y="80" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">Nguồn</text>
               <line x1="92" y1="62" x2="${wallX - 16}" y2="62" stroke="${med.color}" stroke-width="4" stroke-dasharray="9 6"/>
@@ -570,8 +598,8 @@
       const kap = kaprekarSteps(state.kaprekarInput);
       stageHtml = `<div class="mini-game-card game-stage-math">
         <div class="mini-game-head">
-          <div><p class="eyebrow">TOÁN 7 · HẰNG SỐ 6174</p><h3>Thử thách hố đen Kaprekar</h3><p>Nhập bất kì số 4 chữ số nào (không giống hệt nhau) — xem bao nhiêu bước rơi đúng vào <strong>6174</strong>!</p></div>
-          <div class="mini-game-input"><input id="kaprekarInput" type="text" inputmode="numeric" maxlength="4" value="${escapeHtml(state.kaprekarInput)}" placeholder="Ví dụ: 2026"><button type="button" class="small-primary" data-action="kaprekar-random">Số ngẫu nhiên 🎲</button></div>
+          <div><p class="eyebrow">Toán 7 · Hằng số 6174</p><h3>Thử thách hố đen Kaprekar</h3><p>Nhập bất kì số 4 chữ số nào (không giống hệt nhau) — xem bao nhiêu bước rơi đúng vào <strong>6174</strong>!</p></div>
+          <div class="mini-game-input"><input id="kaprekarInput" type="text" inputmode="numeric" maxlength="4" value="${escapeHtml(state.kaprekarInput)}" placeholder="Ví dụ: 2026"><button type="button" class="small-primary" data-action="kaprekar-random">Số ngẫu nhiên</button></div>
         </div>
         ${kap.valid
           ? `<div class="kap-steps">${kap.steps.map((s, idx) => `<span class="kap-step ${s.next === "6174" ? "is-hit" : ""}"><b>B${idx + 1}:</b> ${s.desc} − ${s.asc} = <strong>${s.next}</strong></span>`).join("")}</div>`
@@ -585,16 +613,17 @@
   function funTemplate() {
     const hub = data.funHub || { stories: [], tipsAndRiddles: [], realLife: [], troubleshoot: [] };
     const tabs = [
-      { id: "games", icon: "🎮", label: "Trò chơi tương tác" },
-      { id: "stories", icon: "📖", label: "Câu chuyện vui" },
-      { id: "riddles", icon: "⚡", label: "Mẹo & Đố vui" },
-      { id: "reallife", icon: "🌍", label: "Tình huống thực tế" },
-      { id: "troubleshoot", icon: "🧩", label: "Góc gỡ rối" }
+      { id: "games", icon: "open-fun", label: "Trò chơi" },
+      { id: "stories", icon: "book", label: "Câu chuyện vui" },
+      { id: "riddles", icon: "bulb", label: "Mẹo và đố vui" },
+      { id: "reallife", icon: "e-countries", label: "Tình huống thực tế" },
+      { id: "troubleshoot", icon: "knot", label: "Góc gỡ rối" }
     ];
     const subjFilters = [
-      { id: "all", label: "Cả 2 môn" },
+      { id: "all", label: "Cả ba môn" },
       { id: "math", label: "Toán 7" },
-      { id: "science", label: "Khoa học tự nhiên 7" }
+      { id: "science", label: "Khoa học tự nhiên 7" },
+      { id: "english", label: "Tiếng Anh 7" }
     ];
     const matchSubj = item => state.funSubject === "all" || item.subject === state.funSubject;
     let bodyHtml = "";
@@ -603,7 +632,7 @@
       bodyHtml = renderGamesHtml();
     } else if (state.funTab === "stories") {
       const items = hub.stories.filter(matchSubj);
-      bodyHtml = `<div class="fun-grid">${items.map(st => `
+      bodyHtml = `<div class="fun-grid">${items.length ? "" : `<p class="empty-exams">Chưa có mục nào cho lựa chọn này.</p>`}${items.map(st => `
         <article class="fun-card fun-${st.subject}">
           <div class="fun-card-head"><span class="fun-badge">${escapeHtml(st.tag)}</span></div>
           <h3>${formatMathHtml(st.title)}</h3>
@@ -612,20 +641,20 @@
           <div class="fun-card-foot"><button type="button" class="outline-button" data-action="open-lesson" data-unit="${st.lessonUnit}">${escapeHtml(st.lessonLabel)} →</button></div>
         </article>`).join("")}</div>`;
     } else if (state.funTab === "riddles") {
-      const items = hub.tipsAndRiddles.filter(matchSubj);
-      bodyHtml = `<div class="fun-grid">${items.map(item => {
+      const items = hub.tipsAndRiddles.filter(item => matchSubj(item) && (state.funKind === "all" || item.kind.startsWith(state.funKind)));
+      bodyHtml = `<div class="fun-grid">${items.length ? "" : `<p class="empty-exams">Chưa có mục nào cho lựa chọn này.</p>`}${items.map(item => {
         const shown = Boolean(state.revealedRiddles[item.id]);
         return `<article class="fun-card riddle-card fun-${item.subject}">
-          <div class="fun-card-head"><span class="fun-badge">${escapeHtml(item.kind)}</span><span class="subj-pill ${item.subject}">${item.subject === "math" ? "Toán 7" : "KHTN 7"}</span></div>
+          <div class="fun-card-head"><span class="fun-badge">${escapeHtml(item.kind)}</span>${subjectPill(item.subject)}</div>
           <h3>${formatMathHtml(item.title)}</h3>
           <p class="fun-summary">${formatMathHtml(item.question)}</p>
           ${shown ? `<div class="riddle-reveal"><strong>Đáp án: ${formatMathHtml(item.answer)}</strong><p>${formatMathHtml(item.explain)}</p></div>` : ""}
-          <div class="fun-card-foot"><button type="button" class="${shown ? "outline-button" : "small-primary"}" data-action="toggle-riddle" data-riddle="${item.id}">${shown ? "Ẩn đáp án" : "✦ Xem mẹo & đáp án"}</button></div>
+          <div class="fun-card-foot"><button type="button" class="${shown ? "outline-button" : "small-primary"}" data-action="toggle-riddle" data-riddle="${item.id}">${shown ? "Ẩn đáp án" : "Xem đáp án"}</button></div>
         </article>`;
       }).join("")}</div>`;
     } else if (state.funTab === "reallife") {
       const items = hub.realLife.filter(matchSubj);
-      bodyHtml = `<div class="fun-grid">${items.map(item => `
+      bodyHtml = `<div class="fun-grid">${items.length ? "" : `<p class="empty-exams">Chưa có mục nào cho lựa chọn này.</p>`}${items.map(item => `
         <article class="fun-card real-card fun-${item.subject}">
           <div class="fun-card-head"><span class="fun-badge">${escapeHtml(item.badge)}</span></div>
           <h3>${formatMathHtml(item.title)}</h3>
@@ -635,9 +664,9 @@
         </article>`).join("")}</div>`;
     } else {
       const items = hub.troubleshoot.filter(matchSubj);
-      bodyHtml = `<div class="fun-grid">${items.map(item => `
+      bodyHtml = `<div class="fun-grid">${items.length ? "" : `<p class="empty-exams">Chưa có mục nào cho lựa chọn này.</p>`}${items.map(item => `
         <article class="fun-card ts-card fun-${item.subject}">
-          <div class="fun-card-head"><span class="fun-badge">${escapeHtml(item.topic)}</span><span class="subj-pill ${item.subject}">${item.subject === "math" ? "Toán 7" : "KHTN 7"}</span></div>
+          <div class="fun-card-head"><span class="fun-badge">${escapeHtml(item.topic)}</span>${subjectPill(item.subject)}</div>
           <div class="ts-box ts-wrong"><span>✕ Dễ nhầm</span><p>${formatMathHtml(item.wrong)}</p></div>
           <div class="ts-box ts-right"><span>✓ Hiểu đúng</span><p>${formatMathHtml(item.right)}</p></div>
           <div class="ts-tip"><b>Mẹo nhớ:</b> ${formatMathHtml(item.tip)}</div>
@@ -645,14 +674,15 @@
     }
 
     return `<section class="fun-view">
-      <div class="view-back"><button type="button" class="back-button" data-action="home">← Quay lại hành trình</button><span>Kiến thức nền · Tư duy & Đời sống</span></div>
+      <div class="view-back"><button type="button" class="back-button" data-action="home">← Quay lại hành trình</button><span>Mẹo và đố vui</span></div>
       <div class="fun-hero">
-        <div><p class="eyebrow">MẸO & TRÒ CHƠI NHỎ GẮN VỚI KIẾN THỨC NỀN</p><h1>Học vui hơn khi chơi cùng Toán & Khoa học.</h1><p>Trải nghiệm 4 trò chơi tương tác cho cả 2 môn, đọc chuyện vui, khám phá mẹo giải nhanh, tình huống đời sống và góc gỡ rối kiến thức khó lớp 7.</p></div>
+        <div><h1>Học vui hơn khi chơi cùng Nem</h1><p>${allGames().length} trò chơi, chuyện vui, mẹo giải nhanh, tình huống đời sống và góc gỡ rối cho cả ba môn Toán, Khoa học tự nhiên và Tiếng Anh.</p></div>
         <img src="${MASCOT_SRC}" alt="Nem khám phá mẹo và đố vui" />
       </div>
-      <div class="fun-tabs" role="tablist">${tabs.map(t => `<button type="button" role="tab" aria-selected="${state.funTab === t.id}" class="fun-tab ${state.funTab === t.id ? "active" : ""}" data-action="fun-tab" data-tab="${t.id}"><span>${t.icon}</span> ${t.label}</button>`).join("")}</div>
-      ${state.funTab !== "games" ? `<div class="subject-picker"><span class="eyebrow">LỌC MÔN</span>${subjFilters.map(f => `<button type="button" class="exam-subject ${state.funSubject === f.id ? "selected" : ""}" data-action="fun-subject" data-subject="${f.id}">${f.label}</button>`).join("")}</div>` : ""}
-      ${bodyHtml}
+      <div class="fun-tabs" role="tablist">${tabs.map(t => `<button type="button" role="tab" aria-selected="${state.funTab === t.id}" class="fun-tab ${state.funTab === t.id ? "active" : ""}" data-action="fun-tab" data-tab="${t.id}">${window.NemGiaoDien.art(t.icon)}<span>${t.label}</span></button>`).join("")}</div>
+      ${state.funTab !== "games" ? `<div class="subject-picker"><span class="eyebrow">Lọc môn</span>${subjFilters.map(f => `<button type="button" class="exam-subject ${state.funSubject === f.id ? "selected" : ""}" data-action="fun-subject" data-subject="${f.id}">${f.label}</button>`).join("")}</div>` : ""}
+      ${state.funTab === "riddles" ? `<div class="subject-picker"><span class="eyebrow">Lọc loại</span>${[["all", "Tất cả"], ["Đố", "Đố vui"], ["Mẹo", "Mẹo"]].map(([id, label]) => `<button type="button" class="exam-subject ${state.funKind === id ? "selected" : ""}" aria-pressed="${state.funKind === id}" data-action="fun-kind" data-kind="${id}">${label}</button>`).join("")}</div>` : ""}
+      ${bodyHtml || ""}
     </section>`;
   }
 
@@ -696,7 +726,7 @@
       </div>` : "";
     return `<section class="periodic-view">
       <div class="view-back"><button type="button" class="back-button" data-action="home">← Quay lại hành trình</button><span>${matchedIds.size} / ${elements.length} nguyên tố đang khớp</span></div>
-      <div class="lesson-heading"><div><p class="eyebrow">TRA CỨU KHOA HỌC TỰ NHIÊN 7</p><h1>Bảng tuần hoàn các nguyên tố hóa học</h1><p>Bấm vào từng ô nguyên tố để xem số proton, chu kì, nhóm và phân loại kim loại / phi kim / khí hiếm.</p></div><span class="lesson-big-icon is-sci">⚛</span></div>
+      <div class="lesson-heading"><div><h1>Bảng tuần hoàn các nguyên tố hóa học</h1><p>Bấm vào từng ô nguyên tố để xem số proton, chu kì, nhóm và phân loại kim loại / phi kim / khí hiếm.</p></div></div>
       ${detail}
       <div class="periodic-toolbar">
         <input id="periodicSearch" class="periodic-search" type="search" placeholder="Tìm theo kí hiệu (O, Fe), tên (Carbon, Sắt) hoặc số hiệu (1–118)..." value="${escapeHtml(state.periodicQuery)}" autocomplete="off">
@@ -717,8 +747,8 @@
       const subjectsLabel = exam.subjectIds.length > 1 ? "Toán + Khoa học tự nhiên" : data.subjects.find(subject => subject.id === exam.subjectIds[0]).title;
       return `<article class="exam-card exam-tone-${index % 4}"><div class="exam-card-top"><span class="exam-index">${String(index + 1).padStart(2, "0")}</span><span class="exam-duration">${exam.duration}</span></div><p class="exam-category">${escapeHtml(exam.category)}</p><h2>${escapeHtml(exam.title)}</h2><p>${escapeHtml(exam.description)}</p><div class="exam-card-foot"><span>${subjectsLabel}${record ? ` · Đã làm ${record.attempts} lượt · tốt nhất ${record.bestPercent}%` : " · Chưa làm"}${mockRecord ? ` · Thi thử tốt nhất ${mockRecord.bestPercent}%` : ""}</span><div class="exam-card-actions"><button type="button" class="outline-button" data-action="mock-open" data-exam="${exam.id}">Thi thử ${window.NemMockExam.minutesFor(exam.count)} phút</button><button type="button" class="small-primary" data-action="start-exam" data-exam="${exam.id}">Luyện đề <span>→</span></button></div></div></article>`;
     }).join("");
-    return `<section class="exams-view"><div class="view-back"><button type="button" class="back-button" data-action="home">← Quay lại hành trình</button><span>${data.exams.length} bộ đề · ${allBank().length} câu hỏi</span></div><div class="exams-hero"><div><p class="eyebrow">ÔN TẬP MỖI NGÀY CÙNG NEM</p><h1>Mỗi ngày, một lượt vững kiến thức.</h1><p>Chọn đề theo môn, chương hoặc học kì. Mỗi lượt tự trộn câu từ ngân hàng ${allBank().length} câu; <b>Luyện đề</b> cho gợi ý và lời giải sau từng câu, <b>Thi thử</b> tính giờ và chỉ chấm khi nộp bài.</p></div><img src="${MASCOT_SRC}" alt="Nem đồng hành khi ôn tập" /></div>
-      <div class="subject-picker"><span class="eyebrow">LỌC BỘ ĐỀ</span>${filters.map(filter => `<button type="button" data-action="exam-filter" data-filter="${filter.id}" aria-pressed="${state.examFilter === filter.id}" class="exam-subject ${state.examFilter === filter.id ? "selected" : ""}">${filter.label}</button>`).join("")}</div>
+    return `<section class="exams-view"><div class="view-back"><button type="button" class="back-button" data-action="home">← Quay lại hành trình</button><span>${data.exams.length} bộ đề · ${allBank().length} câu hỏi</span></div><div class="exams-hero"><div><h1>Mỗi ngày, một lượt vững kiến thức.</h1><p>Chọn đề theo môn, chương hoặc học kì. Mỗi lượt tự trộn câu từ ngân hàng ${allBank().length} câu; <b>Luyện đề</b> cho gợi ý và lời giải sau từng câu, <b>Thi thử</b> tính giờ và chỉ chấm khi nộp bài.</p></div><img src="${MASCOT_SRC}" alt="Nem đồng hành khi ôn tập" /></div>
+      <div class="subject-picker"><span class="eyebrow">Lọc bộ đề</span>${filters.map(filter => `<button type="button" data-action="exam-filter" data-filter="${filter.id}" aria-pressed="${state.examFilter === filter.id}" class="exam-subject ${state.examFilter === filter.id ? "selected" : ""}">${filter.label}</button>`).join("")}</div>
       <div class="exam-grid">${cards || `<div class="empty-exams">Chưa có bộ đề trong mục này.</div>`}</div>
       <div class="exam-mix-note"><span>✦</span><div><strong>Câu hỏi và cách làm đa dạng</strong><p>Trắc nghiệm, đúng/sai, chọn nhiều đáp án, tính toán nhập số (nhận cả phân số và số thập phân). Tiếng Anh có thêm câu nghe, gõ từ, sắp xếp câu và bài đọc.</p></div></div></section>`;
   }
@@ -734,7 +764,7 @@
     const answered = run.checked;
     const total = run.items.length;
     const progressPercent = Math.round((run.index + (answered ? 1 : 0)) / total * 100);
-    const typeLabel = english.question.label(q) || { choice: "CHỌN MỘT ĐÁP ÁN", tf: "ĐÚNG HAY SAI?", multi: "CHỌN TẤT CẢ ĐÁP ÁN ĐÚNG", number: "NHẬP KẾT QUẢ" }[q.type];
+    const typeLabel = english.question.label(q) || { choice: "Chọn một đáp án", tf: "Đúng hay sai?", multi: "Chọn tất cả đáp án đúng", number: "Nhập kết quả" }[q.type];
     let controls = "";
     if (q.type === "number") {
       const isFrac = expectsFraction(q);
@@ -753,7 +783,7 @@
     const correct = answered && evaluateAnswer(q, run);
     const feedback = answered ? `<div class="feedback-box ${correct ? "is-correct" : "needs-review"}"><strong>${correct ? "Chính xác!" : "Mình cùng xem cách làm nhé."}</strong><p>${formatMathHtml(q.explanation)}</p>${!correct ? `<p class="answer-reveal"><b>Đáp án:</b> ${formatMathHtml(answerText(q))}</p>` : ""}</div>` : "";
     const hint = run.showHint && !answered ? `<div class="hint-box"><span>Gợi ý</span><div>${formatMathHtml(q.hint)}</div></div>` : "";
-    return `<section class="quiz-view"><div class="view-back"><button type="button" class="back-button" data-action="leave-quiz">← ${run.mode === "exam" ? "Thoát đề" : "Về hành trình"}</button><span class="quiz-context">${escapeHtml(q.subjectTitle)} ${q.unitTitle ? `· ${escapeHtml(q.unitTitle)}` : ""}</span></div><div class="quiz-progress-head"><div><p class="eyebrow">${run.mode === "exam" ? "PHIÊN KIỂM TRA" : run.mode === "daily" ? "THỬ THÁCH HẰNG NGÀY" : run.mode === "review" ? "LUYỆN LẠI" : "LUYỆN TẬP THEO CHỦ ĐỀ"}</p><h1>${escapeHtml(run.title)}</h1></div><span class="question-count">Câu <strong>${run.index + 1}</strong> / ${total}</span></div><div class="progress-track"><span style="width:${progressPercent}%"></span></div>
+    return `<section class="quiz-view"><div class="view-back"><button type="button" class="back-button" data-action="leave-quiz">← ${run.mode === "exam" ? "Thoát đề" : "Về hành trình"}</button>${music.buttonHtml()}<span class="quiz-context">${escapeHtml(q.subjectTitle)} ${q.unitTitle ? `· ${escapeHtml(q.unitTitle)}` : ""}</span></div><div class="quiz-progress-head"><div><p class="eyebrow">${run.mode === "exam" ? "Luyện đề" : run.mode === "daily" ? "Thử thách hằng ngày" : run.mode === "review" ? "Luyện lại" : "Luyện tập theo chủ đề"}</p><h1>${escapeHtml(run.title)}</h1></div><span class="question-count">Câu <strong>${run.index + 1}</strong> / ${total}</span></div><div class="progress-track"><span style="width:${progressPercent}%"></span></div>
       <div class="gd-play">${window.NemGiaoDien.mate(run, answered, correct)}<div class="quiz-card"><div class="question-topline"><span class="question-type">${typeLabel}</span><span class="level-tag">${escapeHtml(q.level || "Tổng hợp")}</span></div>${english.question.before(q)}<h2>${formatMathHtml(q.prompt)}</h2>${controls}${hint}${feedback}<div class="quiz-actions">${!answered ? `<button type="button" class="hint-button" data-action="toggle-hint">${run.showHint ? "Ẩn gợi ý" : "✦ Xem gợi ý"}</button><button type="button" class="primary-button" data-action="check-answer" ${canCheck(q, run) ? "" : "disabled"}>Chốt đáp án <span>→</span></button>` : `<button type="button" class="primary-button" data-action="next-question">${run.index === total - 1 ? "Xem kết quả" : "Câu tiếp theo"} <span>→</span></button>`}</div></div></div><div class="quiz-footline"><span>✦ Trả lời xong sẽ hiện lời giải từng bước.</span><span>${run.score} câu đúng tính đến lúc này</span></div></section>`;
   }
 
@@ -836,7 +866,7 @@
     const rate = percent(result.score, result.total);
     const title = rate >= 90 ? "Em làm thật xuất sắc!" : rate >= 70 ? "Tiến bộ rất rõ rồi!" : "Mỗi lần thử là thêm một lần hiểu.";
     const wrongList = result.wrong?.length ? `<details class="wrong-review"><summary>Xem lại ${result.wrong.length} câu cần ôn</summary><ul>${result.wrong.map(question => `<li><b>${escapeHtml(question.unitTitle)}:</b> ${formatMathHtml(question.prompt)}<br><span>${formatMathHtml(question.explanation)}</span></li>`).join("")}</ul></details>` : `<div class="perfect-note">Không có câu nào cần xem lại. Tuyệt lắm!</div>`;
-    return `<section class="result-view">${result.stars ? window.NemGiaoDien.confetti() : ""}<div class="view-back"><button type="button" class="back-button" data-action="home">← Về hành trình</button><span>Kết quả của em</span></div><div class="result-card"><div class="result-illustration"><img src="${MASCOT_SRC}" alt="Nem chúc mừng kết quả học tập" /></div><div class="result-copy"><p class="eyebrow">HOÀN THÀNH ${run.mode === "exam" ? "ĐỀ KIỂM TRA" : "CHẶNG HỌC"}</p><h1>${title}</h1><p class="result-summary">${escapeHtml(run.title)} · ${result.score}/${result.total} câu đúng</p><div class="score-ring" style="--score:${rate}%"><div><strong>${rate}%</strong><span>kết quả</span></div></div><div class="result-stars">${"★".repeat(result.stars || 0)}${"☆".repeat(3 - (result.stars || 0))}<span>${result.stars ? `+${result.stars} sao` : "Đạt từ 55% để nhận sao"}</span></div><div class="result-buttons">${run.mode === "level" ? `<button type="button" class="primary-button" data-action="open-lesson" data-unit="${run.items[0].unitId}">Về trang bài học</button>` : ""}<button type="button" class="${run.mode === "level" ? "outline-button" : "primary-button"}" data-action="retry-run">Làm lại lượt này</button><button type="button" class="outline-button" data-action="home">Về hành trình</button></div></div></div>${wrongList}</section>`;
+    return `<section class="result-view">${result.stars ? window.NemGiaoDien.confetti() : ""}<div class="view-back"><button type="button" class="back-button" data-action="home">← Về hành trình</button><span>Kết quả của em</span></div><div class="result-card"><div class="result-illustration"><img src="${MASCOT_SRC}" alt="Nem chúc mừng kết quả học tập" /></div><div class="result-copy"><p class="eyebrow">Đã làm xong ${run.mode === "exam" ? "đề kiểm tra" : "lượt luyện"}</p><h1>${title}</h1><p class="result-summary">${escapeHtml(run.title)} · ${result.score}/${result.total} câu đúng</p><div class="score-ring" style="--score:${rate}%"><div><strong>${rate}%</strong><span>kết quả</span></div></div><div class="result-stars">${"★".repeat(result.stars || 0)}${"☆".repeat(3 - (result.stars || 0))}<span>${result.stars ? `+${result.stars} sao` : "Đạt từ 55% để nhận sao"}</span></div><div class="result-buttons">${run.mode === "level" ? `<button type="button" class="primary-button" data-action="open-lesson" data-unit="${run.items[0].unitId}">Về trang bài học</button>` : ""}<button type="button" class="${run.mode === "level" ? "outline-button" : "primary-button"}" data-action="retry-run">Làm lại lượt này</button><button type="button" class="outline-button" data-action="home">Về hành trình</button></div></div></div>${wrongList}</section>`;
   }
 
   // Các câu có giá trị tuyệt đối trong ngân hàng Toán, dùng cho nút luyện ở sơ đồ tư duy.
@@ -946,7 +976,18 @@
     saveProgress(); state.page = "result"; render();
   }
 
+  const music = window.NemNhacNen.create({
+    isOn: () => progress.sound && progress.music,
+    toggle: () => {
+      // Âm thanh chung đang tắt mà em bật nhạc thì mở lại cả hai.
+      const turnOn = !(progress.sound && progress.music);
+      progress.music = turnOn;
+      if (turnOn) progress.sound = true;
+      saveProgress(); setHeader();
+    }
+  });
   const mockExam = window.NemMockExam.create({
+    musicButton: music.buttonHtml,
     appView, exams: data.exams, escapeHtml, formatMathHtml, evaluateAnswer, answerText, expectsFraction, render, english: english.question,
     pickQuestions: exam => mixRunAnswers(pickExamQuestions(exam)),
     showPage: () => { state.run = null; state.page = "mock"; render(); },
@@ -993,6 +1034,7 @@
     }
     else if (action === "open-fun") { state.page = "fun"; state.run = null; render(); }
     else if (action === "fun-tab") { state.funTab = button.dataset.tab; render(); }
+    else if (action === "fun-kind") { state.funKind = button.dataset.kind; render(); }
     else if (action === "fun-subject") { state.funSubject = button.dataset.subject; render(); }
     else if (action === "toggle-riddle") { const id = button.dataset.riddle; state.revealedRiddles[id] = !state.revealedRiddles[id]; if (state.revealedRiddles[id]) playTone("pop"); render(); }
     else if (action === "fun-game") { state.funGame = button.dataset.game; playTone("pop"); render(); }
@@ -1311,7 +1353,7 @@
     playSynth(result === "pop" ? "pop" : "complete");
   }
 
-  document.getElementById("soundToggle").addEventListener("click", () => { progress.sound = !progress.sound; saveProgress(); setHeader(); if (progress.sound) playTone("pop"); });
+  document.getElementById("soundToggle").addEventListener("click", () => { progress.sound = !progress.sound; saveProgress(); setHeader(); music.refresh(); if (progress.sound) playTone("pop"); });
   document.getElementById("installButton").addEventListener("click", async () => {
     if (installPrompt) { installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; setHeader(); }
     else document.getElementById("installDialog").showModal();

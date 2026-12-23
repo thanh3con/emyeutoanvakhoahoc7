@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="./so-do-tu-duy.css">
   <link rel="stylesheet" href="./tieng-anh.css">
   <link rel="stylesheet" href="./thi-nghiem.css">
+  <link rel="stylesheet" href="./nhac-nen.css">
   <link rel="stylesheet" href="./giao-dien.css">
   <title>Nem khám phá 7 · Toán, Khoa học tự nhiên & Tiếng Anh</title>
   <script defer src="./content.js"></script>
@@ -28,6 +29,7 @@
   <script defer src="./stage-exams.js"></script>
   <script defer src="./periodic-table.js"></script>
   <script defer src="./fun-hub.js"></script>
+  <script defer src="./tro-choi-ba-mon.js"></script>
   <script defer src="./mistakes.js"></script>
   <script defer src="./mock-exam.js"></script>
   <script defer src="./proof-data.js"></script>
@@ -56,6 +58,7 @@
   <script defer src="./giao-dien.js"></script>
   <script defer src="./tieng-anh-kho.js"></script>
   <script defer src="./tieng-anh.js"></script>
+  <script defer src="./nhac-nen.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
@@ -63,7 +66,7 @@
     <header class="topbar">
       <a class="brand" href="#home" data-nav="home" aria-label="Về trang chủ">
         <span class="brand-icon">N<span>✦</span></span>
-        <span class="brand-text"><small>GÓC HỌC CỦA NEM</small><strong>Khám phá 7</strong></span>
+        <span class="brand-text"><small>Góc học của Nem</small><strong>Khám phá 7</strong></span>
       </a>
       <nav class="top-nav" aria-label="Điều hướng chính">
         <button type="button" class="nav-link active" data-action="home">Hành trình</button>
@@ -84,7 +87,7 @@
   <dialog class="install-dialog" id="installDialog">
     <form method="dialog" class="dialog-card">
       <button class="dialog-close" value="close" aria-label="Đóng">×</button>
-      <p class="eyebrow">CÀI TRÊN IPAD / ĐIỆN THOẠI</p>
+      <p class="eyebrow">Cài trên iPad và điện thoại</p>
       <h2>Đưa Nem lên màn hình chính</h2>
       <ol><li>Mở trang này bằng Safari (iPad/iPhone) hoặc Chrome.</li><li>Chọn <strong>Chia sẻ</strong> → <strong>Thêm vào Màn hình chính</strong>.</li><li>Mở app một lần có mạng; các bài học sau đó có thể dùng ngoại tuyến.</li></ol>
       <button class="primary-button" value="close">Đã hiểu</button>
@@ -93,7 +96,7 @@
   <dialog class="install-dialog confirm-dialog" id="confirmDialog">
     <div class="dialog-card">
       <button class="dialog-close" type="button" id="confirmCancelX" aria-label="Đóng">×</button>
-      <p class="eyebrow">XÁC NHẬN RỜI BÀI</p>
+      <p class="eyebrow">Xác nhận rời bài</p>
       <h2>Rời lượt làm bài này?</h2>
       <p class="confirm-body">Điểm lượt này chưa được lưu hay cộng sao. Các câu em đã làm sai vẫn nằm trong sổ câu sai.</p>
       <div class="confirm-actions">
