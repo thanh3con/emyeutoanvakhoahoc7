@@ -1,0 +1,51 @@
+/* Sổ câu sai và chủ đề yếu */
+.review-home { margin-top: 34px; }
+.review-home .section-title { margin-bottom: 14px; }
+.review-strip { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 18px; padding: 18px 22px; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); }
+.review-count { min-width: 56px; color: var(--pink); font-size: 2.3rem; font-weight: 800; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; }
+.review-strip h3 { margin: 0 0 3px; font-size: 1rem; }
+.review-strip p { margin: 0; color: var(--muted); font-size: .82rem; line-height: 1.5; }
+.review-strip-actions, .weak-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+.review-home .small-primary, .mistakes-view .small-primary, .review-home .outline-button, .mistakes-view .outline-button { min-height: 44px; width: auto; margin: 0; }
+.weak-heading { margin: 26px 2px 12px; font-size: 1.12rem; }
+.weak-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; }
+.weak-card { display: flex; flex-direction: column; padding: 17px 18px; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); }
+.weak-card-top { display: flex; justify-content: space-between; align-items: baseline; color: var(--muted); font-size: .76rem; }
+.weak-card-top strong { color: var(--ink); font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.weak-card h3 { margin: 7px 0 4px; font-size: 1.02rem; }
+.weak-card p { flex: 1; margin: 0 0 11px; color: var(--muted); font-size: .82rem; }
+.weak-bar { height: 7px; margin-bottom: 14px; overflow: hidden; border-radius: 9px; background: var(--lilac-soft); }
+.weak-bar span { display: block; height: 100%; border-radius: inherit; background: var(--pink); }
+.weak-empty { margin: 0 2px; color: var(--muted); font-size: .88rem; line-height: 1.6; }
+.mistakes-view { padding: 8px 0 26px; }
+.mistakes-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 20px; }
+.mistakes-head h1 { margin: 6px 0; font-size: clamp(1.6rem, 3.4vw, 2.3rem); line-height: 1.15; }
+.mistakes-head p:not(.eyebrow) { margin: 0; color: var(--muted); font-size: .9rem; }
+.mistakes-head .primary-button { flex: none; margin: 0; }
+.mistake-group { margin-bottom: 11px; padding: 0 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); }
+.mistake-group[open] { padding-bottom: 18px; }
+.mistake-group > summary { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 14px; cursor: pointer; list-style: none; }
+.mistake-group > summary::-webkit-details-marker { display: none; }
+.mistake-group-name small { display: block; color: var(--muted); font-size: .74rem; }
+.mistake-badge { flex: none; padding: 5px 11px; border-radius: 20px; background: var(--pink-soft); color: #b3203f; font-size: .78rem; font-weight: 700; }
+.mistake-badge::after { content: " ▾"; }
+.mistake-group[open] .mistake-badge::after { content: " ▴"; }
+.mistake-group ul { margin: 0 0 15px; padding: 0; list-style: none; }
+.mistake-group li { padding: 13px 0; border-top: 1px solid var(--line); }
+.mistake-group li p { margin: 0; line-height: 1.6; }
+.mistake-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-top: 5px; color: var(--muted); font-size: .8rem; }
+.mistake-meta details[open] { flex-basis: 100%; }
+.mistake-meta summary { padding: 6px 0; color: var(--lilac-dark); font-weight: 700; cursor: pointer; }
+@media (max-width: 640px) {
+  .review-strip { grid-template-columns: auto 1fr; padding: 16px; }
+  .review-strip-actions { grid-column: 1 / -1; }
+  .mistakes-head { flex-direction: column; align-items: stretch; }
+}
+/* Thanh menu có thêm mục: giữ chữ trên một dòng, màn hình hẹp thì xuống hàng riêng và vuốt ngang được. */
+.top-nav .nav-link { flex: none; white-space: nowrap; }
+@media (max-width: 1280px) {
+  .topbar { flex-wrap: wrap; row-gap: 8px; }
+  .top-nav { order: 3; width: 100%; min-height: 46px; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+  .top-nav::-webkit-scrollbar { display: none; }
+}
+.mistake-tf { color: var(--muted); font-size: .76rem; font-weight: 700; }

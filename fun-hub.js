@@ -27,8 +27,8 @@
         subject: "science",
         tag: "Hóa học · Lịch sử",
         title: "Giấc mơ vẽ nên Bảng tuần hoàn của Mendeleev",
-        summary: "Nhà hóa học người Nga Dmitri Mendeleev từng loay hoay nhiều ngày xếp 65 nguyên tố lên các tấm thẻ bài, rồi bất ngờ thấy toàn bộ bố cục hiện ra trong giấc mơ.",
-        detail: "Tỉnh dậy, ông chép ngay ra giấy và thậm chí mạnh dạn để trống các ô cho những nguyên tố chưa được tìm thấy — rồi dự đoán chính xác tính chất của chúng trước khi nhân loại phát hiện ra hàng chục năm sau!",
+        summary: "Nhà hóa học người Nga Dmitri Mendeleev từng loay hoay nhiều ngày xếp 63 nguyên tố lên các tấm thẻ bài, rồi bất ngờ thấy toàn bộ bố cục hiện ra trong giấc mơ.",
+        detail: "Tỉnh dậy, ông chép ngay ra giấy và thậm chí mạnh dạn để trống các ô cho những nguyên tố chưa được tìm thấy — rồi dự đoán chính xác tính chất của chúng trước khi chúng lần lượt được phát hiện trong những năm sau đó! (Chuyện giấc mơ là giai thoại được kể lại.)",
         lessonUnit: "s-atoms",
         lessonLabel: "Gắn với bài: Nguyên tử & bảng tuần hoàn"
       },
@@ -47,8 +47,8 @@
         subject: "math",
         tag: "Toán học · Số học kì diệu",
         title: "Hằng số hố đen 6174 của Kaprekar",
-        summary: "Chọn bất kì số có 4 chữ số nào (không giống hệt nhau cả 4 chữ số), lấy số lớn nhất trừ số nhỏ nhất lặp lại — tối đa 7 bước luôn rơi vào 6174!",
-        detail: "Ví dụ chọn 2026: 6220 − 0226 = 5994 → 9954 − 4599 = 5355 → ... → 6174. Từ đó 7641 − 1467 = 6174 mãi mãi! Bạn có thể thử ngay ở trò chơi nhỏ trong tab Mẹo giải nhanh & Đố vui.",
+        summary: "Chọn bất kì số có 4 chữ số nào (không giống hệt nhau cả 4 chữ số), ghép các chữ số thành số lớn nhất và số nhỏ nhất rồi trừ, lặp lại — tối đa 7 bước luôn rơi vào 6174!",
+        detail: "Ví dụ chọn 2026: 6220 − 0226 = 5994 → 9954 − 4599 = 5355 → ... → 6174. Từ đó 7641 − 1467 = 6174 mãi mãi! Bạn có thể thử ngay ở trò chơi nhỏ trong tab Trò chơi tương tác.",
         lessonUnit: "m-real",
         lessonLabel: "Gắn với bài: Số thực & quy luật"
       },
@@ -332,7 +332,7 @@
         badge: "Vật lí · Tốc độ & An toàn",
         title: "Chạy xe 60 km/h — chỉ 2 giây lơ đãng xe đã lao đi bao xa?",
         scenario: "Nhiều người nghĩ liếc điện thoại 2 giây khi đi xe không đáng kể, nhưng phép tính vật lí sẽ khiến bạn giật mình.",
-        scienceLink: "Đổi 60 km/h = 60/3,6 ≈ 16,7 m/s. Chỉ trong 2 giây mất tập trung, xe đã di chuyển hơn 33 mét (dài hơn 2 chiếc xe buýt) trước khi kịp đạp phanh!",
+        scienceLink: "Đổi 60 km/h = 60 : 3,6 ≈ 16,7 m/s. Chỉ trong 2 giây mất tập trung, xe đã di chuyển hơn 33 mét (dài hơn 2 chiếc xe buýt) trước khi kịp đạp phanh!",
         takeaway: "Luôn giữ khoảng cách an toàn tối thiểu và áp dụng quy tắc '3 giây' trên đường lớn."
       },
       {
@@ -395,7 +395,7 @@
         badge: "Toán 7 · Thống kê",
         title: "Đọc biểu đồ quảng cáo không bị 'đánh lừa' thị giác",
         scenario: "Một biểu đồ cột quảng cáo cho thấy cột sản phẩm A cao gấp 3 lần sản phẩm B, dù thực tế điểm đánh giá chỉ là 92 so với 88.",
-        scienceLink: "Khi trục đứng bị cắt bỏ phần dưới (bắt đầu từ 85 thay vì 0), chênh lệch nhỏ 4 điểm bị phóng đại thị giác thành gấp 3 lần.",
+        scienceLink: "Khi trục đứng bị cắt bỏ phần dưới (bắt đầu từ 86 thay vì 0), hai cột chỉ còn cao 6 và 2 phần, nên chênh lệch nhỏ 4 điểm trông như gấp 3 lần.",
         takeaway: "Luôn nhìn kĩ gốc trục số, đơn vị đo và cỡ mẫu khảo sát trước khi tin một biểu đồ!"
       },
       {

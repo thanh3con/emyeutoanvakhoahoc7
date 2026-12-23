@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 680" role="img" aria-labelledby="title desc">
+  <title id="title">Nem, chibi người bạn khám phá</title><desc id="desc">Bạn nữ tóc đen, mặc áo hồng, quần kẻ đỏ và giày xanh sáng, cầm sổ khoa học.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e8e8ff"/><stop offset="1" stop-color="#fff0e5"/></linearGradient>
+    <linearGradient id="shirt" x1="0" x2="1" y2="1"><stop stop-color="#f9b5c0"/><stop offset="1" stop-color="#e88fa3"/></linearGradient>
+    <clipPath id="pantsL"><path d="M192 476h66l-10 125q-27 26-58 2z"/></clipPath><clipPath id="pantsR"><path d="M263 476h67l11 127q-31 25-60-2z"/></clipPath>
+  </defs>
+  <circle cx="260" cy="330" r="300" fill="url(#bg)"/>
+  <circle cx="76" cy="162" r="24" fill="#fff" opacity=".8"/><circle cx="433" cy="254" r="15" fill="#fff" opacity=".75"/><path d="M79 415l8 18 20 3-15 13 4 20-17-10-17 10 4-20-15-13 20-3z" fill="#f4c969"/><path d="M415 102l8 18 20 3-15 13 4 20-17-10-17 10 4-20-15-13 20-3z" fill="#f4c969"/>
+  <!-- legs and checked trousers inspired by Nem's reference photo -->
+  <path d="M192 476h66l-10 125q-27 26-58 2zM263 476h67l11 127q-31 25-60-2z" fill="#a4324b" stroke="#422d3a" stroke-width="7" stroke-linejoin="round"/>
+  <g clip-path="url(#pantsL)" opacity=".8" stroke="#f6bec0" stroke-width="5"><path d="M178 505h83M176 531h82M174 557h80M171 583h82M206 470v143M232 470v143"/></g>
+  <g clip-path="url(#pantsR)" opacity=".8" stroke="#f6bec0" stroke-width="5"><path d="M254 505h90M254 531h91M253 557h94M253 583h95M279 470v143M307 470v143"/></g>
+  <!-- shoes -->
+  <path d="M182 592q28 12 65-1l12 20q5 19-14 25h-72q-16-7-5-24zM282 593q29 12 65-1l16 21q5 18-14 25h-72q-15-9-4-25z" fill="#d8ed94" stroke="#422d3a" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M185 620h69M291 621h70" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M207 603l16 10m88-10 16 10" stroke="#4a8ba1" stroke-width="6" stroke-linecap="round"/>
+  <!-- arms and sleeves -->
+  <path d="M191 337q-42-16-68 10l-42 55q-12 18 5 31 16 11 31-5l62-47z" fill="url(#shirt)" stroke="#422d3a" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M105 395l27 22-16 20q-18 15-34-2-10-15 4-30z" fill="#ffd8bc" stroke="#422d3a" stroke-width="7"/>
+  <path d="M322 340q37-28 58-8 15 14 7 32l-28 52q-8 18-26 11-18-7-11-27l16-35-33 21z" fill="url(#shirt)" stroke="#422d3a" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M359 404l25 10 7 23q0 19-18 20-17 0-19-18l-4-19z" fill="#ffd8bc" stroke="#422d3a" stroke-width="7"/>
+  <!-- body -->
+  <path d="M175 325q83-39 163 6l10 158q-83 41-188 0z" fill="url(#shirt)" stroke="#422d3a" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M228 353q29-14 58 0l-8 33q-22 17-43 0z" fill="#ffdde2" opacity=".8"/>
+  <path d="M259 388v53m-22-27h44" stroke="#fff4f4" stroke-width="6" stroke-linecap="round"/>
+  <path d="M196 444q63 20 119 0" fill="none" stroke="#d77f91" stroke-width="5"/>
+  <!-- oversized head -->
+  <path d="M159 161q0-117 105-121 105 4 105 121v104q0 97-105 100-105-3-105-100z" fill="#ffd8bc" stroke="#422d3a" stroke-width="8"/>
+  <!-- long black hair silhouette -->
+  <path d="M153 223q-26-163 107-183 149 1 117 197l-15 98q-21 22-42 4l-9-105q-47 27-129 6l-9 104q-21 19-40-5z" fill="#171a2b" stroke="#422d3a" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M160 198q-1-125 104-134 105 4 106 124l-36-20-10-42q-54 37-140 27l-10 41z" fill="#171a2b"/>
+  <path d="M175 207q4-59 31-85 4 45 0 75m63-74q2 42-2 82m34-91q19 24 23 79" fill="none" stroke="#343346" stroke-width="7" stroke-linecap="round"/>
+  <!-- face -->
+  <ellipse cx="217" cy="252" rx="12" ry="17" fill="#282236"/><ellipse cx="305" cy="252" rx="12" ry="17" fill="#282236"/><circle cx="221" cy="246" r="4" fill="#fff"/><circle cx="309" cy="246" r="4" fill="#fff"/>
+  <path d="M202 222q15-11 29-1m59 0q15-10 29 1" fill="none" stroke="#302537" stroke-width="6" stroke-linecap="round"/>
+  <ellipse cx="194" cy="279" rx="14" ry="8" fill="#f69da7" opacity=".7"/><ellipse cx="329" cy="279" rx="14" ry="8" fill="#f69da7" opacity=".7"/>
+  <path d="M241 291q19 18 39 0" fill="none" stroke="#bd6972" stroke-width="6" stroke-linecap="round"/>
+  <!-- little notebook, to signal school exploration -->
+  <g transform="rotate(-9 119 354)"><rect x="78" y="310" width="77" height="94" rx="12" fill="#fffdf8" stroke="#47425d" stroke-width="6"/><path d="M93 336h48m-48 17h39m-39 17h46" stroke="#a9addb" stroke-width="5" stroke-linecap="round"/><circle cx="138" cy="386" r="8" fill="#e98fa3"/><path d="M122 308v98" stroke="#f2b54e" stroke-width="6"/></g>
+  <text x="260" y="665" text-anchor="middle" fill="#453f66" font-family="system-ui,sans-serif" font-size="23" font-weight="800">NEM · NGƯỜI BẠN KHÁM PHÁ</text>
+</svg>
