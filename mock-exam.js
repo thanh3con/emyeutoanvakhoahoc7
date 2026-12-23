@@ -109,6 +109,7 @@ window.NemMockExam = (() => {
     function isAnswered(index) {
       const answer = run.answers[index];
       const question = run.items[index];
+      if (ctx.english.isOwn(question)) return ctx.english.isAnswered(question, answer);
       if (question.type === "number") return Boolean(answer.textAnswer.trim());
       if (question.type === "multi") return Array.isArray(answer.selected) && answer.selected.length > 0;
       return Number.isInteger(answer.selected);
@@ -163,7 +164,7 @@ window.NemMockExam = (() => {
         const answer = run.answers[run.index];
         if (action === "mock-answer") {
           const picked = Number(button.dataset.answer);
-          if (run.items[run.index].type === "multi") {
+          if (["multi", "order"].includes(run.items[run.index].type)) {
             const current = answer.selected || [];
             answer.selected = current.includes(picked) ? current.filter(item => item !== picked) : [...current, picked];
           } else answer.selected = picked;
@@ -223,11 +224,13 @@ window.NemMockExam = (() => {
       const question = run.items[run.index];
       const answer = run.answers[run.index];
       const total = run.items.length;
-      const typeLabel = { choice: "CHỌN MỘT ĐÁP ÁN", tf: "ĐÚNG HAY SAI?", multi: "CHỌN TẤT CẢ ĐÁP ÁN ĐÚNG", number: "NHẬP KẾT QUẢ" }[question.type];
+      const typeLabel = ctx.english.label(question) || { choice: "CHỌN MỘT ĐÁP ÁN", tf: "ĐÚNG HAY SAI?", multi: "CHỌN TẤT CẢ ĐÁP ÁN ĐÚNG", number: "NHẬP KẾT QUẢ" }[question.type];
       let controls = "";
       if (question.type === "number") {
         const fraction = ctx.expectsFraction(question);
         controls = `<div class="number-answer"><label for="mockNumberInput">Đáp án của em${fraction ? " (nhập phân số như 3/5 hoặc số thập phân)" : ""}</label><div><button type="button" class="minus-key" data-action="toggle-minus" aria-label="Thêm hoặc bỏ dấu trừ">+/−</button><input id="mockNumberInput" inputmode="${fraction ? "text" : "decimal"}" autocomplete="off" placeholder="${fraction ? "Ví dụ: 3/5 hoặc 0,6" : "Ví dụ: 12 hoặc 1,5"}" value="${escapeHtml(answer.textAnswer)}"><span>${question.unit ? escapeHtml(question.unit) : ""}</span></div></div>`;
+      } else if (ctx.english.isOwn(question)) {
+        controls = ctx.english.controls(question, answer, { inputId: "mockNumberInput", action: "mock-answer", disabled: false });
       } else {
         const multi = question.type === "multi";
         controls = `<div class="answer-options ${question.type === "tf" ? "tf-options" : ""} ${multi ? "multi-options" : ""}">${question.options.map((option, index) => {
@@ -239,7 +242,7 @@ window.NemMockExam = (() => {
       const last = run.index === total - 1;
       return `<section class="quiz-view mock-view">${headTemplate()}
         <div class="quiz-card mock-card"><div class="question-topline"><span class="question-type">CÂU ${run.index + 1}/${total} · ${typeLabel}</span><button type="button" class="mock-flag ${answer.flagged ? "is-on" : ""}" data-action="mock-flag" aria-pressed="${answer.flagged}">${answer.flagged ? "★ Đã đánh dấu" : "☆ Xem lại sau"}</button></div>
-        <h2>${formatMathHtml(question.prompt)}</h2>${controls}
+        ${ctx.english.before(question)}<h2>${formatMathHtml(question.prompt)}</h2>${controls}
         <div class="quiz-actions"><button type="button" class="outline-button" data-action="mock-go" data-index="${run.index - 1}" ${run.index === 0 ? "disabled" : ""}>← Câu trước</button>${last ? `<button type="button" class="primary-button" data-action="mock-confirm">Nộp bài</button>` : `<button type="button" class="primary-button" data-action="mock-go" data-index="${run.index + 1}">Câu tiếp <span>→</span></button>`}</div></div>
         <nav class="mock-map" aria-label="Danh sách câu hỏi">${cells}</nav></section>`;
     }
@@ -257,6 +260,7 @@ window.NemMockExam = (() => {
       if (!isAnswered(index)) return "Bỏ trống";
       const question = run.items[index];
       const answer = run.answers[index];
+      if (ctx.english.isOwn(question)) return ctx.english.given(question, answer);
       if (question.type === "number") return `${answer.textAnswer.trim()}${question.unit ? ` ${question.unit}` : ""}`;
       if (question.type === "multi") return [...answer.selected].sort((a, b) => a - b).map(item => question.options[item]).join("; ");
       return question.options[answer.selected];

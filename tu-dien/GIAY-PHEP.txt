@@ -1,0 +1,33 @@
+NGUỒN VÀ GIẤY PHÉP CỦA KHO TỪ ĐIỂN MỞ RỘNG
+
+Thư mục này chỉ chứa dữ liệu từ điển lấy từ các nguồn mở, để riêng khỏi phần tự soạn của app.
+Mọi tệp đã được lọc bớt mục từ, bỏ từ không hợp với học sinh và đổi định dạng ngày 23/12/2026.
+Ai chép lại thư mục này cần giữ nguyên tệp này và theo giấy phép của từng tệp.
+
+1. tu-1.js và vi-du-*.js: nghĩa thông dụng và câu ví dụ
+   Lấy từ phần "nghĩa thông dụng" của EVE dictionary 2026.12 (quangnd159),
+   https://github.com/quangnd159/eve-dictionary
+   Phần này do AI (Claude) viết dựa trên Wiktionary (CC BY-SA 4.0) và Free Vietnamese Dictionary Project
+   (GPL-2.0), phát hành cùng bộ dữ liệu EVE. Vì là nội dung AI viết nên có thể còn chỗ sai.
+   Phiên âm: Wiktionary (CC BY-SA 4.0) và CMUdict (BSD-2-Clause, Carnegie Mellon University).
+
+2. tu-2.js: nghĩa của Free Vietnamese Dictionary Project
+   Copyright (C) 1997-2003 The Free Vietnamese Dictionary Project, Hồ Ngọc Đức và cộng sự.
+   http://www.informatik.uni-leipzig.de/~duc/Dict/ ; https://sourceforge.net/projects/ovdp/
+   Giấy phép GNU GPL phiên bản 2, toàn văn ở tệp GPL-2.0.txt. Không kèm bảo đảm nào.
+   Tệp tu-2.js chính là dạng nguồn, đọc và sửa được trực tiếp.
+
+3. tu-3.js: phiên âm, độ thông dụng và nghĩa bổ sung
+   Wiktionary tiếng Anh và tiếng Việt, các tác giả Wiktionary, https://en.wiktionary.org , https://vi.wiktionary.org
+   Độ thông dụng: wordfreq (Robyn Speer), https://github.com/rspeer/wordfreq
+   Phiên âm bổ sung: CMUdict (BSD-2-Clause).
+   Giấy phép CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/deed.vi
+
+CMUdict: Copyright (C) 1993-2015 Carnegie Mellon University. All rights reserved.
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the
+following conditions are met: 1. Redistributions of source code must retain the above copyright notice, this list of
+conditions and the following disclaimer. 2. Redistributions in binary form must reproduce the above copyright notice,
+this list of conditions and the following disclaimer in the documentation and/or other materials provided with the
+distribution. THIS SOFTWARE IS PROVIDED BY CARNEGIE MELLON UNIVERSITY "AS IS" AND ANY EXPRESSED OR IMPLIED WARRANTIES
+ARE DISCLAIMED. IN NO EVENT SHALL CARNEGIE MELLON UNIVERSITY NOR ITS EMPLOYEES BE LIABLE FOR ANY DAMAGES ARISING IN ANY
+WAY OUT OF THE USE OF THIS SOFTWARE.

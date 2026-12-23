@@ -89,10 +89,8 @@
 
   // Tình huống đời sống và thí nghiệm tại nhà (KHTN).
   const lifeHtml = (unitId, life, format) => life?.length ? fold(`${unitId}/life`, "Đời sống", "Gặp ở đâu trong đời sống?", life.map(item => `<div class="lt-life"><b class="lt-no">${format(item.where)}</b><p>${format(item.what)}</p><p class="lt-why"><b>Vì sao?</b> ${format(item.why)}</p></div>`).join("")) : "";
-  const homeHtml = (unitId, home, format, list) => home?.length ? fold(`${unitId}/home`, "Thí nghiệm", "Thử làm ở nhà", `<p>Xin phép người lớn trước khi làm. Đọc hết phần an toàn rồi mới bắt đầu. Không có đủ đồ thì em đọc phần kết quả vẫn hiểu bài.</p>${home.map((item, i) => {
-    const key = `${unitId}/home/${i}`;
-    return `<article class="lt-exercise"><h3>${i + 1}. ${format(item.name)} <span class="lt-time">${format(item.time)}</span></h3><p class="lt-safe"><b>An toàn:</b> ${format(item.safe)}</p><div><b>Cần có</b><ul>${list(item.need)}</ul></div><div><b>Cách làm</b><ol>${list(item.steps)}</ol></div><p class="lt-guess"><b>Em đoán xem:</b> ${format(item.guess)}</p><details class="lt-check" data-lt-key="${key}" ${isOpen(key, false)}><summary>Xem kết quả và giải thích</summary><p><b>Kết quả:</b> ${format(item.result)}</p><p><b>Vì sao?</b> ${format(item.why)}</p></details></article>`;
-  }).join("")}`) : "";
+  // Thí nghiệm ở nhà có trang riêng (thi-nghiem.js), trong bài học chỉ đặt một nút dẫn sang.
+  const labLink = unitId => window.NemThiNghiem?.link(unitId) || "";
 
   function html(unitId, baseFormat = escape) {
     const data = store[unitId];
@@ -110,7 +108,7 @@
     }).join("");
     const mistakes = data.mistakes.map(item => `<li><p class="lt-wrong"><b>Sai:</b> ${format(item.wrong)}</p><p class="lt-right"><b>Đúng:</b> ${format(item.right)}</p><p>${format(item.why)}</p></li>`).join("");
     return `<section class="lt-section" aria-label="Học lại từ đầu"><p class="eyebrow">DÀNH CHO BẠN CẦN HỌC CHẬM MÀ CHẮC</p><h2>Học lại từ đầu, từng bài một</h2>
-      <div class="lt-before"><b>Trước khi học, em cần nhớ</b><ul>${list(data.before)}</ul></div>${lessons}${typesHtml(unitId, data.types, format, list)}${exercisesHtml(unitId, format, list)}${lifeHtml(unitId, data.life, format)}${homeHtml(unitId, data.home, format, list)}
+      <div class="lt-before"><b>Trước khi học, em cần nhớ</b><ul>${list(data.before)}</ul></div>${lessons}${typesHtml(unitId, data.types, format, list)}${exercisesHtml(unitId, format, list)}${lifeHtml(unitId, data.life, format)}${labLink(unitId)}
       <div class="lt-mistakes"><b>Những lỗi hay gặp</b><ul>${mistakes}</ul></div></section>`;
   }
 
@@ -121,5 +119,5 @@
     if (event.target.open) { opened.add(key); opened.delete(`${key}:closed`); } else { opened.delete(key); opened.add(`${key}:closed`); }
   }, true);
 
-  window.NemLyThuyet = { html, figures: Object.keys(figures) };
+  window.NemLyThuyet = { html, figure: figureHtml, figures: Object.keys(figures) };
 })();

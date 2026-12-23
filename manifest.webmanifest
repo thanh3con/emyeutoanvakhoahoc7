@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Nem khám phá 7 — Toán & Khoa học tự nhiên",
+  "name": "Nem khám phá 7 — Toán, Khoa học tự nhiên & Tiếng Anh",
   "short_name": "Nem khám phá 7",
-  "description": "Học Toán và Khoa học tự nhiên lớp 7 qua hình minh họa, slide tương tác và bài tập.",
+  "description": "Học Toán, Khoa học tự nhiên và Tiếng Anh lớp 7 qua hình minh họa, sơ đồ tư duy, truyện song ngữ và bài tập.",
   "lang": "vi",
   "start_url": "./",
   "scope": "./",

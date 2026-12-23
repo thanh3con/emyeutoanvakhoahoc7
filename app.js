@@ -2,6 +2,7 @@
   "use strict";
   const data = window.GRADE7;
   const mistakes = window.NEM_MISTAKES;
+  const english = window.NemTiengAnh;
   const appView = document.getElementById("appView");
   const STORAGE = "nem-kham-pha-7-progress-v1";
   const MASCOT_SRC = "./assets/nem-chibi.png";
@@ -20,6 +21,9 @@
     periodicFamily: "all",
     periodicCoreOnly: false,
     selectedElementZ: 1,
+    mapId: "",
+    storyId: "",
+    dictQuery: "",
     funTab: "games",
     funGame: "math-sprint",
     funSubject: "all",
@@ -71,7 +75,7 @@
   }
 
   function formatMathHtml(value) {
-    let s = escapeHtml(value);
+    let s = english.allowTags(escapeHtml(value));
     // 1. Replace Unicode fractions like ¾, ⅔
     s = s.replace(/([−-])?([½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞])/g, (_, sign, ch) => {
       const pair = UNICODE_FRACS[ch];
@@ -112,6 +116,7 @@
   // Trộn vị trí các lựa chọn của một câu; correctSlot (nếu có) là vị trí dành cho đáp án đúng.
   // Trả về bản sao, không sửa ngân hàng câu hỏi gốc.
   function mixOptions(question, correctSlot = null) {
+    if (question.type === "order") return english.question.mix(question);
     if (question.type !== "choice" && question.type !== "multi") return question;
     let order = shuffle(question.options.map((_, index) => index));
     if (question.type === "choice" && correctSlot !== null) {
@@ -190,12 +195,15 @@
   function render() {
     document.body.dataset.page = state.page;
     // Đổi trang thì về đầu trang; vẽ lại cùng trang thì giữ nguyên chỗ đang xem.
-    const pageKey = `${state.page}:${state.page === "lesson" ? state.unitId : ""}`;
+    const pageKey = `${state.page}:${state.page === "lesson" ? state.unitId : state.page === "mindmap" ? state.mapId : state.page === "story" ? state.storyId : ""}`;
     if (shownPage && shownPage !== pageKey) window.scrollTo(0, 0);
     shownPage = pageKey;
+    english.leave();
     if (state.page !== "mock") mockExam.reset();
     setHeader();
     if (state.page === "home") appView.innerHTML = homeTemplate();
+    else if (state.page === "lesson" && selectedUnit()?.english) mountEnglish("unit");
+    else if (["stories", "story", "dict", "tenses", "tense", "verbs"].includes(state.page)) mountEnglish(state.page);
     else if (state.page === "lesson") appView.innerHTML = lessonTemplate();
     else if (state.page === "quiz" || state.page === "exam") appView.innerHTML = quizTemplate();
     else if (state.page === "exams") appView.innerHTML = examsTemplate();
@@ -205,6 +213,8 @@
     else if (state.page === "fun") appView.innerHTML = funTemplate();
     else if (state.page === "result") appView.innerHTML = resultTemplate();
     else if (state.page === "proofs") mountProofs();
+    else if (state.page === "labs") window.NemThiNghiem.mount(appView, { data, unitId: state.labUnit, format: formatMathHtml });
+    else if (state.page === "mindmap") window.NemSoDo.mount(appView, { data, subject: selectedSubject(), mapId: state.mapId, format: formatMathHtml, absCount: absQuestions().length });
     appView.focus({ preventScroll: true });
   }
 
@@ -214,6 +224,10 @@
       playTone,
       addStars: count => { progress.stars += count; saveProgress(); setHeader(); }
     });
+  }
+
+  function mountEnglish(kind) {
+    english.mount(appView, kind, { unitId: state.unitId, storyId: state.storyId, tenseId: state.tenseId, query: state.dictQuery, levels: progress.englishLevels || {}, tone: playTone });
   }
 
   function homeTemplate() {
@@ -241,6 +255,7 @@
       <div class="lesson-heading"><div><p class="eyebrow">${escapeHtml(unit.chapter)}</p><h1>${escapeHtml(unit.title)}</h1><p>${formatMathHtml(unit.goal)}</p></div><span class="lesson-big-icon ${selectedSubject().id === "science" ? "is-sci" : "is-math"}">${escapeHtml(unit.icon)}</span></div>
       <div class="slide-layout"><aside class="slide-aside"><div class="slide-aside-top"><span class="eyebrow">SLIDE TƯƠNG TÁC</span><span>${state.slide + 1} / ${unit.slides.length}</span></div><div class="slide-steps">${steps}</div><h2>${formatMathHtml(slide.title)}</h2><p>${formatMathHtml(slide.text)}</p><span class="slide-label">${formatMathHtml(slide.label)}</span><div class="slide-controls"><button type="button" class="circle-button" data-action="slide-prev" ${state.slide === 0 ? "disabled" : ""} aria-label="Slide trước">←</button><button type="button" class="circle-button next" data-action="slide-next" ${state.slide === unit.slides.length - 1 ? "disabled" : ""} aria-label="Slide tiếp">→</button></div></aside><div class="visual-stage" data-step="${state.slide}"><div class="visual-stage-head"><span class="visual-stage-label">${escapeHtml(unit.title)}</span><span class="visual-step-pill">Bước ${state.slide + 1}/${unit.slides.length} · ${escapeHtml(slide.label)}</span></div>${visualFor(unit, state.slide)}<div class="visual-caption">${formatMathHtml(slide.title)} — dùng nút mũi tên để chuyển bước.</div></div></div>
       <div class="remember-card"><span class="remember-mark">✓</span><div><p class="eyebrow">NEM NHẮC NHẸ</p><p>${formatMathHtml(unit.remember)}</p></div></div>
+      ${window.NemSoDo?.link(unit.id) || ""}
       ${window.NemLyThuyet?.html(unit.id, formatMathHtml) || ""}
       <section class="knowledge-section"><div class="knowledge-heading"><div><p class="eyebrow">ÔN TẬP TỪNG BƯỚC</p><h2>Kiến thức chi tiết & cách làm</h2></div><span>${theory.concepts.length} ý trọng tâm · ví dụ giải mẫu</span></div><p class="knowledge-intro">${formatMathHtml(theory.intro)}</p><div class="knowledge-grid">
         <article class="knowledge-card core-card"><div class="knowledge-card-title"><span>01</span><h3>Hiểu và nhớ</h3></div><ul>${concepts}</ul></article>
@@ -693,7 +708,7 @@
   }
 
   function examsTemplate() {
-    const filters = [{ id: "all", label: "Tất cả bộ đề" }, { id: "stage", label: "Giữa kì & cuối kì" }, { id: "math", label: "Toán" }, { id: "science", label: "Khoa học tự nhiên" }, { id: "mixed", label: "Liên môn" }];
+    const filters = [{ id: "all", label: "Tất cả bộ đề" }, { id: "stage", label: "Giữa kì & cuối kì" }, { id: "math", label: "Toán" }, { id: "science", label: "Khoa học tự nhiên" }, { id: "english", label: "Tiếng Anh" }, { id: "mixed", label: "Liên môn" }];
     const visibleExams = data.exams.filter(exam => state.examFilter === "all" || (state.examFilter === "stage" ? Boolean(exam.stage) : state.examFilter === "mixed" ? exam.subjectIds.length > 1 : exam.subjectIds.length === 1 && exam.subjectIds[0] === state.examFilter));
     const history = progress.examAttempts || {};
     const cards = visibleExams.map((exam, index) => {
@@ -705,7 +720,7 @@
     return `<section class="exams-view"><div class="view-back"><button type="button" class="back-button" data-action="home">← Quay lại hành trình</button><span>${data.exams.length} bộ đề · ${allBank().length} câu hỏi</span></div><div class="exams-hero"><div><p class="eyebrow">ÔN TẬP MỖI NGÀY CÙNG NEM</p><h1>Mỗi ngày, một lượt vững kiến thức.</h1><p>Chọn đề theo môn, chương hoặc học kì. Mỗi lượt tự trộn câu từ ngân hàng ${allBank().length} câu; <b>Luyện đề</b> cho gợi ý và lời giải sau từng câu, <b>Thi thử</b> tính giờ và chỉ chấm khi nộp bài.</p></div><img src="${MASCOT_SRC}" alt="Nem đồng hành khi ôn tập" /></div>
       <div class="subject-picker"><span class="eyebrow">LỌC BỘ ĐỀ</span>${filters.map(filter => `<button type="button" data-action="exam-filter" data-filter="${filter.id}" aria-pressed="${state.examFilter === filter.id}" class="exam-subject ${state.examFilter === filter.id ? "selected" : ""}">${filter.label}</button>`).join("")}</div>
       <div class="exam-grid">${cards || `<div class="empty-exams">Chưa có bộ đề trong mục này.</div>`}</div>
-      <div class="exam-mix-note"><span>✦</span><div><strong>Câu hỏi và cách làm đa dạng</strong><p>Trắc nghiệm, đúng/sai, chọn nhiều đáp án, tính toán nhập số (hỗ trợ cả phân số và số thập phân), câu nhận biết–thông hiểu–vận dụng.</p></div></div></section>`;
+      <div class="exam-mix-note"><span>✦</span><div><strong>Câu hỏi và cách làm đa dạng</strong><p>Trắc nghiệm, đúng/sai, chọn nhiều đáp án, tính toán nhập số (nhận cả phân số và số thập phân). Tiếng Anh có thêm câu nghe, gõ từ, sắp xếp câu và bài đọc.</p></div></div></section>`;
   }
 
   function expectsFraction(question) {
@@ -719,11 +734,13 @@
     const answered = run.checked;
     const total = run.items.length;
     const progressPercent = Math.round((run.index + (answered ? 1 : 0)) / total * 100);
-    const typeLabel = { choice: "CHỌN MỘT ĐÁP ÁN", tf: "ĐÚNG HAY SAI?", multi: "CHỌN TẤT CẢ ĐÁP ÁN ĐÚNG", number: "NHẬP KẾT QUẢ" }[q.type];
+    const typeLabel = english.question.label(q) || { choice: "CHỌN MỘT ĐÁP ÁN", tf: "ĐÚNG HAY SAI?", multi: "CHỌN TẤT CẢ ĐÁP ÁN ĐÚNG", number: "NHẬP KẾT QUẢ" }[q.type];
     let controls = "";
     if (q.type === "number") {
       const isFrac = expectsFraction(q);
       controls = `<div class="number-answer"><label for="numberInput">Đáp án của em${isFrac ? " (nhập phân số như 3/5 hoặc số thập phân)" : ""}</label><div><button type="button" class="minus-key" data-action="toggle-minus" aria-label="Thêm hoặc bỏ dấu trừ" ${answered ? "disabled" : ""}>+/−</button><input id="numberInput" inputmode="${isFrac ? "text" : "decimal"}" autocomplete="off" placeholder="${isFrac ? "Ví dụ: 3/5 hoặc 0,6" : "Ví dụ: 12 hoặc 1,5"}" value="${escapeHtml(run.textAnswer)}" ${answered ? "disabled" : ""}><span>${q.unit ? escapeHtml(q.unit) : ""}</span></div></div>`;
+    } else if (english.question.isOwn(q)) {
+      controls = english.question.controls(q, run, { inputId: "numberInput", action: "select-answer", disabled: answered });
     } else {
       controls = `<div class="answer-options ${q.type === "tf" ? "tf-options" : ""} ${q.type === "multi" ? "multi-options" : ""}">${q.options.map((option, index) => {
         const chosen = q.type === "multi" ? run.selected.includes(index) : run.selected === index;
@@ -737,7 +754,7 @@
     const feedback = answered ? `<div class="feedback-box ${correct ? "is-correct" : "needs-review"}"><strong>${correct ? "Chính xác!" : "Mình cùng xem cách làm nhé."}</strong><p>${formatMathHtml(q.explanation)}</p>${!correct ? `<p class="answer-reveal"><b>Đáp án:</b> ${formatMathHtml(answerText(q))}</p>` : ""}</div>` : "";
     const hint = run.showHint && !answered ? `<div class="hint-box"><span>Gợi ý</span><div>${formatMathHtml(q.hint)}</div></div>` : "";
     return `<section class="quiz-view"><div class="view-back"><button type="button" class="back-button" data-action="leave-quiz">← ${run.mode === "exam" ? "Thoát đề" : "Về hành trình"}</button><span class="quiz-context">${escapeHtml(q.subjectTitle)} ${q.unitTitle ? `· ${escapeHtml(q.unitTitle)}` : ""}</span></div><div class="quiz-progress-head"><div><p class="eyebrow">${run.mode === "exam" ? "PHIÊN KIỂM TRA" : run.mode === "daily" ? "THỬ THÁCH HẰNG NGÀY" : run.mode === "review" ? "LUYỆN LẠI" : "LUYỆN TẬP THEO CHỦ ĐỀ"}</p><h1>${escapeHtml(run.title)}</h1></div><span class="question-count">Câu <strong>${run.index + 1}</strong> / ${total}</span></div><div class="progress-track"><span style="width:${progressPercent}%"></span></div>
-      <div class="gd-play">${window.NemGiaoDien.mate(run, answered, correct)}<div class="quiz-card"><div class="question-topline"><span class="question-type">${typeLabel}</span><span class="level-tag">${escapeHtml(q.level || "Tổng hợp")}</span></div><h2>${formatMathHtml(q.prompt)}</h2>${controls}${hint}${feedback}<div class="quiz-actions">${!answered ? `<button type="button" class="hint-button" data-action="toggle-hint">${run.showHint ? "Ẩn gợi ý" : "✦ Xem gợi ý"}</button><button type="button" class="primary-button" data-action="check-answer" ${canCheck(q, run) ? "" : "disabled"}>Chốt đáp án <span>→</span></button>` : `<button type="button" class="primary-button" data-action="next-question">${run.index === total - 1 ? "Xem kết quả" : "Câu tiếp theo"} <span>→</span></button>`}</div></div></div><div class="quiz-footline"><span>✦ Trả lời xong sẽ hiện lời giải từng bước.</span><span>${run.score} câu đúng tính đến lúc này</span></div></section>`;
+      <div class="gd-play">${window.NemGiaoDien.mate(run, answered, correct)}<div class="quiz-card"><div class="question-topline"><span class="question-type">${typeLabel}</span><span class="level-tag">${escapeHtml(q.level || "Tổng hợp")}</span></div>${english.question.before(q)}<h2>${formatMathHtml(q.prompt)}</h2>${controls}${hint}${feedback}<div class="quiz-actions">${!answered ? `<button type="button" class="hint-button" data-action="toggle-hint">${run.showHint ? "Ẩn gợi ý" : "✦ Xem gợi ý"}</button><button type="button" class="primary-button" data-action="check-answer" ${canCheck(q, run) ? "" : "disabled"}>Chốt đáp án <span>→</span></button>` : `<button type="button" class="primary-button" data-action="next-question">${run.index === total - 1 ? "Xem kết quả" : "Câu tiếp theo"} <span>→</span></button>`}</div></div></div><div class="quiz-footline"><span>✦ Trả lời xong sẽ hiện lời giải từng bước.</span><span>${run.score} câu đúng tính đến lúc này</span></div></section>`;
   }
 
   function isCorrectChoice(question, index) {
@@ -783,6 +800,7 @@
     });
   }
   function evaluateAnswer(question, run) {
+    if (english.question.isOwn(question)) return english.question.evaluate(question, run);
     if (question.type === "number") {
       const typed = cleanTypedAnswer(question, run.textAnswer);
       // "1.700" có thể là một nghìn bảy trăm hoặc 1,7: đúng theo cách đọc nào cũng được chấm đúng.
@@ -796,6 +814,7 @@
     return question.answer === run.selected;
   }
   function answerText(question) {
+    if (english.question.isOwn(question)) return english.question.answerText(question);
     if (question.type === "number") {
       const shown = [...new Set(question.answer.map(answer => String(answer).replace(".", ",").replace("-", "−")))].join(" hoặc ");
       return `${shown}${question.unit ? `${/^[°%]$/.test(question.unit) ? "" : " "}${question.unit}` : ""}`;
@@ -804,6 +823,7 @@
     return question.options[question.answer];
   }
   function canCheck(question, run) {
+    if (english.question.isOwn(question)) return english.question.isAnswered(question, run);
     return question.type === "number" ? Boolean(run.textAnswer.trim())
       : question.type === "multi" ? run.selected.length > 0
       : Number.isInteger(run.selected) && run.selected >= 0;
@@ -816,7 +836,12 @@
     const rate = percent(result.score, result.total);
     const title = rate >= 90 ? "Em làm thật xuất sắc!" : rate >= 70 ? "Tiến bộ rất rõ rồi!" : "Mỗi lần thử là thêm một lần hiểu.";
     const wrongList = result.wrong?.length ? `<details class="wrong-review"><summary>Xem lại ${result.wrong.length} câu cần ôn</summary><ul>${result.wrong.map(question => `<li><b>${escapeHtml(question.unitTitle)}:</b> ${formatMathHtml(question.prompt)}<br><span>${formatMathHtml(question.explanation)}</span></li>`).join("")}</ul></details>` : `<div class="perfect-note">Không có câu nào cần xem lại. Tuyệt lắm!</div>`;
-    return `<section class="result-view">${result.stars ? window.NemGiaoDien.confetti() : ""}<div class="view-back"><button type="button" class="back-button" data-action="home">← Về hành trình</button><span>Kết quả của em</span></div><div class="result-card"><div class="result-illustration"><img src="${MASCOT_SRC}" alt="Nem chúc mừng kết quả học tập" /></div><div class="result-copy"><p class="eyebrow">HOÀN THÀNH ${run.mode === "exam" ? "ĐỀ KIỂM TRA" : "CHẶNG HỌC"}</p><h1>${title}</h1><p class="result-summary">${escapeHtml(run.title)} · ${result.score}/${result.total} câu đúng</p><div class="score-ring" style="--score:${rate}%"><div><strong>${rate}%</strong><span>kết quả</span></div></div><div class="result-stars">${"★".repeat(result.stars || 0)}${"☆".repeat(3 - (result.stars || 0))}<span>${result.stars ? `+${result.stars} sao` : "Đạt từ 55% để nhận sao"}</span></div><div class="result-buttons"><button type="button" class="primary-button" data-action="retry-run">Làm lại lượt này</button><button type="button" class="outline-button" data-action="home">Về hành trình</button></div></div></div>${wrongList}</section>`;
+    return `<section class="result-view">${result.stars ? window.NemGiaoDien.confetti() : ""}<div class="view-back"><button type="button" class="back-button" data-action="home">← Về hành trình</button><span>Kết quả của em</span></div><div class="result-card"><div class="result-illustration"><img src="${MASCOT_SRC}" alt="Nem chúc mừng kết quả học tập" /></div><div class="result-copy"><p class="eyebrow">HOÀN THÀNH ${run.mode === "exam" ? "ĐỀ KIỂM TRA" : "CHẶNG HỌC"}</p><h1>${title}</h1><p class="result-summary">${escapeHtml(run.title)} · ${result.score}/${result.total} câu đúng</p><div class="score-ring" style="--score:${rate}%"><div><strong>${rate}%</strong><span>kết quả</span></div></div><div class="result-stars">${"★".repeat(result.stars || 0)}${"☆".repeat(3 - (result.stars || 0))}<span>${result.stars ? `+${result.stars} sao` : "Đạt từ 55% để nhận sao"}</span></div><div class="result-buttons">${run.mode === "level" ? `<button type="button" class="primary-button" data-action="open-lesson" data-unit="${run.items[0].unitId}">Về trang bài học</button>` : ""}<button type="button" class="${run.mode === "level" ? "outline-button" : "primary-button"}" data-action="retry-run">Làm lại lượt này</button><button type="button" class="outline-button" data-action="home">Về hành trình</button></div></div></div>${wrongList}</section>`;
+  }
+
+  // Các câu có giá trị tuyệt đối trong ngân hàng Toán, dùng cho nút luyện ở sơ đồ tư duy.
+  function absQuestions() {
+    return allBank().filter(q => q.subjectId === "math" && /\|[^|]+\||giá trị tuyệt đối/i.test([q.prompt, ...(q.options || [])].join(" ")));
   }
 
   function openUnit(id, page) {
@@ -859,6 +884,7 @@
       const fixed = exam.questionKeys.map(key => byKey.get(key)).filter(Boolean);
       if (fixed.length === exam.count) return fixed;
     }
+    if (exam.english) return english.pickExam(exam, allBank());
     if (exam.levels?.length) return pickByLevel(exam);
     return pickBalanced(data.subjects.filter(subject => exam.subjectIds.includes(subject.id)), exam.count, exam.unitIds);
   }
@@ -896,6 +922,20 @@
         if (!prior || rate > prior.percent) progress.best[unitId] = { score: run.score, total: run.items.length, percent: rate };
       }
     }
+    // Tiếng Anh luyện theo bậc: đủ bốn bậc từ 70% thì qua chặng, điểm chặng là trung bình bốn bậc.
+    if (run.mode === "level") {
+      const { unitId, level } = run.items[0];
+      progress.englishLevels ||= {};
+      const levels = progress.englishLevels[unitId] ||= {};
+      levels[level] = Math.max(levels[level] || 0, rate);
+      const done = english.levels.map(name => levels[name]);
+      if (done.every(value => value >= 70)) {
+        progress.completed = [...new Set([...progress.completed, unitId])];
+        const average = Math.round(done.reduce((sum, value) => sum + value, 0) / done.length);
+        const total = selectedSubject().units.find(unit => unit.id === unitId)?.questions.length || run.items.length;
+        if (average > (progress.best[unitId]?.percent || 0)) progress.best[unitId] = { score: Math.round(total * average / 100), total, percent: average };
+      }
+    }
     if (run.mode === "exam" && run.examId) {
       progress.examAttempts ||= {};
       const previous = progress.examAttempts[run.examId] || { attempts: 0, bestPercent: 0 };
@@ -907,7 +947,7 @@
   }
 
   const mockExam = window.NemMockExam.create({
-    appView, exams: data.exams, escapeHtml, formatMathHtml, evaluateAnswer, answerText, expectsFraction, render,
+    appView, exams: data.exams, escapeHtml, formatMathHtml, evaluateAnswer, answerText, expectsFraction, render, english: english.question,
     pickQuestions: exam => mixRunAnswers(pickExamQuestions(exam)),
     showPage: () => { state.run = null; state.page = "mock"; render(); },
     leave: () => requestLeaveIfNeeded(() => { state.run = null; state.page = "exams"; render(); }),
@@ -936,6 +976,15 @@
     else if (action === "open-exams") { state.page = "exams"; state.run = null; render(); }
     else if (action === "open-proofs") { state.page = "proofs"; state.run = null; render(); window.scrollTo(0, 0); }
     else if (action === "open-periodic") { state.page = "periodic"; state.run = null; render(); }
+    else if (action === "open-labs") { state.page = "labs"; state.labUnit = button.dataset.unit || ""; state.run = null; render(); }
+    else if (action === "open-mindmap") {
+      const id = button.dataset.map || "";
+      const unitId = id === "abs" ? "m-real" : id;
+      const subjectId = button.dataset.subject || data.subjects.find(item => item.units.some(unit => unit.id === unitId))?.id;
+      if (subjectId) state.subjectId = subjectId;
+      state.page = "mindmap"; state.mapId = id; state.run = null; render();
+    }
+    else if (action === "practice-abs") startRun(shuffle(absQuestions()), "review", "Luyện giá trị tuyệt đối");
     else if (action === "open-mistakes") { state.page = "mistakes"; state.run = null; render(); }
     else if (action === "practice-mistakes" || action === "practice-weak") {
       const unitId = button.dataset.unit || "";
@@ -1039,7 +1088,7 @@
       playTone("pop");
       render();
     }
-    else if (action === "exam-filter") { state.examFilter = button.dataset.filter; render(); }
+    else if (action === "exam-filter") { state.examFilter = button.dataset.filter; state.page = "exams"; render(); }
     else if (action === "periodic-family") { state.periodicFamily = button.dataset.family; render(); }
     else if (action === "toggle-core-elements") { state.periodicCoreOnly = !state.periodicCoreOnly; render(); }
     else if (action === "select-element") { state.selectedElementZ = Number(button.dataset.z); playTone("pop"); render(); }
@@ -1048,8 +1097,29 @@
     else if (action === "start-unit") {
       const subject = data.subjects.find(item => item.units.some(unit => unit.id === button.dataset.unit));
       const unit = subject?.units.find(item => item.id === button.dataset.unit);
-      if (unit) startRun(shuffle(unit.questions.map((question, index) => ({ ...question, id: `${unit.id}-${index}`, unitId: unit.id, unitTitle: unit.title, subjectId: subject.id, subjectTitle: subject.title }))), "unit", unit.title);
+      if (!unit) return;
+      const items = unit.questions.map((question, index) => ({ ...question, id: `${unit.id}-${index}`, unitId: unit.id, unitTitle: unit.title, subjectId: subject.id, subjectTitle: subject.title }));
+      state.subjectId = subject.id; state.unitId = unit.id;
+      startRun(unit.english ? english.easyFirst(items) : shuffle(items), "unit", unit.title);
     }
+    else if (action === "start-level") {
+      const { unit: unitId, level } = button.dataset;
+      const items = allBank().filter(question => question.unitId === unitId && question.level === level);
+      const subject = data.subjects.find(item => item.units.some(unit => unit.id === unitId));
+      state.subjectId = subject.id; state.unitId = unitId;
+      startRun(english.easyFirst(items), "level", `${items[0].unitTitle}: ${level}`);
+    }
+    else if (action === "open-dict") { state.page = "dict"; state.dictQuery = ""; state.run = null; render(); }
+    else if (action === "open-stories") { state.page = "stories"; state.run = null; render(); }
+    else if (action === "open-story") { state.page = "story"; state.storyId = button.dataset.story; state.run = null; render(); window.scrollTo(0, 0); }
+    else if (action === "open-tenses" || action === "open-verbs") { state.page = action.slice(5); state.run = null; render(); window.scrollTo(0, 0); }
+    else if (action === "open-tense") { state.page = "tense"; state.tenseId = button.dataset.tense; state.run = null; render(); window.scrollTo(0, 0); }
+    else if (action === "start-tense") {
+      const { tense } = button.dataset, found = window.NEM_TIENG_ANH.tenses.list.find(item => item.id === tense);
+      state.subjectId = "english";
+      startRun(english.tenseItems(tense, allBank()), "tense", found ? `Thì ${found.name.toLowerCase()}` : "Luyện trộn các thì");
+    }
+    else if (action === "start-verbs") { state.subjectId = "english"; startRun(english.verbItems(button.dataset.set), "tense", "Động từ bất quy tắc"); }
     else if (action === "slide-prev" && state.slide > 0) { state.slide -= 1; render(); }
     else if (action === "slide-next" && state.slide < selectedUnit().slides.length - 1) { state.slide += 1; render(); }
     else if (action === "slide-to") { state.slide = Number(button.dataset.slide); render(); }
@@ -1057,7 +1127,7 @@
     else if (action === "start-exam") openExam(button.dataset.exam);
     else if (action === "select-answer" && state.run && !state.run.checked) {
       const q = state.run.items[state.run.index]; const index = Number(button.dataset.answer);
-      if (q.type === "multi") state.run.selected = state.run.selected.includes(index) ? state.run.selected.filter(item => item !== index) : [...state.run.selected, index];
+      if (q.type === "multi" || q.type === "order") state.run.selected = state.run.selected.includes(index) ? state.run.selected.filter(item => item !== index) : [...state.run.selected, index];
       else state.run.selected = index;
       render();
     }
@@ -1090,7 +1160,7 @@
       const { mode, title, examId, items } = state.run;
       if (mode === "exam" && examId) openExam(examId);
       else if (mode === "daily") startRun(pickBalanced(data.subjects, 10), mode, title);
-      else startRun(shuffle(items), mode, title);
+      else startRun(items[0]?.subjectId === "english" ? english.easyFirst(items) : shuffle(items), mode, title);
     }
   });
 
@@ -1249,7 +1319,10 @@
   window.addEventListener("beforeinstallprompt", event => { event.preventDefault(); installPrompt = event; setHeader(); });
   window.addEventListener("appinstalled", () => { installPrompt = null; installed = true; setHeader(); });
   if ("serviceWorker" in navigator && location.protocol !== "file:" && !window.__NEM_STANDALONE_PREVIEW__) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
+    window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").then(() => navigator.serviceWorker.ready).then(ready => {
+      // Đợi app chạy êm rồi mới tải ngầm kho từ điển; đang bật tiết kiệm dữ liệu thì chỉ tải khi mở từ điển.
+      if (!navigator.connection?.saveData) window.setTimeout(() => ready.active?.postMessage("tai-tu-dien"), 8000);
+    }).catch(() => {}));
   }
   if (mockExam.resume()) state.page = "mock";
   render();

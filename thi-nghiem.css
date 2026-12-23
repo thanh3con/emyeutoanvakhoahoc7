@@ -1,0 +1,86 @@
+/* Trang "Thí nghiệm vui ở nhà". Mọi lớp bắt đầu bằng tn-; màu nhóm nằm ở biến --c. */
+.gd-world.w-tn { background: #f3b6e4; }
+.gd-quick.is-one { grid-template-columns: 1fr; } .gd-quick.is-one button { background: #dff2fd; color: #0f5c88; box-shadow: 0 4px 0 #b4dcf2; }
+.tn-view { display: grid; gap: 20px; }
+.tn-view > * { min-width: 0; } .tn-view .back-button { justify-self: start; }
+.tn-view h1, .tn-view h2, .tn-view p { margin: 0; }
+.tn-head { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; }
+.tn-head h1 { font-size: clamp(1.8rem, 4vw, 2.7rem); } .tn-head p { margin-top: 4px; color: var(--muted); font-size: 1.05rem; }
+.tn-count { flex: none; display: grid; justify-items: center; padding: 10px 20px; border-radius: 22px; background: var(--sun); }
+.tn-count b { font: 800 1.7rem/1.1 var(--font-display); } .tn-count span { font-size: .92rem; font-weight: 700; }
+.tn-rule { padding: 14px 20px; border-radius: 20px; background: #fff; line-height: 1.55; }
+.tn-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.tn-chips button { min-height: 46px; padding: 8px 16px; border: 2px solid #b9d5e4; border-radius: 999px; background: #fff; color: var(--ink); font: 800 1rem/1.2 var(--font-body); cursor: pointer; }
+.tn-chips b { color: var(--muted); font-weight: 800; }
+.tn-chips [aria-pressed=true] { border-color: var(--ink); background: var(--ink); color: #fff; } .tn-chips [aria-pressed=true] b { color: #cfe6f3; }
+.tn-topic { display: grid; gap: 12px; margin-top: 6px; }
+.tn-topic h2 { padding-left: 14px; border-left: 8px solid var(--c); border-radius: 4px; font-size: 1.5rem; }
+.tn-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.tn-card { display: grid; align-content: start; gap: 8px; overflow: hidden; padding: 0 0 16px; border: 0; border-radius: 26px; background: #fff; box-shadow: var(--shadow); color: var(--ink); font-family: var(--font-body); text-align: left; cursor: pointer; transition: transform .14s; }
+.tn-card:hover { transform: translateY(-4px); }
+.tn-card > :not(.tn-pic) { margin: 0 18px; } .tn-card strong { font: 800 1.25rem/1.25 var(--font-display); } .tn-card small { margin-bottom: -4px !important; color: var(--c); font-size: .92rem; font-weight: 800; line-height: 1.3; }
+.tn-pic { position: relative; display: block; overflow: hidden; } .tn-art { display: block; width: 100%; height: auto; font-family: var(--font-body); }
+.tn-done { position: absolute; top: 10px; right: 10px; padding: 5px 12px; border-radius: 999px; background: #2f7d2c; color: #fff; font-size: .92rem; font-weight: 800; }
+.tn-tags { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .97rem; font-weight: 700; color: var(--muted); }
+.tn-tags > span { display: inline-flex; align-items: center; gap: 6px; } .tn-tags svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; } .tn-tags .is-adult { color: #a32a10; }
+
+/* Một thí nghiệm */
+.tn-one { max-width: 980px; width: 100%; margin: 0 auto; }
+.tn-top { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 26px; }
+.tn-top .tn-pic { border-radius: 28px; box-shadow: var(--shadow); } .tn-top h1 { margin: 4px 0 12px; font-size: clamp(1.7rem, 3.6vw, 2.5rem); }
+.tn-safe { padding: 16px 20px; border: 2px solid #f0a08c; border-radius: 20px; background: #fff0eb; font-size: 1.05rem; line-height: 1.6; }
+.tn-safe b, .tn-result b { display: block; font: 800 1.15rem/1.3 var(--font-display); } .tn-safe b { color: #a32a10; }
+.tn-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 20px; }
+.tn-body section, .tn-guess { padding: 22px; border-radius: 26px; background: #fff; min-width: 0; } .tn-body h2, .tn-guess h2 { font-size: 1.4rem; }
+.tn-need { display: grid; align-content: start; gap: 8px; } .tn-need p { color: var(--muted); }
+.tn-need label { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; font-size: 1.05rem; line-height: 1.45; cursor: pointer; }
+.tn-need input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: #2f7d2c; } .tn-need input:checked + span { color: var(--muted); text-decoration: line-through; }
+.tn-steps ol { display: grid; gap: 16px; margin: 16px 0 0; padding: 0; list-style: none; counter-reset: tn; }
+.tn-steps li { position: relative; min-height: 38px; padding: 5px 0 0 52px; font-size: 1.08rem; line-height: 1.6; counter-increment: tn; }
+.tn-steps li::before { content: counter(tn); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--c); color: #fff; font: 800 1.2rem/1 var(--font-display); }
+.tn-guess { display: grid; justify-items: start; gap: 14px; background: #fff3c9; } .tn-guess > p { font-size: 1.15rem; font-weight: 700; line-height: 1.5; }
+.tn-result { display: grid; gap: 14px; width: 100%; padding: 18px 20px; border-radius: 20px; background: #fff; font-size: 1.06rem; line-height: 1.6; } .tn-result .tn-pic { width: min(420px, 100%); border-radius: 20px; } .tn-result[hidden] { display: none; }
+.tn-actions { display: flex; flex-wrap: wrap; gap: 14px; } .tn-mark[aria-pressed=true], .tn-mark[aria-pressed=true]:hover { border-color: #2f7d2c; background: #2f7d2c; color: #fff; box-shadow: 0 4px 0 #1f571d; }
+
+/* Nút trong trang bài học */
+.tn-link { display: flex; align-items: center; gap: 18px; width: 100%; overflow: hidden; margin: 18px 0; padding: 0 18px 0 0; border: 0; border-radius: 22px; background: #fbe3f5; box-shadow: 0 5px 0 #e3a9d3; color: var(--ink); font-family: var(--font-body); text-align: left; cursor: pointer; }
+.tn-link .tn-pic { flex: none; width: 150px; } .tn-link > span:last-child { padding: 12px 0; min-width: 0; }
+.tn-link b { display: block; font: 800 1.2rem/1.3 var(--font-display); } .tn-link small { display: block; margin-top: 3px; font-size: 1rem; line-height: 1.4; }
+.tn-link:active { transform: translateY(4px); box-shadow: 0 1px 0 #e3a9d3; }
+
+/* Hình chuyển động nhẹ */
+.tn-art [class*=tn-] { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .tn-turn { animation: tn-turn 9s linear infinite; } .tn-turn.tn-slow { animation-duration: 18s; animation-direction: reverse; }
+  .tn-sway { animation: tn-sway 3.2s ease-in-out infinite; } .tn-slide { animation: tn-slide 4s ease-in-out infinite; }
+  .tn-steam, .tn-breath { animation: tn-float 2.4s ease-in-out infinite; } .tn-rise { animation: tn-up 2s ease-in-out infinite; }
+  .tn-drip { animation: tn-drip 2.4s ease-in infinite; } .tn-shake { animation: tn-shake .25s linear infinite; }
+  .tn-walk { animation: tn-walk 4s ease-in-out infinite; } .tn-pull { animation: tn-pull 2.2s ease-in-out infinite; }
+  .tn-bubble { animation: tn-bubble 2.6s linear infinite; } .tn-b2 { animation-delay: -.9s; } .tn-b3 { animation-delay: -1.7s; }
+  .tn-art .tn-ruler { transform-origin: 38% 50%; animation: tn-ruler .22s linear infinite alternate; } .tn-needle { animation: tn-needle 5s ease-out infinite; }
+  .tn-art .tn-lean { transform-origin: 20% 100%; animation: tn-lean 6s ease-in-out infinite; } .tn-art .tn-grow { transform-origin: 50% 0; animation: tn-grow 5s ease-out infinite; }
+  .tn-draw { stroke-dasharray: 1; animation: tn-draw 5s ease-out infinite; }
+}
+@keyframes tn-turn { to { transform: rotate(360deg); } }
+@keyframes tn-sway { 50% { transform: translate(-10px, 5px); } }
+@keyframes tn-slide { 50% { transform: translateX(16px); } }
+@keyframes tn-float { 50% { transform: translateY(-5px); opacity: .55; } }
+@keyframes tn-up { 0% { transform: translateY(12px); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(-12px); opacity: 0; } }
+@keyframes tn-drip { 0% { opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(14px); opacity: 0; } }
+@keyframes tn-shake { 25% { transform: translateY(-1.6px); } 75% { transform: translateY(1.6px); } }
+@keyframes tn-walk { 0% { transform: translateX(-30px); } 80%, 100% { transform: translateX(110px); } }
+@keyframes tn-pull { 50% { transform: translateY(-7px); } }
+@keyframes tn-bubble { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-94px); opacity: .9; } }
+@keyframes tn-ruler { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes tn-needle { 0% { transform: rotate(150deg); } 35% { transform: rotate(-24deg); } 55% { transform: rotate(10deg); } 72%, 100% { transform: rotate(0); } }
+@keyframes tn-lean { 0%, 15% { transform: rotate(-24deg); } 60%, 100% { transform: rotate(0); } }
+@keyframes tn-grow { 0% { transform: scaleY(.1); } 65%, 100% { transform: none; } }
+@keyframes tn-draw { 0% { stroke-dashoffset: 1; } 65%, 100% { stroke-dashoffset: 0; } }
+
+@media (min-width: 1081px) { .gd-home .gd-worlds > div { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .tn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 680px) {
+  .tn-top, .tn-body { grid-template-columns: minmax(0, 1fr); } .tn-top { gap: 14px; } .tn-body section, .tn-guess { padding: 18px 16px; }
+  .tn-grid { gap: 12px; } .tn-card { border-radius: 20px; padding-bottom: 12px; } .tn-card > :not(.tn-pic) { margin: 0 12px; } .tn-card strong { font-size: 1.08rem; }
+  .tn-tags { font-size: .92rem; } .tn-count { padding: 8px 12px; } .tn-link { gap: 12px; } .tn-link .tn-pic { width: 104px; } .tn-actions > button { width: 100%; }
+}

@@ -8,7 +8,7 @@
 
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-  /* ---------- Biểu tượng 20 chủ đề, khung 48 x 48, vẽ nét trắng ---------- */
+  /* ---------- Biểu tượng các chủ đề, khung 48 x 48, vẽ nét trắng ---------- */
   const t = (x, y, s, text) => `<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle">${text}</text>`;
   const ICONS = {
     "m-rational": t(24, 20, 17, "3") + '<path d="M13 25h22"/>' + t(24, 43, 17, "4"),
@@ -30,6 +30,18 @@
     "s-magnet": '<path d="M9 8v17a15 15 0 0 0 30 0V8h-9v17a6 6 0 0 1-12 0V8zM9 16h9M30 16h9"/>',
     "s-photosynthesis": '<path d="M10 38C6 16 20 8 41 8c1 21-9 33-29 27M9 41 30 19"/>',
     "s-water": '<path d="M24 5C15 17 11 23 11 29a13 13 0 0 0 26 0c0-6-4-12-13-24zM18 30a6 6 0 0 0 6 6"/>',
+    "e-hobbies": '<path d="M8 40 12 28 32 8l8 8-20 20zM12 28l8 8M27 13l8 8"/>',
+    "e-health": '<path d="M24 41C10 31 6 24 6 17a9 9 0 0 1 18-3 9 9 0 0 1 18 3c0 7-4 14-18 24zM10 23h8l3-6 5 11 3-5h9"/>',
+    "e-community": '<circle cx="15" cy="13" r="6"/><circle cx="33" cy="13" r="6"/><path d="M5 40V33q0-9 10-9 6 0 9 5 3-5 9-5 10 0 10 9v7"/>',
+    "e-music": '<path d="M18 37V11l22-5v26M18 19l22-5"/><g class="i-fill"><ellipse cx="13" cy="37" rx="7" ry="5.5"/><ellipse cx="35" cy="32" rx="7" ry="5.5"/></g>',
+    "e-food": '<path d="M6 24h36q-1 15-18 15T6 24zM17 43h14M18 18q-3-4 0-7t0-6M29 18q-3-4 0-7t0-6"/>',
+    "e-school": '<path d="M5 41V22h12M43 41V22H31M17 41V17l7-6 7 6v24zM5 41h38M24 11V4h8M21 41v-8h6v8M10 29h2M36 29h2"/>',
+    "e-traffic": '<rect x="15" y="4" width="18" height="35" rx="7"/><path d="M24 39v5"/><g class="i-fill"><circle cx="24" cy="12" r="3.6"/><circle cx="24" cy="21.5" r="3.6"/><circle cx="24" cy="31" r="3.6"/></g>',
+    "e-films": '<rect x="6" y="19" width="36" height="22" rx="3"/><path d="M6 19 40 8M7 13l33-10 2 6L9 19zM16 10l5 5M27 7l5 5"/>',
+    "e-festivals": '<path d="M24 4v6M16 10h16M16 38h16M24 38v6M16 10q-13 14 0 28M32 10q13 14 0 28M24 10v28"/>',
+    "e-energy": '<path d="M27 4 10 27h13l-3 17 18-24H25z"/>',
+    "e-travel": '<path d="M24 4c9 7 11 17 8 27H16C13 21 15 11 24 4zM16 24l-8 8v7l8-4M32 24l8 8v7l-8-4M20 38v5M28 38v5"/><circle cx="24" cy="18" r="4"/>',
+    "e-countries": '<circle cx="24" cy="24" r="18"/><path d="M6 24h36M24 6q-15 18 0 36M24 6q15 18 0 36"/>',
     "s-living": '<path d="M24 42V21M24 26C10 27 7 19 7 12c11 0 17 4 17 14zM24 21c0-10 6-14 17-14 0 9-5 15-17 14zM14 42h20"/>'
   };
   const icon = id => `<svg class="gd-icon" viewBox="0 0 48 48" aria-hidden="true">${ICONS[id] || '<circle cx="24" cy="24" r="12"/>'}</svg>`;
@@ -80,7 +92,18 @@
   const wave = (x, y) => `<path class="s-wave" d="M${x} ${y}q10-9 20 0t20 0 20 0"/>`;
   const sail = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path class="s-sail" d="M2-62V-10H40z"/><path class="s-sail-d" d="M-4-52V-10H-30z"/><path class="s-hull" d="M-38-5H46L34 14H-24z"/></g>`;
 
+  const puff = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path class="s-puff" d="M-58 16a20 20 0 0 1 5-39 33 33 0 0 1 62-8 25 25 0 0 1 41 20 15 15 0 0 1-2 27z"/></g>`;
+  const bigBen = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path class="s-tower" d="M-17 0V-104H17V0zM-20-104 0-146 20-104z"/><path class="s-tower-d" d="M4 0V-104H17V0zM0-146 20-104H4z"/><circle cx="0" cy="-84" r="12" fill="#fff"/><path d="M0-91v7l5 3" fill="none" stroke="#17324d" stroke-width="3" stroke-linecap="round"/></g>`;
+  const redBus = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-46" y="-62" width="92" height="56" rx="9" fill="#d9431f"/><path d="M-38-54h76v14h-76zM-38-32h76v12h-76z" fill="#fff"/><path d="M-19-54v34M0-54v34M19-54v34" stroke="#d9431f" stroke-width="5"/><circle cx="-24" cy="-5" r="9" fill="#17324d"/><circle cx="24" cy="-5" r="9" fill="#17324d"/></g>`;
+  const balloon = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0-78a34 34 0 0 1 34 34q0 20-26 40H-8q-26-20-26-40a34 34 0 0 1 34-34z" fill="#ffc933"/><path d="M0-78q16 14 16 34T5-4H-5Q-16-24-16-44T0-78z" fill="#ff8a4a"/><path d="M-7-3-5 9M7-3 5 9" stroke="#8d5a34" stroke-width="2.5"/><rect x="-8" y="8" width="16" height="12" rx="3" fill="#8d5a34"/></g>`;
+
   function scenery(theme, w, h, tall) {
+    if (theme === "english") {
+      const things = tall
+        ? [puff(300, 62, .6), bigBen(310, 330, .8), balloon(60, 270, .8), puff(50, 440, .5), redBus(300, 560, .8), puff(60, 690, .5), balloon(310, 800, .8), bigBen(50, 1000, .7), puff(300, 1030, .6), redBus(60, 1230, .8), balloon(310, 1290, .8)]
+        : [puff(200, 58, .7), balloon(405, 88, .8), puff(610, 62, .7), bigBen(810, 128, .8), puff(960, 60, .6), redBus(205, 330, .85), puff(505, 298, .6), balloon(705, 330, .75), puff(60, 300, .5), bigBen(300, 578, .8), puff(610, 510, .7), redBus(705, 610, .85), balloon(900, 590, .9)];
+      return `<path class="s-deep" d="M0 ${h * .38}Q${w * .28} ${h * .26} ${w * .55} ${h * .42}T${w} ${h * .36}V${h}H0z"/><path class="s-deeper" d="M0 ${h * .76}Q${w * .3} ${h * .66} ${w * .6} ${h * .8}T${w} ${h * .72}V${h}H0z"/>${things.join("")}`;
+    }
     if (theme === "science") {
       const things = tall
         ? [isle(300, 60, .6), wave(30, 150), sail(80, 290, .7), wave(250, 330), isle(300, 510, .6), wave(40, 560), isle(66, 765, .6), sail(290, 990, .7), wave(200, 1040), wave(60, 1090)]
@@ -108,7 +131,7 @@
     const best = ctx.progress.best[unit.id];
     const label = !best ? "Em chưa luyện chặng này" : `Điểm cao nhất ${best.percent}%`;
     return `<div class="gd-panel-icon">${icon(unit.id)}</div>
-      <div class="gd-panel-text"><p class="gd-kicker">Chặng ${index + 1}/${total} · ${esc(unit.chapter)}</p><h3>${esc(unit.title)}</h3><p>${ctx.format(unit.goal)}</p>
+      <div class="gd-panel-text"><p class="gd-kicker">Chặng ${index + 1}/${total} · ${esc(unit.chapter)}</p><h3>${esc(unit.title)}${unit.vi ? `<small>${esc(unit.vi)}</small>` : ""}</h3><p>${ctx.format(unit.goal)}</p>
       <p class="gd-panel-score">${best ? stars(starsFor(best)) : ""}<span>${label}</span></p></div>
       <div class="gd-panel-actions"><button type="button" class="primary-button" data-action="start-unit" data-unit="${unit.id}">Luyện ${unit.questions.length} câu</button><button type="button" class="outline-button" data-action="open-lesson" data-unit="${unit.id}">Xem bài học</button></div>`;
   }
@@ -130,7 +153,23 @@
       : allDone ? `Em đã qua hết các chặng ${subject.title}. Thử lấy đủ 3 sao mỗi chặng xem!`
       : `Chặng tiếp theo của mình là ${next.title}. Đi thôi!`;
     const art = (w, h, points, name) => `<svg class="gd-land ${name}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">${scenery(subject.id, w, h, name === "is-tall")}<path class="gd-road-edge" d="${trail(points)}"/><path class="gd-road" d="${trail(points)}"/><path class="gd-road-dash" d="${trail(points)}"/></svg>`;
+    const english = window.NemTiengAnh;
+    const BOOK = '<path d="M24 13Q16 7 5 9v28q11-2 19 4 8-6 19-4V9q-11-2-19 4zM24 13v28M11 17q4 0 7 2M11 25q4 0 7 2M37 17q-4 0-7 2"/>';
+    const FIND = '<path d="M10 7h22q4 0 4 4v13M10 7q-4 0-4 4v26q0 4 4 4h13M6 35q0-3 4-3h12"/><circle cx="32" cy="33" r="7"/><path d="m37 38 6 6M14 25l5-11 5 11M16 21h6"/>';
+    const CLOCK = '<circle cx="24" cy="24" r="18"/><path d="M24 13v11l8 5M24 6v3M24 39v3M6 24h3M39 24h3"/>';
+    const VERBS = '<rect x="6" y="8" width="36" height="32" rx="5"/><path d="M6 18h36M18 18v22M30 18v22M10 26h4M22 26h4M34 26h4M10 33h4M22 33h4M34 33h4"/>';
+    // Lối tắt của môn Tiếng Anh, chỉ hiện khi đang xem bản đồ Tiếng Anh.
+    const quick = subject.id !== "english" ? "" : `<div class="gd-quick">${[["open-dict", "Từ điển", FIND], ["open-stories", "Truyện song ngữ", BOOK], ["open-tenses", "Các thì", CLOCK], ["open-verbs", "Động từ bất quy tắc", VERBS], ["open-mindmap", "Sơ đồ tư duy", '<circle cx="24" cy="24" r="7"/><path d="M18 20 10 12M30 20l8-8M18 28l-8 8M30 28l8 8"/>'], ["exam-filter", "Đề Tiếng Anh", NAV_ICONS["open-exams"]]].map(([action, name, art]) => `<button type="button" data-action="${action}" ${action === "open-mindmap" ? 'data-subject="english"' : action === "exam-filter" ? 'data-filter="english"' : ""}><svg viewBox="0 0 48 48" aria-hidden="true">${art}</svg>${name}</button>`).join("")}</div>`;
+    const FLASK = '<path d="M9 7h14M11 7v27a5 5 0 0 0 10 0V7M11 21h10M27 13h14M29 13v21a5 5 0 0 0 10 0V13M29 27h10"/>';
+    const labs = window.NemThiNghiem;
+    // Lối vào thí nghiệm ngay trên bản đồ Khoa học tự nhiên.
+    const labQuick = subject.id === "science" && labs ? `<div class="gd-quick is-one"><button type="button" data-action="open-labs"><svg viewBox="0 0 48 48" aria-hidden="true">${FLASK}</svg>${labs.count} thí nghiệm vui làm ở nhà</button></div>` : "";
     const worlds = [
+      ...(labs ? [["open-labs", "Thí nghiệm vui", `${labs.count} thí nghiệm khoa học an toàn làm ở nhà`, "w-tn", FLASK]] : []),
+      ...(window.NemSoDo ? [["open-mindmap", "Sơ đồ tư duy", "Tóm tắt lý thuyết cả ba môn trong một hình", "w-map", '<circle cx="24" cy="24" r="7"/><path d="M18 20 10 12M30 20l8-8M18 28l-8 8M30 28l8 8"/><g class="i-fill"><circle cx="8" cy="10" r="4"/><circle cx="40" cy="10" r="4"/><circle cx="8" cy="38" r="4"/><circle cx="40" cy="38" r="4"/></g>']] : []),
+      ["open-dict", "Từ điển Anh Việt", `Khoảng ${english.wordCount.toLocaleString("vi-VN")} từ, có phát âm, không cần mạng`, "w-dict", FIND],
+      ["open-stories", "Truyện song ngữ", `${english.storyCount} truyện Anh Việt, chạm vào từ là có nghĩa`, "w-story", BOOK],
+      ["open-tenses", "Các thì và động từ", `13 thì, bảng ${english.verbCount} động từ bất quy tắc`, "w-tense", CLOCK],
       ["open-exams", "Đề kiểm tra", `${data.exams.length} bộ đề, có thi thử tính giờ`, "w-exam", NAV_ICONS["open-exams"]],
       ["open-fun", "Trò chơi và đố vui", "4 trò chơi, chuyện vui, mẹo giải nhanh", "w-fun", NAV_ICONS["open-fun"]],
       ["open-periodic", "Bảng tuần hoàn", "Tra cứu 118 nguyên tố hóa học", "w-lab", NAV_ICONS["open-periodic"]],
@@ -149,14 +188,14 @@
       <section class="gd-map-wrap theme-${subject.id}">
         <div class="gd-map-head"><h2>Bản đồ ${esc(subject.title)}</h2><p>Đã qua ${doneCount}/${units.length} chặng. Đạt từ 70% là qua chặng.</p>
           <div class="gd-switch" role="tablist" aria-label="Chọn môn học">${data.subjects.map(item => `<button type="button" role="tab" aria-selected="${item.id === subject.id}" class="for-${item.id}" data-action="select-subject" data-subject="${item.id}">${esc(item.title)}</button>`).join("")}</div></div>
-        <div class="gd-map" style="--wide:1000/${pos.wideH};--mid:1000/${Math.round(pos.wideH * 1.5)};--tall:360/${pos.tallH}">${art(1000, pos.wideH, pos.wide, "is-wide")}${art(360, pos.tallH, pos.tall, "is-tall")}${units.map((unit, i) => station(unit, i, pos, ctx, next.id, current.id)).join("")}</div>
+        ${quick}${labQuick}<div class="gd-map" style="--wide:1000/${pos.wideH};--mid:1000/${Math.round(pos.wideH * 1.5)};--tall:360/${pos.tallH}">${art(1000, pos.wideH, pos.wide, "is-wide")}${art(360, pos.tallH, pos.tall, "is-tall")}${units.map((unit, i) => station(unit, i, pos, ctx, next.id, current.id)).join("")}</div>
         <div class="gd-panel" id="gdPanel" aria-live="polite">${panel(current, units.indexOf(current), units.length, ctx)}</div>
       </section>
 
       ${ctx.reviewHtml || ""}
 
       <section class="gd-worlds"><h2>Khám phá thêm</h2><div>${worlds.map(([action, title, text, cls, art]) => `<button type="button" class="gd-world ${cls}" data-action="${action}"><svg viewBox="0 0 48 48" aria-hidden="true">${art}</svg><strong>${title}</strong><span>${text}</span></button>`).join("")}</div></section>
-      <p class="gd-source">${totalQuestions} câu hỏi bám theo SGK Toán 7 và Khoa học tự nhiên 7, bộ Kết nối tri thức. Câu hỏi và hình minh họa được biên soạn riêng, cần giáo viên xác minh theo kế hoạch dạy học của trường.</p>
+      <p class="gd-source">${totalQuestions} câu hỏi bám theo SGK Toán 7, Khoa học tự nhiên 7 (Kết nối tri thức) và Tiếng Anh 7 (Global Success). Câu hỏi và hình minh họa được biên soạn riêng, cần giáo viên xác minh theo kế hoạch dạy học của trường.</p>
     </div>`;
   }
 
@@ -195,5 +234,5 @@
     if (art) button.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 48 48" aria-hidden="true">${art}</svg>`);
   });
 
-  window.NemGiaoDien = { home, mate, confetti };
+  window.NemGiaoDien = { home, mate, confetti, icon };
 })();
