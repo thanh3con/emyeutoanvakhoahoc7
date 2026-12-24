@@ -155,7 +155,7 @@
     const art = (w, h, points, name) => `<svg class="gd-land ${name}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">${scenery(subject.id, w, h, name === "is-tall")}<path class="gd-road-edge" d="${trail(points)}"/><path class="gd-road" d="${trail(points)}"/><path class="gd-road-dash" d="${trail(points)}"/></svg>`;
     const english = window.NemTiengAnh;
     // Lối tắt của môn Tiếng Anh, chỉ hiện khi đang xem bản đồ Tiếng Anh.
-    const quick = subject.id !== "english" ? "" : `<div class="gd-quick">${[["open-dict", "Từ điển", FIND], ["open-stories", "Truyện song ngữ", BOOK], ["open-tenses", "Các thì", CLOCK], ["open-verbs", "Động từ bất quy tắc", VERBS], ["open-mindmap", "Sơ đồ tư duy", '<circle cx="24" cy="24" r="7"/><path d="M18 20 10 12M30 20l8-8M18 28l-8 8M30 28l8 8"/>'], ["exam-filter", "Đề Tiếng Anh", NAV_ICONS["open-exams"]]].map(([action, name, art]) => `<button type="button" data-action="${action}" ${action === "open-mindmap" ? 'data-subject="english"' : action === "exam-filter" ? 'data-filter="english"' : ""}><svg viewBox="0 0 48 48" aria-hidden="true">${art}</svg>${name}</button>`).join("")}</div>`;
+    const quick = subject.id !== "english" ? "" : `<div class="gd-quick">${[["open-dict", "Từ điển", FIND], ["open-stories", "Truyện song ngữ", BOOK], ["open-dich", "Luyện dịch", SWAP], ["open-tenses", "Các thì", CLOCK], ["open-verbs", "Động từ bất quy tắc", VERBS], ["open-mindmap", "Sơ đồ tư duy", '<circle cx="24" cy="24" r="7"/><path d="M18 20 10 12M30 20l8-8M18 28l-8 8M30 28l8 8"/>'], ["exam-filter", "Đề Tiếng Anh", NAV_ICONS["open-exams"]]].map(([action, name, art]) => `<button type="button" data-action="${action}" ${action === "open-mindmap" ? 'data-subject="english"' : action === "exam-filter" ? 'data-filter="english"' : ""}><svg viewBox="0 0 48 48" aria-hidden="true">${art}</svg>${name}</button>`).join("")}</div>`;
     const labs = window.NemThiNghiem;
     // Lối vào thí nghiệm ngay trên bản đồ Khoa học tự nhiên.
     const labQuick = subject.id === "science" && labs ? `<div class="gd-quick is-one"><button type="button" data-action="open-labs"><svg viewBox="0 0 48 48" aria-hidden="true">${FLASK}</svg>${labs.count} thí nghiệm vui làm ở nhà</button></div>` : "";
@@ -164,6 +164,7 @@
       ...(window.NemSoDo ? [["open-mindmap", "Sơ đồ tư duy", "Tóm tắt lý thuyết cả ba môn trong một hình", "w-map", MAP]] : []),
       ["open-dict", "Từ điển Anh Việt", `Khoảng ${english.wordCount.toLocaleString("vi-VN")} từ, có phát âm, không cần mạng`, "w-dict", FIND],
       ["open-stories", "Truyện song ngữ", `${english.storyCount} truyện Anh Việt, chạm vào từ là có nghĩa`, "w-story", BOOK],
+      ["open-dich", "Luyện dịch Anh Việt", `${english.dichCount} câu dịch hai chiều và 12 đoạn văn`, "w-dich", SWAP],
       ["open-tenses", "Các thì và động từ", `13 thì, bảng ${english.verbCount} động từ bất quy tắc`, "w-tense", CLOCK],
       ["open-exams", "Đề kiểm tra", `${data.exams.length} bộ đề, có thi thử tính giờ`, "w-exam", NAV_ICONS["open-exams"]],
       ["open-fun", "Trò chơi và đố vui", `${4 + (window.NemTroChoi?.list.length || 0)} trò chơi, chuyện vui, mẹo giải nhanh`, "w-fun", NAV_ICONS["open-fun"]],
@@ -213,6 +214,7 @@
 
   const BOOK = '<path d="M24 13Q16 7 5 9v28q11-2 19 4 8-6 19-4V9q-11-2-19 4zM24 13v28M11 17q4 0 7 2M11 25q4 0 7 2M37 17q-4 0-7 2"/>';
   const FIND = '<path d="M10 7h22q4 0 4 4v13M10 7q-4 0-4 4v26q0 4 4 4h13M6 35q0-3 4-3h12"/><circle cx="32" cy="33" r="7"/><path d="m37 38 6 6M14 25l5-11 5 11M16 21h6"/>';
+  const SWAP = '<path d="M12 14h26l-7-7M36 34H10l7 7"/><path d="m18 28 6-9 6 9M20 25h8"/>';
   const CLOCK = '<circle cx="24" cy="24" r="18"/><path d="M24 13v11l8 5M24 6v3M24 39v3M6 24h3M39 24h3"/>';
   const VERBS = '<rect x="6" y="8" width="36" height="32" rx="5"/><path d="M6 18h36M18 18v22M30 18v22M10 26h4M22 26h4M34 26h4M10 33h4M22 33h4M34 33h4"/>';
   const FLASK = '<path d="M9 7h14M11 7v27a5 5 0 0 0 10 0V7M11 21h10M27 13h14M29 13v21a5 5 0 0 0 10 0V13M29 27h10"/>';
@@ -239,7 +241,7 @@
     math: ["#a5dd7d", ""], science: ["#74d8e8", ""], english: ["#cbb6f3", ""],
     exams: ["#ffcf4a", NAV_ICONS["open-exams"]], mistakes: ["#ffbf8f", NAV_ICONS["open-mistakes"]], periodic: ["#74d8e8", NAV_ICONS["open-periodic"]],
     fun: ["#ff9f86", NAV_ICONS["open-fun"]], proofs: ["#a5dd7d", ICONS["m-triangle"]], labs: ["#f3b6e4", FLASK], mindmap: ["", MAP],
-    dict: ["#ffb8d2", FIND], stories: ["#8fc7f0", BOOK], tenses: ["#9fdfbe", CLOCK], tense: ["#9fdfbe", CLOCK], verbs: ["#9fdfbe", VERBS]
+    dict: ["#ffb8d2", FIND], stories: ["#8fc7f0", BOOK], tenses: ["#9fdfbe", CLOCK], tense: ["#9fdfbe", CLOCK], verbs: ["#9fdfbe", VERBS], dich: ["#ffd48a", SWAP]
   };
   const HEADS = ".lesson-heading, .exams-hero, .fun-hero, .pf-hero, .mistakes-head, .sd-title, .tn-head, .ta-head";
   function dress(root) {

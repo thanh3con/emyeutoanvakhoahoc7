@@ -206,7 +206,7 @@
     setHeader();
     if (state.page === "home") appView.innerHTML = homeTemplate();
     else if (state.page === "lesson" && selectedUnit()?.english) mountEnglish("unit");
-    else if (["stories", "story", "dict", "tenses", "tense", "verbs"].includes(state.page)) mountEnglish(state.page);
+    else if (["stories", "story", "dict", "tenses", "tense", "verbs", "dich"].includes(state.page)) mountEnglish(state.page);
     else if (state.page === "lesson") appView.innerHTML = lessonTemplate();
     else if (state.page === "quiz" || state.page === "exam") appView.innerHTML = quizTemplate();
     else if (state.page === "exams") appView.innerHTML = examsTemplate();
@@ -240,7 +240,7 @@
   }
 
   function mountEnglish(kind) {
-    english.mount(appView, kind, { unitId: state.unitId, storyId: state.storyId, tenseId: state.tenseId, query: state.dictQuery, levels: progress.englishLevels || {}, tone: playTone });
+    english.mount(appView, kind, { unitId: state.unitId, storyId: state.storyId, tenseId: state.tenseId, query: state.dictQuery, dichUnit: state.dichUnit, levels: progress.englishLevels || {}, tone: playTone });
   }
 
   function homeTemplate() {
@@ -1155,6 +1155,7 @@
     else if (action === "open-stories") { state.page = "stories"; state.run = null; render(); }
     else if (action === "open-story") { state.page = "story"; state.storyId = button.dataset.story; state.run = null; render(); window.scrollTo(0, 0); }
     else if (action === "open-tenses" || action === "open-verbs") { state.page = action.slice(5); state.run = null; render(); window.scrollTo(0, 0); }
+    else if (action === "open-dich") { state.page = "dich"; state.dichUnit = button.dataset.unit || ""; state.run = null; render(); window.scrollTo(0, 0); }
     else if (action === "open-tense") { state.page = "tense"; state.tenseId = button.dataset.tense; state.run = null; render(); window.scrollTo(0, 0); }
     else if (action === "start-tense") {
       const { tense } = button.dataset, found = window.NEM_TIENG_ANH.tenses.list.find(item => item.id === tense);

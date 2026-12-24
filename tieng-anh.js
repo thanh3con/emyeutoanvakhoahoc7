@@ -1,6 +1,6 @@
-/* Phần Tiếng Anh: trang bài học, truyện song ngữ, từ điển, các thì, động từ bất quy tắc, đọc thành tiếng và các loại câu hỏi riêng
+/* Phần Tiếng Anh: trang bài học, truyện song ngữ, từ điển, các thì, động từ bất quy tắc, luyện dịch, đọc thành tiếng và các loại câu hỏi riêng
    (gõ câu trả lời, sắp xếp từ, nghe, đọc hiểu). app.js gọi window.NemTiengAnh.
-   Dữ liệu riêng (sổ từ, truyện đã đọc) lưu ở khóa STORAGE, không đụng tới sao và điểm của app. */
+   Dữ liệu riêng (sổ từ, truyện đã đọc, câu đã dịch, giọng đọc) lưu ở khóa STORAGE, không đụng tới sao và điểm của app. */
 (() => {
   "use strict";
   const T = window.NEM_TIENG_ANH;
@@ -22,37 +22,86 @@
   const unitNo = unit => unit.icon;
 
   /* ---------- Bộ nhớ riêng ---------- */
-  let memory = { saved: [], stories: {} };
+  let memory = { saved: [], stories: {}, dich: {}, voice: "" };
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE) || "null");
-    if (raw) memory = { saved: Array.isArray(raw.saved) ? raw.saved : [], stories: raw.stories && typeof raw.stories === "object" ? raw.stories : {} };
+    if (raw) memory = { saved: Array.isArray(raw.saved) ? raw.saved : [], stories: raw.stories && typeof raw.stories === "object" ? raw.stories : {}, dich: raw.dich && typeof raw.dich === "object" ? raw.dich : {}, voice: String(raw.voice || "") };
   } catch { /* Bản lưu hỏng thì bắt đầu lại. */ }
   const save = () => { try { localStorage.setItem(STORAGE, JSON.stringify(memory)); } catch { /* Thiết bị có thể chặn bộ nhớ. */ } };
   const isSaved = word => memory.saved.includes(word);
 
   /* ---------- Đọc thành tiếng ---------- */
   const synth = window.speechSynthesis;
-  let current = null; // giữ tham chiếu để trình duyệt không ngắt giữa chừng
+  let current = []; // giữ tham chiếu để trình duyệt không ngắt giữa chừng
   let reading = 0;
-  const englishVoice = () => {
-    const list = synth?.getVoices() || [];
-    return list.find(v => /^en[-_]GB/i.test(v.lang)) || list.find(v => /^en/i.test(v.lang)) || null;
-  };
+  /* App chỉ dùng giọng nữ. Trình duyệt không cho biết giọng nam hay nữ nên phải nhận ra qua tên giọng
+     của Windows, Edge, Chrome, máy Apple và Android (danh sách theo github.com/readium/speech). */
+  const nameSet = text => new RegExp(`\\b(${text.trim().split(/\s+/).join("|")})\\b`, "i");
+  const NICE = nameSet("Sonia Libby Jenny Aria Emma EmmaMultilingual Ava AvaMultilingual Michelle Natasha Hayley Clara Heather Emily Leah Molly Neerja Yan Asilia Ezinne Rosa Luna Imani Zoe Allison Nicky Samantha Joelle Kate Stephanie Serena Martha Matilda Karen Catherine Tara Isha Sangeeta Veena Moira Tessa Fiona Susan");
+  const PLAIN = nameSet("Zira Hazel Linda Heera Ana Maisie Flo Sandy Shelley Kathy Vicki Victoria Agnes Princess");
+  const NOT_FEMALE = nameSet("male Andrew AndrewMultilingual Brian BrianMultilingual Guy Eric Steffan Christopher Roger Ryan Thomas William WilliamMultilingual Liam Prabhat Connor Luke Sam Chilemba Mitchell Abeo James Wayne Elimu Evan Nathan Tom Alex Aaron Jamie Oliver Daniel Arthur Lee Gordon Aman Rishi David Mark George Richard Ravi Sean Fred Ralph Junior Albert Bruce Reed Rocko Eddy Grandpa Grandma Bells Boing Bubbles Cellos Jester Organ Superstar Trinoids Whisper Wobble Zarvox News Bahh Deranged Hysterical");
+  const GOOGLE_CODE = /en-(?:us-x-(?:tpc|iob|iog|tpf|sfg)|gb-x-(?:gba|gbc|gbg|fis)|au-x-(?:aua|auc|afh)|in-x-(?:ena|enc|ahp|cxx))/i;
+  const GOOGLE_NO = { US: "12578", UK: "2467", Australian: "13" };
+  // Trả về "nu", "nam" hoặc "" khi máy không ghi rõ.
+  function voiceSex(voice) {
+    const name = `${voice.name} ${voice.voiceURI || ""}`;
+    if (/\bfemale\b/i.test(name)) return "nu";
+    const google = voice.name.match(/^(?:Google|Chrome OS) (US|UK|Australian) English(?: (\d))?/);
+    if (google?.[2]) return GOOGLE_NO[google[1]].includes(google[2]) ? "nu" : "nam";
+    if (/^Google US English$/.test(voice.name) || GOOGLE_CODE.test(name)) return "nu";
+    if (/en-[a-z]{2}-x-[a-z]{3}/i.test(name) || NOT_FEMALE.test(voice.name)) return "nam";
+    return NICE.test(voice.name) || PLAIN.test(voice.name) ? "nu" : "";
+  }
+  function voiceScore(voice) {
+    const natural = /natural|premium|enhanced/i.test(voice.name) ? 10 : 0;
+    const accent = /^en[-_]GB/i.test(voice.lang) ? 5 : /^en[-_]US/i.test(voice.lang) ? 4 : /^en[-_](AU|IE|CA|NZ)/i.test(voice.lang) ? 2 : 0;
+    return { nu: 100, "": 50, nam: 0 }[voiceSex(voice)] + natural + accent + (PLAIN.test(voice.name) ? 0 : 10);
+  }
+  const broken = new Set(); // giọng cần mạng mà không đọc được
+  const englishVoices = () => (synth?.getVoices() || []).filter(voice => /^en/i.test(voice.lang) && !broken.has(voice.voiceURI) && (voice.localService || navigator.onLine !== false))
+    .map((voice, i) => [voice, voiceScore(voice), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map(item => item[0]);
+  const englishVoice = () => { const list = englishVoices(); return list.find(voice => voice.voiceURI === memory.voice) || list[0] || null; };
   const noVoice = () => !synth || (synth.getVoices().length > 0 && !englishVoice());
   synth?.getVoices(); // gọi sớm để máy nạp danh sách giọng
+  synth?.addEventListener?.("voiceschanged", () => { const box = document.getElementById("taVoice"); if (box) box.innerHTML = voiceHtml(); });
   function stop() { reading += 1; synth?.cancel(); document.querySelectorAll(".ta-s.is-reading").forEach(line => line.classList.remove("is-reading")); }
-  function speak(text, slow = false, done = null) {
+  function speak(text, slow = false, done = null, waited = false) {
     if (noVoice()) { toast("Máy này chưa có giọng đọc tiếng Anh. Em xem phiên âm nhé."); return false; }
+    const turn = reading;
+    if (!waited && !synth.getVoices().length) { // danh sách giọng chưa nạp xong: chờ một chút kẻo máy lấy giọng mặc định
+      window.setTimeout(() => { if (turn === reading) speak(text, slow, done, true); }, 400);
+      return true;
+    }
     synth.cancel();
-    current = new SpeechSynthesisUtterance(String(text).replace(/_+/g, "…"));
-    const voice = englishVoice();
-    if (voice) current.voice = voice;
-    current.lang = voice?.lang || "en-GB";
-    current.rate = slow ? 0.55 : 0.9;
-    current.onend = done;
-    synth.speak(current);
+    const voice = englishVoice(), clean = String(text).replace(/_+/g, "…");
+    // Đoạn dài thì đọc từng câu, vì vài giọng qua mạng tự ngắt sau khoảng 15 giây.
+    const parts = clean.length > 160 ? sentences(clean) : [clean];
+    current = parts.map((part, i) => {
+      const line = new SpeechSynthesisUtterance(part);
+      if (voice) line.voice = voice;
+      line.lang = voice?.lang || "en-GB";
+      line.rate = slow ? 0.55 : 0.9;
+      line.pitch = voice && voiceSex(voice) === "nam" ? 1.35 : 1;
+      if (i === parts.length - 1) line.onend = done;
+      line.onerror = event => {
+        if (turn !== reading || !voice || voice.localService || !/network|synthesis|unavailable/.test(event.error)) return;
+        broken.add(voice.voiceURI);
+        speak(parts.slice(i).join(" "), slow, done, true);
+      };
+      return line;
+    });
+    current.forEach(line => synth.speak(line));
     return true;
   }
+  // Ô chọn giọng: chỉ liệt kê giọng nữ và giọng máy không ghi rõ.
+  function voiceHtml() {
+    const list = englishVoices().filter(voice => voiceSex(voice) !== "nam"), now = englishVoice();
+    if (!now) return "<p>Máy này chưa có giọng đọc tiếng Anh.</p>";
+    const sex = voiceSex(now), label = voice => voice.name.replace(/^Microsoft /, "").replace(/ Online \(Natural\)/, "") + (/\(|English/.test(voice.name) ? "" : ` (${voice.lang.replace("_", "-")})`);
+    const note = sex === "nu" ? "App đang đọc bằng giọng nữ." : sex === "nam" ? "Máy này chỉ có giọng nam nên app đã nâng giọng cao hơn. Trên Windows, em nhờ người lớn vào Cài đặt, Thời gian và ngôn ngữ, Giọng nói để thêm giọng tiếng Anh nữ." : "Máy không ghi rõ giọng nam hay nữ. Em nghe thử từng giọng rồi chọn giọng nữ mình thích.";
+    return `<p>${note}</p>${list.length ? `<div class="ta-voice-row"><select data-ui="ta-voice" aria-label="Chọn giọng đọc">${list.map(voice => `<option value="${esc(voice.voiceURI)}" ${voice === now ? "selected" : ""}>${esc(label(voice))}</option>`).join("")}</select>${sayButton("Hello! Let’s learn English together.", "Nghe thử")}</div>` : ""}`;
+  }
+  const voiceBox = () => synth ? `<details class="ta-source"><summary>Giọng đọc</summary><div id="taVoice">${voiceHtml()}</div></details>` : "";
   function toast(text) {
     document.querySelector(".ta-toast")?.remove();
     const box = document.createElement("p");
@@ -332,7 +381,8 @@
     const next = LEVELS.findIndex(([name]) => !(saved[name] >= 70));
     return `<section class="ta-block"><h2>Luyện từ dễ đến khó</h2><p>Bốn bậc, mỗi bậc đạt từ 70% là lên bậc sau. Đủ cả bốn bậc thì qua chặng này trên bản đồ.</p>
       <div class="ta-levels">${LEVELS.map(([name, note], i) => { const count = unit.questions.filter(item => item.level === name).length, best = saved[name]; return `<article class="ta-level ${i === next ? "is-next" : ""} ${best >= 70 ? "is-done" : ""}"><span class="ta-level-no">${best >= 70 ? "✓" : i + 1}</span><div><h3>${name}</h3><p>${note}</p><small>${count} câu${best === undefined ? "" : `, tốt nhất ${best}%`}</small></div><button type="button" class="${i === next ? "primary-button" : "outline-button"}" data-action="start-level" data-unit="${unit.id}" data-level="${name}">${best === undefined ? "Bắt đầu" : "Làm lại"}</button></article>`; }).join("")}</div>
-      <button type="button" class="outline-button ta-wide" data-action="start-unit" data-unit="${unit.id}">Làm liền ${unit.questions.length} câu, từ dễ đến khó</button></section>`;
+      <button type="button" class="outline-button ta-wide" data-action="start-unit" data-unit="${unit.id}">Làm liền ${unit.questions.length} câu, từ dễ đến khó</button></section>
+      <section class="ta-block"><h2>Luyện dịch</h2><p>${T.dich.byUnit[unit.id].length} câu và một đoạn văn dùng từ vựng, ngữ pháp của Unit này. Dịch được cả hai chiều.</p><button type="button" class="primary-button ta-wide" data-action="open-dich" data-unit="${unit.id}">Dịch bài Unit ${unitNo(unit)}</button></section>`;
   }
 
   const EASE = ["", "Dễ", "Vừa", "Khó hơn"];
@@ -383,6 +433,132 @@
       <section class="ta-block" id="taQuiz"><h2>Em hiểu truyện đến đâu?</h2>${story.questions.map(([ask, good, bad, why], i) => { const given = ui.answers[i], list = ui.order[i]; return `<div class="ta-ask-box"><p><b>${i + 1}.</b> <span lang="en">${rich(ask)}</span></p><div class="ta-options">${list.map(option => `<button type="button" lang="en" class="${given === undefined ? "" : option === good ? "is-good" : option === given ? "is-bad" : ""}" data-ui="ta-answer" data-i="${i}" data-value="${esc(option)}" ${given === undefined ? "" : "disabled"}>${esc(option)}</button>`).join("")}</div>${given === undefined ? "" : `<p class="ta-why ${given === good ? "is-good" : "is-bad"}"><b>${given === good ? "Đúng rồi." : `Đáp án: <span lang="en">${esc(good)}</span>`}</b> ${rich(why)}</p>`}</div>`; }).join("")}
         ${answered === story.questions.length ? `<div class="ta-done"><h3>Em trả lời đúng ${right}/${story.questions.length} câu</h3><div class="ta-deck-actions"><button type="button" class="outline-button" data-ui="ta-story-again">Trả lời lại</button>${next ? `<button type="button" class="primary-button" data-action="open-story" data-story="${next.id}">Truyện tiếp: <span lang="en">${esc(next.title)}</span></button>` : ""}</div></div>` : ""}</section></section>`;
   }
+
+  /* ---------- Luyện dịch ---------- */
+  const WAYS = [["va", "Việt sang Anh"], ["av", "Anh sang Việt"], ["doan", "Đoạn văn"]];
+  const work = { unit: "e-hobbies", way: "va", i: 0, text: "", hint: false, result: null, turn: "av", ticks: new Set() };
+  const dichKey = item => `${work.way}:${item.id}`;
+  const paraKey = () => `${work.turn}:${work.unit}`;
+  const NUMBERS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twenty: 20 };
+  // Hai cách viết cùng nghĩa thì đưa về một.
+  const SAME = [[/\bmovie(s?)\b/g, "film$1"], [/\bbike\b/g, "bicycle"], [/\b(kilo|centi)?meter(s?)\b/g, "$1metre$2"], [/\bkm\b/g, "kilometres"], [/\bfavorite\b/g, "favourite"], [/\bharbor\b/g, "harbour"], [/\bsunscreen\b/g, "suncream"], [/\bthough\b/g, "although"], [/\bseat belt/g, "seatbelt"], [/\bspringrolls\b/g, "spring rolls"], [/(\d) ?a\.?m\.?(?= |$)/g, "$1 a.m"], [/\b(\w+)\b/g, word => NUMBERS[word] || word]];
+  const loose = text => SAME.reduce((out, [from, to]) => out.replace(from, to), normal(text));
+  const LATE = /^(.+?) ((?:every|last|next) (?:\w+ )?\w+|yesterday(?: morning)?|nowadays|these days|today|now|at the moment|right now|at the weekend|in the future|(?:in|by) 2050|one day|some ?day|on new year's eve)$/;
+  // Thời gian và mệnh đề phụ được đứng đầu hoặc cuối câu.
+  function orders(text) {
+    const list = [loose(text)], late = !text.endsWith("?") && list[0].match(LATE);
+    if (late) list.push(`${late[2]} ${late[1]}`);
+    const front = text.match(/^(Although|If|When) (.+?), (.+)$/), back = text.match(/^([^,;]+?) (because|when|although|if|before) ([^,;]+)$/);
+    if (front) list.push(loose(`${front[3].replace(/\.$/, "")} ${front[1]} ${front[2]}`));
+    if (back) list.push(loose(`${back[2]} ${back[3]} ${back[1]}`));
+    return list;
+  }
+  // Những từ của câu mẫu mà em đã viết đúng thứ tự (dãy con chung dài nhất).
+  function common(a, b) {
+    const grid = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+    for (let i = a.length - 1; i >= 0; i -= 1) for (let j = b.length - 1; j >= 0; j -= 1) grid[i][j] = a[i] === b[j] ? grid[i + 1][j + 1] + 1 : Math.max(grid[i + 1][j], grid[i][j + 1]);
+    const hitA = new Set(), hitB = new Set();
+    for (let i = 0, j = 0; i < a.length && j < b.length;) { if (a[i] === b[j]) { hitA.add(i); hitB.add(j); i += 1; j += 1; } else if (grid[i + 1][j] >= grid[i][j + 1]) i += 1; else j += 1; }
+    return [hitA, hitB];
+  }
+  function gradeEnglish(item, text) {
+    const given = loose(text), accept = item.accept;
+    // “My hobby’s” cũng là “My hobby is”.
+    const ways = [given, given.replace(/(\w)'s\b/g, "$1 is")];
+    if (accept.some(model => orders(model).some(line => ways.includes(line)))) return { ok: true };
+    const mine = given.split(" ");
+    return accept.map(model => {
+      const words = model.split(" "), [hit, used] = common(words.map(loose), mine);
+      return { ok: false, model, words, hit, extra: mine.filter((_, j) => !used.has(j)), miss: words.length - hit.size + mine.length - used.size };
+    }).reduce((best, one) => one.miss < best.miss ? one : best);
+  }
+  // Tiếng Việt: bỏ qua chỗ đặt dấu (hoà, hòa), i hay y (kĩ, kỹ); gõ không dấu thì so không dấu.
+  const MARKS = /[\u0300\u0301\u0303\u0309\u0323]/g;
+  const plainVi = text => ` ${text.normalize("NFD").toLowerCase().replace(/[^\p{L}\p{M}\d]+/gu, " ").trim().split(" ").map(word => { const tone = (word.match(MARKS) || []).join(""), base = word.replace(MARKS, ""); return (/^[hklmst]y$/.test(base) ? `${base[0]}i` : base) + tone; }).join(" ")} `;
+  const bare = text => text.replace(/\p{M}/gu, "").replace(/đ/g, "d");
+  function gradeViet(item, text) {
+    const full = plainVi(text), noMarks = full === bare(full), form = value => noMarks ? bare(plainVi(value)) : plainVi(value);
+    const has = (where, list) => list.some(idea => where.includes(form(idea)));
+    const missing = item.ideas.filter(list => !has(full, list)).map(list => list[0]);
+    const NOT = ["không", "chẳng", "đừng", "chưa"];
+    const reversed = !/\?$/.test(item.vi) && !has(form(item.vi), NOT) && has(full, NOT);
+    return { ok: !missing.length && !reversed, missing, reversed };
+  }
+  const dichItems = () => T.dich.byUnit[work.unit];
+  const doneIn = (unit, way) => way === "doan" ? ["av", "va"].filter(turn => memory.dich[`${turn}:${unit}`] !== undefined).length : T.dich.byUnit[unit].filter(item => memory.dich[`${way}:${item.id}`]).length;
+  function dichReset(i = null) {
+    const next = dichItems().findIndex(item => !memory.dich[dichKey(item)]);
+    Object.assign(work, { i: i ?? Math.max(0, next), text: "", hint: false, result: null, ticks: new Set() });
+  }
+  function dichHtml() {
+    const total = Object.keys(T.dich.byUnit).length * 24;
+    return `<section class="ta-view"><div class="view-back"><button type="button" class="back-button" data-action="home">← Quay lại hành trình</button><span>Tiếng Anh 7</span></div>
+      <header class="ta-head is-plain"><div><h1>Luyện dịch Anh Việt</h1><p>${total / 2} câu dịch được cả hai chiều và 12 đoạn văn, đi theo từng Unit từ dễ đến khó.</p></div></header>
+      <div id="taDich">${workHtml()}</div>
+      <section class="ta-block"><h2>Năm bước dịch một câu</h2><ol class="ta-steps is-five">${T.dich.steps.map(([name, text]) => `<li><b>${name}</b><span>${text}</span></li>`).join("")}</ol></section>
+      <section class="ta-block"><h2>Những chỗ hay dịch sai</h2><div class="ta-traps">${T.dich.traps.map(([vi, en, why]) => `<div class="ta-example">${sayButton(en)}<div><p>${esc(vi)}</p><p lang="en"><b>${esc(en)}</b></p><small>${esc(why)}</small></div></div>`).join("")}</div></section>
+      ${voiceBox()}</section>`;
+  }
+  function workHtml() {
+    const max = work.way === "doan" ? 2 : 12;
+    return `<div class="ta-bar"><div class="ta-seg" role="group" aria-label="Chiều dịch">${WAYS.map(([id, name]) => `<button type="button" aria-pressed="${work.way === id}" data-ui="ta-dich-way" data-way="${id}">${name}</button>`).join("")}</div>
+      <label class="ta-pick"><span>Chọn Unit</span><select data-ui="ta-dich-unit">${T.units.map(unit => `<option value="${unit.id}" ${unit.id === work.unit ? "selected" : ""}>Unit ${unitNo(unit)}: ${esc(unit.title)} (${doneIn(unit.id, work.way)}/${max})</option>`).join("")}</select></label></div>
+      ${work.way === "doan" ? paraHtml() : oneHtml()}`;
+  }
+  function oneHtml() {
+    const items = dichItems(), item = items[work.i], toEnglish = work.way === "va", { result } = work, at = T.units.findIndex(unit => unit.id === work.unit);
+    const shown = result?.ok || result?.open, all = items.every(one => memory.dich[dichKey(one)]);
+    const source = toEnglish ? `<p class="ta-source-line">${esc(item.vi)}</p>` : `<div class="ta-source-row"><p class="ta-source-line" lang="en">${tappable(item.en)}</p>${sayButton(item.en)}</div>`;
+    const lang = toEnglish ? "en" : "vi";
+    let note = "";
+    if (result?.empty) note = `<div class="ta-verdict is-near"><p>Em viết câu dịch của mình trước đã nhé.</p></div>`;
+    else if (result && !result.ok && !result.open) note = toEnglish
+      ? `<div class="ta-verdict is-near"><b>Chưa khớp câu mẫu, xem lại chỗ trống</b><p class="ta-gaps" lang="en">${result.words.map((word, i) => result.hit.has(i) ? `<span>${esc(word)}</span>` : `<i aria-label="chỗ cần sửa">${"_".repeat(Math.min(9, Math.max(3, word.length)))}</i>`).join(" ")}</p>${result.extra.length ? `<p>Thừa hoặc viết chưa đúng: ${result.extra.map(word => `<mark lang="en">${esc(word)}</mark>`).join(" ")}</p>` : ""}</div>`
+      : `<div class="ta-verdict is-near">${result.missing.length ? `<b>Bản dịch còn thiếu ý</b><p>App chưa thấy: ${result.missing.map(word => `<mark>${esc(word)}</mark>`).join(" ")} hoặc từ cùng nghĩa.</p>` : ""}${result.reversed ? "<p>Câu gốc không có nghĩa phủ định. Em xem lại chữ “không” trong bản dịch.</p>" : ""}</div>`;
+    else if (shown) note = `<div class="ta-verdict ${result.ok ? "is-right" : ""}"><b>${result.ok ? (toEnglish ? "Chính xác!" : "Đủ ý rồi!") : "Câu mẫu"}</b><div class="ta-source-row"><p lang="${lang}">${esc(toEnglish ? item.en : item.vi)}</p>${toEnglish ? sayButton(item.en) : ""}</div><p>${esc(item.tip)}</p>${result.ok ? "" : `<small>${toEnglish ? "Một câu có thể có nhiều cách dịch đúng. Nếu câu của em khác mẫu, hãy hỏi thầy cô." : "Dịch khác lời mà cùng nghĩa vẫn đúng."}</small>`}</div>`;
+    const hints = toEnglish ? `<p>Sắp xếp các từ này thành câu:</p><div class="ta-signals">${work.hint.map?.(word => `<span lang="en">${esc(word)}</span>`).join("") || ""}</div>` : `<p>${esc(item.tip)} Chạm vào từ tiếng Anh để xem nghĩa.</p>`;
+    const next = work.i + 1 < items.length ? `<button type="button" class="${shown ? "primary-button" : "outline-button"}" data-ui="ta-dich-go" data-i="${work.i + 1}">Câu tiếp theo</button>` : shown && T.units[at + 1] ? `<button type="button" class="primary-button" data-ui="ta-dich-next">Sang Unit ${unitNo(T.units[at + 1])}</button>` : "";
+    return `<section class="ta-block ta-dich"><div class="ta-dots" role="group" aria-label="Chọn câu">${items.map((one, i) => `<button type="button" class="${memory.dich[dichKey(one)] ? "is-done" : ""}" ${i === work.i ? 'aria-current="true"' : ""} data-ui="ta-dich-go" data-i="${i}" aria-label="Câu ${i + 1}${memory.dich[dichKey(one)] ? ", đã làm đúng" : ""}">${i + 1}</button>`).join("")}</div>
+      <p class="ta-dich-top"><i class="ta-lv l${item.level}">${EASE[item.level]}</i> Dịch câu này sang ${toEnglish ? "tiếng Anh" : "tiếng Việt"}</p>${source}
+      <textarea id="taDichText" rows="2" lang="${lang}" ${toEnglish ? 'autocapitalize="sentences" autocorrect="off" spellcheck="false"' : ""} autocomplete="off" placeholder="${toEnglish ? "Viết câu tiếng Anh" : "Viết câu tiếng Việt"}" aria-label="Bản dịch của em">${esc(work.text)}</textarea>
+      ${work.hint ? `<div class="ta-memo">${hints}</div>` : ""}<div aria-live="polite">${note}</div>
+      <div class="ta-deck-actions is-left">${shown ? "" : `<button type="button" class="primary-button" data-ui="ta-dich-check">Kiểm tra</button>${work.hint ? "" : '<button type="button" class="outline-button" data-ui="ta-dich-hint">Gợi ý</button>'}`}${result && !shown && !result.empty ? '<button type="button" class="outline-button" data-ui="ta-dich-open">Xem câu mẫu</button>' : ""}${shown && !result.ok ? `<button type="button" class="outline-button" data-ui="ta-dich-again">Viết lại</button>${toEnglish ? "" : '<button type="button" class="outline-button" data-ui="ta-dich-same">Em dịch đúng nghĩa rồi</button>'}` : ""}${next}</div>
+      ${all ? '<p class="ta-tip">Em đã dịch đúng cả 12 câu của Unit này ở chiều này.</p>' : ""}</section>`;
+  }
+  function paraHtml() {
+    const [en, vi, lines] = T.dich.passages[work.unit], toEnglish = work.turn === "va", best = memory.dich[paraKey()];
+    const text = lines.map(line => line[toEnglish ? 1 : 0]).join(" ");
+    const compare = !work.result ? "" : `<div class="ta-verdict"><b>So từng câu với bản mẫu</b><p>Khác lời mà đủ ý vẫn đúng. Đánh dấu những câu em đã dịch đúng.</p><div class="ta-pairs-list">${lines.map(([one, two], i) => `<label><input type="checkbox" data-ui="ta-dich-tick" data-i="${i}" ${work.ticks.has(i) ? "checked" : ""}><span><b lang="en">${esc(one)}</b><span>${esc(two)}</span></span></label>`).join("")}</div><p id="taTicks">${tickText(lines.length)}</p></div>`;
+    return `<section class="ta-block ta-dich"><div class="ta-bar"><h2 lang="${toEnglish ? "vi" : "en"}">${esc(toEnglish ? vi : en)}</h2><div class="ta-seg" role="group" aria-label="Chiều dịch đoạn văn">${[["av", "Anh sang Việt"], ["va", "Việt sang Anh"]].map(([id, name]) => `<button type="button" aria-pressed="${work.turn === id}" data-ui="ta-dich-turn" data-turn="${id}">${name}</button>`).join("")}</div></div>
+      <p class="ta-para" ${toEnglish ? "" : 'lang="en"'}>${toEnglish ? esc(text) : tappable(text)}</p>${toEnglish ? "" : `<div class="ta-deck-actions is-left">${sayButton(text, "Nghe cả đoạn")}${sayButton(text, "Nghe chậm", true)}</div><p class="ta-tip">Chạm vào một từ tiếng Anh để xem nghĩa.</p>`}
+      <textarea id="taDichText" rows="6" lang="${toEnglish ? "en" : "vi"}" ${toEnglish ? 'autocorrect="off" spellcheck="false"' : ""} placeholder="Viết bản dịch của em" aria-label="Bản dịch của em">${esc(work.text)}</textarea>
+      ${compare}<div class="ta-deck-actions is-left">${work.result ? '<button type="button" class="outline-button" data-ui="ta-dich-again">Dịch lại từ đầu</button>' : '<button type="button" class="primary-button" data-ui="ta-dich-check">So với bản mẫu</button>'}${best === undefined || work.result ? "" : `<span class="ta-tip">Lần tốt nhất: ${best}/${lines.length} câu</span>`}</div></section>`;
+  }
+  const tickText = count => `Em dịch đúng ${work.ticks.size}/${count} câu.`;
+  function redrawDich(focus = "") {
+    document.getElementById("taDich").innerHTML = workHtml();
+    if (focus) view.querySelector(focus)?.focus({ preventScroll: true });
+  }
+  function dichClick(kind, data) {
+    const box = document.getElementById("taDichText");
+    if (box) work.text = box.value;
+    if (kind === "ta-dich-way") { stop(); work.way = data.way; dichReset(); redrawDich(`[data-way="${data.way}"]`); }
+    else if (kind === "ta-dich-turn") { stop(); work.turn = data.turn; dichReset(); redrawDich(`[data-turn="${data.turn}"]`); }
+    else if (kind === "ta-dich-go") { stop(); dichReset(Number(data.i)); redrawDich("#taDichText"); }
+    else if (kind === "ta-dich-next") { stop(); work.unit = T.units[T.units.findIndex(unit => unit.id === work.unit) + 1].id; dichReset(); redrawDich("#taDichText"); }
+    else if (kind === "ta-dich-hint") { work.hint = work.way === "va" ? shuffle(dichItems()[work.i].en.replace(/[.,?!;]/g, "").split(" ")) : true; redrawDich("#taDichText"); }
+    else if (kind === "ta-dich-open") { work.result.open = true; redrawDich('.ta-dich .primary-button'); }
+    else if (kind === "ta-dich-again") { work.result = null; work.text = ""; work.ticks = new Set(); redrawDich("#taDichText"); }
+    else if (kind === "ta-dich-same") { work.result = { ok: true }; markDich(); }
+    else if (kind === "ta-dich-check") {
+      if (work.way === "doan") { if (!work.text.trim()) { toast("Em viết bản dịch của mình trước đã nhé."); return; } work.result = {}; redrawDich(); return; }
+      const item = dichItems()[work.i];
+      work.result = !work.text.trim() ? { empty: true } : work.way === "va" ? gradeEnglish(item, work.text) : gradeViet(item, work.text);
+      if (work.result.ok) markDich();
+      else { if (!work.result.empty) ctx.tone(false); redrawDich("#taDichText"); }
+    }
+  }
+  function markDich() { memory.dich[dichKey(dichItems()[work.i])] = 1; save(); ctx.tone(true); redrawDich(".ta-dich .primary-button"); }
 
   /* ---------- Trang từ điển ---------- */
   const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").filter(letter => entries.some(entry => entry.key[0] === letter.toLowerCase()));
@@ -440,7 +616,7 @@
       <label class="ta-search">${ICON.find}<input id="taSearch" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Ví dụ: went, healthy, giao thông" value="${esc(ui.query)}" aria-label="Tìm từ"></label>
       <p class="ta-tip" id="taKho" ${khoState === "fail" ? "" : "hidden"}>Chưa mở được kho từ lớn. Em nối mạng rồi mở lại trang này; các từ cơ bản vẫn tra được.</p>
       <div id="taResults" aria-live="polite">${resultsHtml()}</div>
-      <details class="ta-source"><summary>Nguồn của từ điển</summary><p>Các từ cơ bản do người làm app tự soạn. Phần mở rộng lấy từ <a href="https://github.com/quangnd159/eve-dictionary" target="_blank" rel="noopener">EVE dictionary</a> (nghĩa và ví dụ do AI viết), <a href="https://www.wiktionary.org" target="_blank" rel="noopener">Wiktionary</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.vi" target="_blank" rel="noopener">CC BY-SA 4.0</a>) và <a href="https://sourceforge.net/projects/ovdp/" target="_blank" rel="noopener">Free Vietnamese Dictionary Project</a> của Hồ Ngọc Đức (GPL-2.0), đã lọc lại. Chi tiết ở tệp <a href="./tu-dien/GIAY-PHEP.txt" target="_blank" rel="noopener">GIAY-PHEP.txt</a>. Nếu thấy nghĩa chưa ổn, em hỏi thêm thầy cô.</p></details></section>`;
+      ${voiceBox()}<details class="ta-source"><summary>Nguồn của từ điển</summary><p>Các từ cơ bản do người làm app tự soạn. Phần mở rộng lấy từ <a href="https://github.com/quangnd159/eve-dictionary" target="_blank" rel="noopener">EVE dictionary</a> (nghĩa và ví dụ do AI viết), <a href="https://www.wiktionary.org" target="_blank" rel="noopener">Wiktionary</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.vi" target="_blank" rel="noopener">CC BY-SA 4.0</a>) và <a href="https://sourceforge.net/projects/ovdp/" target="_blank" rel="noopener">Free Vietnamese Dictionary Project</a> của Hồ Ngọc Đức (GPL-2.0), đã lọc lại. Chi tiết ở tệp <a href="./tu-dien/GIAY-PHEP.txt" target="_blank" rel="noopener">GIAY-PHEP.txt</a>. Nếu thấy nghĩa chưa ổn, em hỏi thêm thầy cô.</p></details></section>`;
   }
 
   /* ---------- Chia động từ ---------- */
@@ -585,6 +761,7 @@
     else if (page === "tenses") view.innerHTML = tensesHtml();
     else if (page === "tense") view.innerHTML = tenseHtml(T.tenses.list.find(item => item.id === ui.tenseId));
     else if (page === "verbs") view.innerHTML = verbsHtml();
+    else if (page === "dich") view.innerHTML = dichHtml();
     else view.innerHTML = dictHtml();
   }
   function mount(appView, kind, context) {
@@ -596,6 +773,7 @@
     if (kind === "story") openStory(ctx.storyId);
     if (kind === "tense") ui.tenseId = ctx.tenseId;
     if (kind === "verbs") ui.verbQuery = "";
+    if (kind === "dich") { if (ctx.dichUnit) work.unit = ctx.dichUnit; dichReset(); }
     if (kind === "dict") { ui.cards = null; ui.theme = ""; ui.query = ctx.query || ""; }
     draw();
     if (kind === "dict") { if (ui.query) fillExamples(); openKho(() => { if (page !== "dict" || !document.getElementById("taResults")) return; showKhoNote(); if (ui.query || ui.dictTab === "mine" && !ui.cards) redrawResults(); }); }
@@ -655,6 +833,7 @@
       if (mine) mine.textContent = `Sổ từ của em (${memory.saved.length})`;
     }
     else if (kind === "ta-word") { openPop(button.textContent); button.classList.add("is-on"); }
+    else if (kind.startsWith("ta-dich-")) dichClick(kind, data);
     else if (kind === "ta-pop-close") closePop();
     else if (kind === "ta-tab") {
       stop(); ui.tab = data.tab;
@@ -715,7 +894,22 @@
   }
   let typing = 0;
   document.addEventListener("input", event => { if (event.target.id === "taSearch") { ui.query = event.target.value; clearTimeout(typing); typing = setTimeout(redrawResults, KHO.ready ? 120 : 0); } else if (event.target.id === "taVerbSearch") { ui.verbQuery = event.target.value; redrawVerbs(); } });
-  document.addEventListener("keydown", event => { if (event.key === "Escape") closePop(); });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closePop();
+    // Câu đơn: Enter là kiểm tra. Đoạn văn thì Enter vẫn xuống dòng.
+    if (event.key === "Enter" && !event.shiftKey && !event.isComposing && event.target.id === "taDichText" && work.way !== "doan") { event.preventDefault(); view.querySelector('[data-ui="ta-dich-check"]')?.click(); }
+  });
+  document.addEventListener("change", event => {
+    const { ui: kind, i } = event.target.dataset || {};
+    if (kind === "ta-voice") { memory.voice = event.target.value; save(); stop(); document.getElementById("taVoice").innerHTML = voiceHtml(); speak("Hello! Let’s learn English together."); }
+    else if (kind === "ta-dich-unit") { stop(); work.unit = event.target.value; dichReset(); redrawDich('[data-ui="ta-dich-unit"]'); }
+    else if (kind === "ta-dich-tick") {
+      work.ticks[event.target.checked ? "add" : "delete"](Number(i));
+      memory.dich[paraKey()] = Math.max(memory.dich[paraKey()] || 0, work.ticks.size);
+      save();
+      document.getElementById("taTicks").textContent = tickText(T.dich.passages[work.unit][2].length);
+    }
+  });
 
-  window.NemTiengAnh = { mount, leave, stop, allowTags, question: q, pickExam, easyFirst, lookup, search, levels: LEVELS.map(([name]) => name), storyCount: T.stories.length, wordCount: Math.round(KHO.count / 1000) * 1000 || index.size, openKho: () => KHO.load(), verbCount: IRREGULAR.length, tenseItems, verbItems, conjugate };
+  window.NemTiengAnh = { mount, leave, stop, allowTags, question: q, pickExam, easyFirst, lookup, search, levels: LEVELS.map(([name]) => name), storyCount: T.stories.length, dichCount: Object.values(T.dich.byUnit).flat().length, dichTest: { gradeEnglish, gradeViet, englishVoice, voiceSex }, wordCount: Math.round(KHO.count / 1000) * 1000 || index.size, openKho: () => KHO.load(), verbCount: IRREGULAR.length, tenseItems, verbItems, conjugate };
 })();
