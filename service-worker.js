@@ -1,4 +1,4 @@
-const CACHE = "nem-kham-pha-7-v26";
+const CACHE = "nem-kham-pha-7-v27";
 const FILES = [
   "./",
   "./index.html",
@@ -58,6 +58,7 @@ const FILES = [
   "./assets/fonts/nunito-vietnamese-wght-normal.woff2",
   "./nhac-nen.css",
   "./nhac-nen.js",
+  "./cap-nhat.js",
   "./app.js",
   "./manifest.webmanifest",
   "./assets/nem-chibi.png",
@@ -74,33 +75,40 @@ const FILES = [
 const DICT = "nem-tu-dien-1";
 const DICT_FILES = ["tu-1", "tu-2", "tu-3", ..."abcdefghijklmnopqrstuvwxyz".split("").map(letter => `vi-du-${letter}`)].map(name => `./tu-dien/${name}.js`);
 const isDict = url => url.pathname.includes("/tu-dien/");
-async function saveDict() {
-  const cache = await caches.open(DICT);
-  for (const file of DICT_FILES) if (!(await cache.match(file))) await cache.add(new Request(file, { cache: "reload" }));
+const nghi = ms => new Promise(xong => setTimeout(xong, ms));
+// Tải dần từng tệp từ điển còn thiếu, nghỉ giữa các tệp để máy không bị nặng.
+let dangTai = false, nhuong = false;
+async function luuTuDien() {
+  if (dangTai) return; dangTai = true;
+  try {
+    const c = await caches.open(DICT), co = new Set((await c.keys()).map(r => new URL(r.url).pathname.split("/").pop()));
+    for (const f of DICT_FILES) if (!nhuong && !co.has(f.split("/").pop())) { await c.add(new Request(f, { cache: "reload" })); await nghi(1500); }
+  } finally { dangTai = false; }
 }
-self.addEventListener("message", event => { if (event.data === "tai-tu-dien") event.waitUntil(saveDict().catch(() => {})); });
-self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES.map(file => new Request(file, { cache: "reload" })))));
-  self.skipWaiting();
+// Lưu app theo từng nhóm nhỏ. Thiếu một tệp là bỏ cả bản mới, máy vẫn chạy bản cũ đầy đủ.
+async function luuApp() {
+  const c = await caches.open(CACHE);
+  for (let i = 0; i < FILES.length; i += 6) await c.addAll(FILES.slice(i, i + 6).map(f => new Request(f, { cache: "reload" })));
+}
+self.addEventListener("install", e => e.waitUntil((async () => {
+  await luuApp();
+  // Bản mới đứng chờ, cap-nhat.js chọn lúc thay. Riêng máy còn bản cũ chưa có cap-nhat.js (đến v26) thì thay luôn một lần.
+  if ((await caches.keys()).some(k => { const m = /^nem-kham-pha-7-v(\d+)$/.exec(k); return m && Number(m[1]) <= 26; })) await self.skipWaiting();
+})()));
+self.addEventListener("message", e => {
+  if (e.data === "cap-nhat") self.skipWaiting();
+  if (e.data === "nhuong") nhuong = true; // có bản mới chờ thay thì ngừng tải từ điển, bản mới tải tiếp
+  if (e.data === "tai-tu-dien") e.waitUntil(luuTuDien().catch(() => {}));
 });
-self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(keys.filter(key => (key.startsWith("nem-kham-") || key.startsWith("nem-tu-dien-")) && key !== CACHE && key !== DICT).map(key => caches.delete(key)))
-    )
-  );
-  self.clients.claim();
-});
-self.addEventListener("fetch", event => {
-  if (event.request.method !== "GET") return;
-  const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
-  event.respondWith(
-    caches.match(event.request).then(hit =>
-      hit || fetch(event.request).then(response => {
-        if (response.status === 200) { const copy = response.clone(); event.waitUntil(caches.open(isDict(url) ? DICT : CACHE).then(cache => cache.put(event.request, copy))); }
-        return response;
-      })
-    )
-  );
+self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("nem-") && k !== CACHE && k !== DICT).map(k => caches.delete(k))))));
+self.addEventListener("fetch", e => {
+  if (e.request.method !== "GET") return;
+  const u = new URL(e.request.url); if (u.origin !== self.location.origin || u.pathname.endsWith("/service-worker.js")) return;
+  const trang = e.request.mode === "navigate" && /\/(index\.html)?$/.test(u.pathname), kho = u.pathname.includes("/tu-dien/") ? DICT : CACHE;
+  e.respondWith((async () => {
+    const c = await caches.open(kho), co = await c.match(trang ? "./index.html" : e.request); if (co) return co;
+    const r = await fetch(e.request);
+    if (r.status === 200) { const b = r.clone(); e.waitUntil(c.put(e.request, b).catch(() => {})); }
+    return r;
+  })());
 });

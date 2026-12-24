@@ -1363,12 +1363,8 @@
   });
   window.addEventListener("beforeinstallprompt", event => { event.preventDefault(); installPrompt = event; setHeader(); });
   window.addEventListener("appinstalled", () => { installPrompt = null; installed = true; setHeader(); });
-  if ("serviceWorker" in navigator && location.protocol !== "file:" && !window.__NEM_STANDALONE_PREVIEW__) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").then(() => navigator.serviceWorker.ready).then(ready => {
-      // Đợi app chạy êm rồi mới tải ngầm kho từ điển; đang bật tiết kiệm dữ liệu thì chỉ tải khi mở từ điển.
-      if (!navigator.connection?.saveData) window.setTimeout(() => ready.active?.postMessage("tai-tu-dien"), 8000);
-    }).catch(() => {}));
-  }
+  // Tự cập nhật bản cài trên máy: xem cap-nhat.js.
+  if (!window.__NEM_STANDALONE_PREVIEW__) window.CapNhat?.chay({ man: () => state.page, ranh: () => state.page === "home" });
   if (mockExam.resume()) state.page = "mock";
   render();
 })();
