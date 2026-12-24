@@ -38,7 +38,7 @@
     perpendicular: ["AH là đường vuông góc, ngắn hơn đường xiên AM", () => line(40, 130, 320, 130) + line(130, 30, 130, 130, G, 3) + line(130, 30, 270, 130, R, 3) + path("M130 118H142V130", G, 2) + text(130, 22, "A") + text(130, 150, "H") + text(270, 150, "M") + text(112, 85, "AH", G) + text(215, 75, "AM", R) + text(330, 134, "d")],
     centroid: ["Trọng tâm G: AG gấp đôi GM", () => { const P = [170, 22], Q = [60, 140], T = [310, 140], m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], M = m(Q, T), N = m(P, T), O = m(P, Q), g = [(P[0] + Q[0] + T[0]) / 3, (P[1] + Q[1] + T[1]) / 3]; return poly([P, Q, T]) + line(...P, ...M, R) + line(...Q, ...N, S, 2) + line(...T, ...O, S, 2) + dot(g[0], g[1], R, 6) + text(P[0], 16, "A") + text(48, 148, "B") + text(322, 148, "C") + text(M[0], 158, "M") + text(g[0] + 20, g[1] - 8, "G", R, 15); }],
     box: ["Hình hộp chữ nhật: dài, rộng, cao", () => poly([[70, 60], [230, 60], [230, 135], [70, 135]]) + poly([[70, 60], [110, 28], [270, 28], [230, 60]], "#f3f9fd") + poly([[230, 60], [270, 28], [270, 103], [230, 135]], "#cde9f8") + text(150, 154, "dài", R) + text(265, 132, "rộng", G) + text(50, 102, "cao", A)],
-    prism: ["Lăng trụ đứng tam giác: hai đáy giống nhau", () => poly([[80, 50], [200, 50], [130, 25]], "#ffe0e6", R) + poly([[80, 130], [200, 130], [130, 105]], "#ffe0e6", R) + line(80, 50, 80, 130, I) + line(200, 50, 200, 130, I) + line(130, 25, 130, 105, I, 2, 'stroke-dasharray="5 5"') + text(262, 45, "đáy", R) + text(262, 125, "đáy", R) + text(252, 88, "chiều cao", I) + line(210, 84, 218, 84, I, 2)],
+    prism: ["Lăng trụ đứng tam giác: hai đáy giống nhau", () => poly([[80, 50], [200, 50], [130, 25]], "#ffe0e6", R) + `<polygon points="80,130 200,130 130,105" fill="#ffe0e6"/>` + line(80, 130, 200, 130, R) + line(80, 130, 130, 105, R, 2, 'stroke-dasharray="5 5"') + line(200, 130, 130, 105, R, 2, 'stroke-dasharray="5 5"') + line(80, 50, 80, 130, I) + line(200, 50, 200, 130, I) + line(130, 25, 130, 105, I, 2, 'stroke-dasharray="5 5"') + text(262, 45, "đáy", R) + text(262, 125, "đáy", R) + text(252, 88, "chiều cao", I) + line(210, 84, 218, 84, I, 2)],
     steps: ["Năm bước tìm hiểu tự nhiên", () => ["1. Quan sát, đặt câu hỏi", "2. Dự đoán", "3. Lập kế hoạch", "4. Thực hiện", "5. Báo cáo"].map((label, i) => box(70, 4 + i * 32, 190, 24, i % 2 ? "#dff5ec" : "#e3f4fe", i % 2 ? G : I, 12) + text(165, 21 + i * 32, label, K, 12) + (i < 4 ? arrow(165, 28 + i * 32, 165, 35 + i * 32, S, 1.5) : "")).join("") + path("M262 112H295V48H266", R, 2) + path("M273 42L266 48L273 54", R, 2) + text(300, 84, "Chưa khớp", R, 10, "start")],
     atom: ["Nguyên tử sodium: 11 electron xếp 2 – 8 – 1", () => { const c = [125, 82]; return [28, 50, 72].map(r => ring(c[0], c[1], r)).join("") + dot(c[0], c[1], R, 16) + text(c[0], c[1] + 5, "+11", "#fff", 12) + [[2, 28], [8, 50], [1, 72]].map(([n, r]) => Array.from({ length: n }, (_, i) => { const p = at(c[0], c[1], r, 90 + i * 360 / n); return dot(p[0], p[1], I); }).join("")).join("") + text(285, 50, "Lớp 1: 2", I) + text(285, 78, "Lớp 2: 8", I) + text(285, 106, "Lớp 3: 1", I); }],
     bond: ["Cho – nhận electron (trái) và góp chung electron (phải)", () => ring(50, 75, 28, R, 2.5) + text(50, 80, "Na⁺", R) + ring(125, 75, 34, G, 2.5) + text(125, 80, "Cl⁻", G) + path("M55 40Q88 12 118 36", I, 2) + path("M109 35L118 36L116 27", I, 2) + text(86, 16, "1 electron", I, 11) + text(88, 140, "Liên kết ion") + ring(245, 75, 34, A, 2.5) + ring(292, 75, 34, A, 2.5) + text(228, 80, "H", A) + text(309, 80, "H", A) + dot(268, 67) + dot(268, 84) + text(268, 140, "Cộng hóa trị")],
@@ -64,12 +64,13 @@
     if (!item) return "";
     return `<figure class="lt-figure"><svg viewBox="0 0 360 165" role="img" aria-label="${escape(item[0])}">${item[1]()}</svg><figcaption>${escape(item[0])}</figcaption></figure>`;
   };
+  const giai = key => window.NemHinh?.giai(key) || "";
   const isOpen = (key, fallback) => (opened.has(key) || (fallback && !opened.has(`${key}:closed`))) ? "open" : "";
 
   const fold = (key, tag, title, body) => `<details class="lt-lesson" data-lt-key="${key}" ${isOpen(key, false)}><summary><span class="lt-no">${tag}</span><span>${title}</span></summary><div class="lt-body">${body}</div></details>`;
 
   // Cách làm từng dạng bài (Toán).
-  const typesHtml = (unitId, types, format, list) => types?.length ? fold(`${unitId}/types`, "Dạng bài", "Cách làm từng dạng bài", types.map((type, i) => `<div class="lt-type"><p class="lt-plain"><b>Dạng ${i + 1}. ${format(type.name)}</b></p><ul>${list(type.how)}</ul><div class="lt-example"><p class="lt-task"><b>Ví dụ</b> ${format(type.example.task)}</p><ol>${list(type.example.steps)}</ol><p class="lt-answer"><b>Đáp án:</b> ${format(type.example.answer)}</p></div></div>`).join("")) : "";
+  const typesHtml = (unitId, types, format, list) => types?.length ? fold(`${unitId}/types`, "Dạng bài", "Cách làm từng dạng bài", types.map((type, i) => `<div class="lt-type"><p class="lt-plain"><b>Dạng ${i + 1}. ${format(type.name)}</b></p><ul>${list(type.how)}</ul><div class="lt-example"><p class="lt-task"><b>Ví dụ</b> ${format(type.example.task)}</p>${giai(`${unitId}/T${i}`)}<ol>${list(type.example.steps)}</ol><p class="lt-answer"><b>Đáp án:</b> ${format(type.example.answer)}</p></div></div>`).join("")) : "";
 
   // Bài tập tự luận có lời giải (Toán). Ý có pdf = 1 trùng dạng với bài khác nên không hiện.
   function exercisesHtml(unitId, format, list) {
@@ -79,7 +80,7 @@
     const cards = sorted.map((item, i) => {
       const parts = item.parts.map((part, j) => {
         const key = `${unitId}/bt/${item.no}${part.label}`, label = item.parts.length > 1 ? `${"abcdef"[j]}) ` : "";
-        return `<div class="lt-part">${part.task ? `<p><b>${label}</b>${format(part.task)}</p>` : ""}<details class="lt-check" data-lt-key="${key}" ${isOpen(key, false)}><summary>Xem lời giải${label ? ` ý ${label.slice(0, 1)}` : ""}</summary><ol>${list(part.steps)}</ol><p class="lt-answer"><b>Đáp án:</b> ${format(part.answer)}</p></details></div>`;
+        return `<div class="lt-part">${part.task ? `<p><b>${label}</b>${format(part.task)}</p>` : ""}${part.fig ? `<div class="lt-figure">${window.NemBaiTap.figure(part.fig, `Hình vẽ khi làm câu ${part.label}`)}</div>` : ""}<details class="lt-check" data-lt-key="${key}" ${isOpen(key, false)}><summary>Xem lời giải${label ? ` ý ${label.slice(0, 1)}` : ""}</summary><ol>${list(part.steps)}</ol><p class="lt-answer"><b>Đáp án:</b> ${format(part.answer)}</p></details></div>`;
       }).join("");
       const figure = item.fig ? `<div class="lt-figure">${window.NemBaiTap.figure(item.fig)}</div>` : "";
       return `<article class="lt-exercise"><h3>Bài ${i + 1}${item.hard ? ' <span class="lt-hard">Nâng cao</span>' : ""}</h3>${item.stem ? `<p>${format(item.stem)}</p>` : ""}${figure}${parts}</article>`;
@@ -99,7 +100,7 @@
     const list = items => items.map(item => `<li>${format(item)}</li>`).join("");
     const lessons = data.lessons.map((lesson, index) => {
       const key = `${unitId}/${index}`;
-      const examples = lesson.examples.map((example, i) => `<div class="lt-example"><p class="lt-task"><b>Ví dụ ${lesson.examples.length > 1 ? i + 1 : ""}</b> ${format(example.task)}</p><ol>${list(example.steps)}</ol><p class="lt-answer"><b>Đáp án:</b> ${format(example.answer)}</p></div>`).join("");
+      const examples = lesson.examples.map((example, i) => `<div class="lt-example"><p class="lt-task"><b>Ví dụ ${lesson.examples.length > 1 ? i + 1 : ""}</b> ${format(example.task)}</p>${giai(`${unitId}/L${index}.${i}`)}<ol>${list(example.steps)}</ol><p class="lt-answer"><b>Đáp án:</b> ${format(example.answer)}</p></div>`).join("");
       return `<details class="lt-lesson" data-lt-key="${key}" ${isOpen(key, index === 0)}><summary><span class="lt-no">${escape(lesson.no)}</span><span>${format(lesson.title)}</span></summary><div class="lt-body">
         <p class="lt-plain"><b>Hiểu đơn giản</b>${format(lesson.plain)}</p>${figureHtml(lesson.figure)}
         <div class="lt-points"><b>Cần nhớ</b><ul>${list(lesson.points)}</ul></div>${examples}
@@ -119,5 +120,6 @@
     if (event.target.open) { opened.add(key); opened.delete(`${key}:closed`); } else { opened.delete(key); opened.add(`${key}:closed`); }
   }, true);
 
-  window.NemLyThuyet = { html, figure: figureHtml, figures: Object.keys(figures) };
+  const raw = key => figures[key] ? `<svg viewBox="0 0 360 165" role="img" aria-label="${escape(figures[key][0])}">${figures[key][1]()}</svg>` : "";
+  window.NemLyThuyet = { html, figure: figureHtml, raw, figures: Object.keys(figures), ve: { line, text, dot, ring, box, poly, path, at, arc, arrow, wave, slice, flow } };
 })();

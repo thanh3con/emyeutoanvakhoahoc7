@@ -272,7 +272,7 @@
       ${window.NemLyThuyet?.html(unit.id, formatMathHtml) || ""}
       <section class="knowledge-section"><div class="knowledge-heading"><div><p class="eyebrow">Ôn tập từng bước</p><h2>Kiến thức chi tiết & cách làm</h2></div><span>${theory.concepts.length} ý trọng tâm · ví dụ giải mẫu</span></div><p class="knowledge-intro">${formatMathHtml(theory.intro)}</p><div class="knowledge-grid">
         <article class="knowledge-card core-card"><div class="knowledge-card-title"><span>01</span><h3>Hiểu và nhớ</h3></div><ul>${concepts}</ul></article>
-        <article class="knowledge-card example-card"><div class="knowledge-card-title"><span>02</span><h3>Ví dụ giải từng bước</h3></div><p class="example-task">${formatMathHtml(theory.example.task)}</p><ol class="worked-steps">${workedSteps}</ol><div class="example-result"><b>Kết luận</b><span>${formatMathHtml(theory.example.answer)}</span></div></article>
+        <article class="knowledge-card example-card"><div class="knowledge-card-title"><span>02</span><h3>Ví dụ giải từng bước</h3></div><p class="example-task">${formatMathHtml(theory.example.task)}</p>${window.NemHinh?.giai(`${unit.id}/TH`) || ""}<ol class="worked-steps">${workedSteps}</ol><div class="example-result"><b>Kết luận</b><span>${formatMathHtml(theory.example.answer)}</span></div></article>
         <article class="knowledge-card tips-card"><div class="knowledge-card-title"><span>03</span><h3>Mẹo làm bài</h3></div><ul>${tips}</ul></article>
         <article class="knowledge-card trap-card"><div class="knowledge-card-title"><span>!</span><h3>Lỗi dễ nhầm</h3></div><p>${formatMathHtml(theory.trap)}</p></article>
       </div></section>
@@ -281,6 +281,8 @@
   }
 
   function visualFor(unit, stepIndex = 0) {
+    const rieng = window.NemHinh?.buoc(unit.id, stepIndex);
+    if (rieng) return rieng;
     const common = `role="img" class="diagram-svg step-${stepIndex}" aria-label="Hình minh họa ${escapeHtml(unit.title)}"`;
     const defs = `<defs>
       <filter id="dShadow" x="-12%" y="-12%" width="128%" height="132%"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#17324d" flood-opacity="0.14"/></filter>

@@ -1,6 +1,6 @@
 /* Bài tập tự luận có lời giải, dạng câu hỏi lấy từ đề cuối học kì 1. Lời giải tự soạn. Nạp sau ly-thuyet-toan.js.
    B(số câu, chủ đề, đề chung, các ý, tùy chọn); mỗi ý: [nhãn, đề, các bước, đáp án, tùy chọn].
-   Tùy chọn: u = chủ đề riêng của ý; pdf = 1 thì không hiện trong app vì trùng dạng; hard = 1 là câu nâng cao; fig = hình vẽ.
+   Tùy chọn: u = chủ đề riêng của ý; pdf = 1 thì không hiện trong app vì trùng dạng; hard = 1 là câu nâng cao; fig = hình vẽ (của đề chung, hoặc của riêng một ý khi ý đó vẽ thêm).
    Ký hiệu thêm: [[tử//mẫu]], √{...}, ^{...}, _{...}. */
 (() => {
   const list = [];
@@ -181,7 +181,7 @@
   B("4.2", G, "Tam giác ABC cân tại A, M là trung điểm của BC.", [
     ["a", "Chứng minh △ABM = △ACM.", ["Xét △ABM và △ACM có:", "AB = AC (tam giác ABC cân tại A).", "BM = CM (M là trung điểm của BC).", "AM là cạnh chung."], "△ABM = △ACM (c.c.c)"],
     ["b", "Chứng minh AM ⊥ BC.", ["Từ câu a, góc AMB = góc AMC (hai góc tương ứng).", "Hai góc này kề bù nên tổng bằng 180°, mỗi góc bằng 90°."], "AM ⊥ BC"],
-    ["c", "Trên tia đối của tia MA lấy E sao cho ME = MA. Kẻ BH ⊥ AC tại H, CK ⊥ BE tại K. Chứng minh AC // BE và H, M, K thẳng hàng.", ["△MAC = △MEB (c.g.c) vì MA = ME, góc AMC = góc EMB (đối đỉnh), MC = MB.", "Suy ra góc MCA = góc MBE. Hai góc này so le trong nên AC // BE.", "Xét hai tam giác vuông BHC (vuông tại H) và CKB (vuông tại K): BC là cạnh chung, góc HCB = góc KBC (chứng minh trên). Vậy △BHC = △CKB (cạnh huyền – góc nhọn), suy ra CH = BK.", "△MHC = △MKB (c.g.c) vì MC = MB, góc MCH = góc MBK, CH = BK. Suy ra góc HMC = góc KMB.", "Ba điểm B, M, C thẳng hàng nên góc HMC + góc HMB = 180°. Thay góc HMC bằng góc KMB: góc KMB + góc HMB = 180°.", "H và K nằm ở hai phía của đường thẳng BC, nên góc HMK là góc bẹt."], "AC // BE; H, M, K thẳng hàng"]
+    ["c", "Trên tia đối của tia MA lấy E sao cho ME = MA. Kẻ BH ⊥ AC tại H, CK ⊥ BE tại K. Chứng minh AC // BE và H, M, K thẳng hàng.", ["△MAC = △MEB (c.g.c) vì MA = ME, góc AMC = góc EMB (đối đỉnh), MC = MB.", "Suy ra góc MCA = góc MBE. Hai góc này so le trong nên AC // BE.", "Xét hai tam giác vuông BHC (vuông tại H) và CKB (vuông tại K): BC là cạnh chung, góc HCB = góc KBC (chứng minh trên). Vậy △BHC = △CKB (cạnh huyền – góc nhọn), suy ra CH = BK.", "△MHC = △MKB (c.g.c) vì MC = MB, góc MCH = góc MBK, CH = BK. Suy ra góc HMC = góc KMB.", "Ba điểm B, M, C thẳng hàng nên góc HMC + góc HMB = 180°. Thay góc HMC bằng góc KMB: góc KMB + góc HMB = 180°.", "H và K nằm ở hai phía của đường thẳng BC, nên góc HMK là góc bẹt."], "AC // BE; H, M, K thẳng hàng", { fig: "h2:c" }]
   ], { fig: "h2" });
   B("4.3", L, "Trong hình dưới đây, MN // By, góc M₁ = góc G₁ = 60°, góc N₁ = 47°.", [
     ["a", "Tính góc A₁ và góc B₁.", ["MN // By nên góc A₁ = góc M₁ = 60° (đồng vị).", "MN // By nên góc B₁ = góc N₁ = 47° (so le trong)."], "A₁ = 60°; B₁ = 47°"],
@@ -190,36 +190,36 @@
   ], { fig: "h3" });
   B("4.4", G, "Tam giác ABC cân tại A có góc BAC nhọn, AH là tia phân giác của góc BAC (H thuộc BC).", [
     ["a", "Chứng minh △AHB = △AHC.", ["AB = AC (tam giác cân).", "Góc BAH = góc CAH (AH là tia phân giác).", "AH là cạnh chung."], "△AHB = △AHC (c.g.c)"],
-    ["b", "Đường thẳng qua B vuông góc với AB cắt tia AH tại D. M là trung điểm của AD. Trên tia đối của tia MB lấy N sao cho MN = MB. Chứng minh DN = AC và DN ⊥ BD.", ["△MAB = △MDN (c.g.c) vì MA = MD, góc AMB = góc DMN (đối đỉnh), MB = MN.", "Suy ra AB = DN. Mà AB = AC nên DN = AC.", "Cũng từ hai tam giác đó, góc MAB = góc MDN. Hai góc này so le trong nên AB // DN.", "BD ⊥ AB và AB // DN nên BD ⊥ DN."], "DN = AC; DN ⊥ BD"],
-    ["c", "Chứng minh AD = 2CM.", ["△ABD = △NDB (c.g.c) vì AB = ND, góc ABD = góc NDB = 90°, BD là cạnh chung. Suy ra AD = NB.", "M là trung điểm của BN nên NB = 2BM. Vậy AD = 2BM.", "△AMB = △AMC (c.g.c) vì AB = AC, góc BAM = góc CAM, AM là cạnh chung. Suy ra BM = CM.", "Thay BM bằng CM: AD = 2CM."], "AD = 2CM"]
+    ["b", "Đường thẳng qua B vuông góc với AB cắt tia AH tại D. M là trung điểm của AD. Trên tia đối của tia MB lấy N sao cho MN = MB. Chứng minh DN = AC và DN ⊥ BD.", ["△MAB = △MDN (c.g.c) vì MA = MD, góc AMB = góc DMN (đối đỉnh), MB = MN.", "Suy ra AB = DN. Mà AB = AC nên DN = AC.", "Cũng từ hai tam giác đó, góc MAB = góc MDN. Hai góc này so le trong nên AB // DN.", "BD ⊥ AB và AB // DN nên BD ⊥ DN."], "DN = AC; DN ⊥ BD", { fig: "h4:b" }],
+    ["c", "Chứng minh AD = 2CM.", ["△ABD = △NDB (c.g.c) vì AB = ND, góc ABD = góc NDB = 90°, BD là cạnh chung. Suy ra AD = NB.", "M là trung điểm của BN nên NB = 2BM. Vậy AD = 2BM.", "△AMB = △AMC (c.g.c) vì AB = AC, góc BAM = góc CAM, AM là cạnh chung. Suy ra BM = CM.", "Thay BM bằng CM: AD = 2CM."], "AD = 2CM", { fig: "h4:c" }]
   ], { fig: "h4" });
   B("4.5", L, "Đường thẳng a đi qua A, B, E; đường thẳng b đi qua C, D. Biết góc EBD = 50°, góc BDC = 50°, góc ACD = 80° (xem hình).", [
     ["a", "Vẽ lại hình.", ["Vẽ đường thẳng b, lấy C và D trên b.", "Tại D vẽ tia DB tạo với DC góc 50°, tại C vẽ tia CA tạo với CD góc 80°, cùng một phía của b.", "Qua B vẽ tia BE sao cho góc EBD = 50°, B nằm giữa A và E. Đường thẳng BE cắt tia đã vẽ từ C tại A."], "Hình như trên"],
     ["b", "Chứng tỏ a // b.", ["Góc EBD và góc BDC ở vị trí so le trong.", "Hai góc cùng bằng 50°."], "a // b"],
     ["c", "Tính góc BAC.", ["a // b nên góc BAC và góc ACD là hai góc trong cùng phía, tổng bằng 180°.", "Góc BAC = 180° − 80° = 100°."], "Góc BAC = 100°"],
-    ["d", "Vẽ tia Ax // BD, Ax cắt CD tại F. Chứng tỏ Ax là tia phân giác của góc BAC.", ["Ax // BD nên góc BAF = góc EBD = 50° (đồng vị).", "Tia AF nằm giữa hai tia AB và AC, nên góc FAC = 100° − 50° = 50°.", "Góc BAF = góc FAC = 50°."], "Ax là tia phân giác của góc BAC"]
+    ["d", "Vẽ tia Ax // BD, Ax cắt CD tại F. Chứng tỏ Ax là tia phân giác của góc BAC.", ["Ax // BD nên góc BAF = góc EBD = 50° (đồng vị).", "Tia AF nằm giữa hai tia AB và AC, nên góc FAC = 100° − 50° = 50°.", "Góc BAF = góc FAC = 50°."], "Ax là tia phân giác của góc BAC", { fig: "h5:d" }]
   ], { fig: "h5" });
   B("4.6", G, "Tam giác ABC vuông tại A. Trên tia đối của tia AB lấy E sao cho AE = AB.", [
     ["a", "Chứng minh △ABC = △AEC và CA là tia phân giác của góc BCE.", ["AB = AE (đề cho).", "Góc BAC = góc EAC = 90° (hai góc kề bù, một góc vuông thì góc kia cũng vuông).", "AC là cạnh chung. Vậy △ABC = △AEC (c.g.c).", "Suy ra góc BCA = góc ECA, và tia CA nằm giữa hai tia CB, CE."], "△ABC = △AEC; CA là tia phân giác của góc BCE"],
-    ["b", "Kẻ AH ⊥ EC tại H. Trên đoạn BC lấy K sao cho BK = EH. Chứng minh △HEA = △KBA.", ["EH = BK (cách lấy điểm K).", "Góc HEA = góc KBA (hai góc tương ứng của hai tam giác bằng nhau ở câu a).", "EA = BA."], "△HEA = △KBA (c.g.c)"],
-    ["c", "Chứng minh HK // EB.", ["Từ câu a, CE = CB. Mà EH = BK nên CE − EH = CB − BK, tức CH = CK.", "Tam giác CHK cân tại C nên góc CHK = (180° − góc BCE) : 2.", "Tam giác CEB cân tại C nên góc CEB = (180° − góc BCE) : 2.", "Vậy góc CHK = góc CEB. Hai góc này đồng vị."], "HK // EB"]
+    ["b", "Kẻ AH ⊥ EC tại H. Trên đoạn BC lấy K sao cho BK = EH. Chứng minh △HEA = △KBA.", ["EH = BK (cách lấy điểm K).", "Góc HEA = góc KBA (hai góc tương ứng của hai tam giác bằng nhau ở câu a).", "EA = BA."], "△HEA = △KBA (c.g.c)", { fig: "h6:b" }],
+    ["c", "Chứng minh HK // EB.", ["Từ câu a, CE = CB. Mà EH = BK nên CE − EH = CB − BK, tức CH = CK.", "Tam giác CHK cân tại C nên góc CHK = (180° − góc BCE) : 2.", "Tam giác CEB cân tại C nên góc CEB = (180° − góc BCE) : 2.", "Vậy góc CHK = góc CEB. Hai góc này đồng vị."], "HK // EB", { fig: "h6:c" }]
   ], { fig: "h6" });
   B("4.7", G, "Tam giác ABC vuông tại A, AB < AC, M là trung điểm của BC. Trên tia đối của tia MA lấy E sao cho ME = MA.", [
     ["a", "Chứng minh △AMB = △EMC.", ["MA = ME (đề cho).", "Góc AMB = góc EMC (đối đỉnh).", "MB = MC (M là trung điểm của BC)."], "△AMB = △EMC (c.g.c)"],
     ["b", "Chứng minh AB = EC và AB // EC.", ["Hai cạnh tương ứng: AB = EC.", "Hai góc tương ứng: góc ABM = góc ECM. Chúng ở vị trí so le trong nên AB // EC."], "AB = EC; AB // EC"],
     ["c", "Chứng minh AM = 1/2 · BC.", ["AB ⊥ AC và AB // EC nên EC ⊥ AC.", "△ABC = △CEA (c.g.c) vì AB = CE, góc BAC = góc ECA = 90°, AC là cạnh chung.", "Suy ra BC = EA. Mà EA = 2AM nên AM = 1/2 · BC."], "AM = 1/2 · BC"],
-    ["d", "Kẻ AH và EK vuông góc với BC (H, K thuộc BC). T là trung điểm của AH, tia TM cắt đoạn EK tại N. Chứng minh TN = EH.", ["△AHM = △EKM (cạnh huyền – góc nhọn) vì AM = EM, góc AMH = góc EMK (đối đỉnh). Suy ra AH = EK và HM = KM.", "△THM = △NKM (g.c.g) vì góc THM = góc NKM = 90°, HM = KM, góc TMH = góc NMK (đối đỉnh). Suy ra TH = NK.", "TH bằng nửa AH nên NK bằng nửa EK, do đó EN = NK = TH.", "AH và EK cùng vuông góc với BC nên AH // EK, suy ra góc THN = góc ENH (so le trong).", "△THN = △ENH (c.g.c) vì TH = EN, góc THN = góc ENH, HN là cạnh chung. Suy ra TN = EH."], "TN = EH"]
+    ["d", "Kẻ AH và EK vuông góc với BC (H, K thuộc BC). T là trung điểm của AH, tia TM cắt đoạn EK tại N. Chứng minh TN = EH.", ["△AHM = △EKM (cạnh huyền – góc nhọn) vì AM = EM, góc AMH = góc EMK (đối đỉnh). Suy ra AH = EK và HM = KM.", "△THM = △NKM (g.c.g) vì góc THM = góc NKM = 90°, HM = KM, góc TMH = góc NMK (đối đỉnh). Suy ra TH = NK.", "TH bằng nửa AH nên NK bằng nửa EK, do đó EN = NK = TH.", "AH và EK cùng vuông góc với BC nên AH // EK, suy ra góc THN = góc ENH (so le trong).", "△THN = △ENH (c.g.c) vì TH = EN, góc THN = góc ENH, HN là cạnh chung. Suy ra TN = EH."], "TN = EH", { fig: "h7:d" }]
   ], { fig: "h7" });
   B("4.8", G, "Cho tam giác ABC, M là trung điểm của BC. Trên tia đối của tia MA lấy D sao cho MD = MA.", [
     ["a", "Chứng minh △AMC = △DMB.", ["MA = MD (đề cho).", "Góc AMC = góc DMB (đối đỉnh).", "MC = MB (M là trung điểm của BC)."], "△AMC = △DMB (c.g.c)"],
     ["b", "Chứng minh AC // BD.", ["Từ câu a, góc ACM = góc DBM.", "Hai góc này ở vị trí so le trong."], "AC // BD"],
-    ["c", "Kẻ AH ⊥ BC, DK ⊥ BC (H, K thuộc BC). Chứng minh AH = DK.", ["Xét hai tam giác vuông AHM và DKM: AM = DM, góc AMH = góc DMK (đối đỉnh).", "△AHM = △DKM (cạnh huyền – góc nhọn), nên AH = DK.", "Nếu H trùng M thì K cũng trùng M, khi đó AH = AM = DM = DK."], "AH = DK"],
-    ["d", "I là trung điểm của AC và cũng là trung điểm của BE. Chứng minh E, C, D thẳng hàng.", ["△AIB = △CIE (c.g.c) vì IA = IC, góc AIB = góc CIE (đối đỉnh), IB = IE. Suy ra góc BAI = góc ECI, so le trong, nên CE // AB.", "△AMB = △DMC (c.g.c), suy ra góc BAM = góc CDM, so le trong, nên CD // AB.", "Qua C chỉ có một đường thẳng song song với AB (tiên đề Euclid), nên CE và CD là cùng một đường thẳng."], "E, C, D thẳng hàng"]
+    ["c", "Kẻ AH ⊥ BC, DK ⊥ BC (H, K thuộc BC). Chứng minh AH = DK.", ["Xét hai tam giác vuông AHM và DKM: AM = DM, góc AMH = góc DMK (đối đỉnh).", "△AHM = △DKM (cạnh huyền – góc nhọn), nên AH = DK.", "Nếu H trùng M thì K cũng trùng M, khi đó AH = AM = DM = DK."], "AH = DK", { fig: "h8:c" }],
+    ["d", "I là trung điểm của AC và cũng là trung điểm của BE. Chứng minh E, C, D thẳng hàng.", ["△AIB = △CIE (c.g.c) vì IA = IC, góc AIB = góc CIE (đối đỉnh), IB = IE. Suy ra góc BAI = góc ECI, so le trong, nên CE // AB.", "△AMB = △DMC (c.g.c), suy ra góc BAM = góc CDM, so le trong, nên CD // AB.", "Qua C chỉ có một đường thẳng song song với AB (tiên đề Euclid), nên CE và CD là cùng một đường thẳng."], "E, C, D thẳng hàng", { fig: "h8:d" }]
   ], { fig: "h8" });
   B("4.9", L, "Đường thẳng AH vuông góc với aa’ tại A và vuông góc với bb’ tại H. Đường thẳng cc’ cắt aa’ tại C, cắt bb’ tại D, góc D₁ = 120° (xem hình).", [
     ["a", "Chứng minh aa’ // bb’.", ["Hai đường thẳng aa’ và bb’ cùng vuông góc với AH."], "aa’ // bb’"],
     ["b", "Tính góc aCD.", ["aa’ // bb’ nên góc aCD và góc D₁ là hai góc so le trong, bằng nhau."], "Góc aCD = 120°"],
-    ["c", "Ct là tia phân giác của góc aCD, cắt bb’ tại E. Tính góc CEb’.", ["Góc aCE = 120° : 2 = 60° (tính chất tia phân giác).", "aa’ // bb’ nên góc CEb’ = góc aCE (so le trong)."], "Góc CEb’ = 60°"]
+    ["c", "Ct là tia phân giác của góc aCD, cắt bb’ tại E. Tính góc CEb’.", ["Góc aCE = 120° : 2 = 60° (tính chất tia phân giác).", "aa’ // bb’ nên góc CEb’ = góc aCE (so le trong)."], "Góc CEb’ = 60°", { fig: "h9:c" }]
   ], { fig: "h9" });
   B("4.10", L, "Đường thẳng c cắt a tại A và cắt b tại B, góc A₁ = 72° (xem hình).", [
     ["a", "Tính góc A₂.", ["Góc A₂ kề bù với góc A₁.", "A₂ = 180° − 72° = 108°."], "A₂ = 108°"],
@@ -228,25 +228,25 @@
   B("4.11", K, "Một hộp bánh dạng hình hộp chữ nhật dài 20 cm, rộng 12 cm, cao 8 cm.", [
     ["a", "Tính diện tích xung quanh.", ["Chu vi đáy: 2 · (20 + 12) = 64 (cm).", "Diện tích xung quanh: 64 · 8 = 512 (cm²)."], "512 cm²"],
     ["b", "Tính thể tích.", ["20 · 12 · 8 = 1920 (cm³)."], "1920 cm³"]
-  ]);
+  ], { fig: "h11" });
   B("4.12", G, "Tam giác DMN có DM = DN. Tia phân giác của góc D cắt MN tại H.", [
     ["a", "Chứng minh HM = HN.", ["△DHM = △DHN (c.g.c) vì DM = DN, góc MDH = góc NDH, DH là cạnh chung.", "Hai cạnh tương ứng bằng nhau."], "HM = HN"],
     ["b", "Chứng minh DH ⊥ MN.", ["Từ câu a, góc DHM = góc DHN.", "Hai góc kề bù và bằng nhau nên mỗi góc bằng 90°."], "DH ⊥ MN"],
-    ["c", "Biết góc MDN = 60°, tính góc M.", ["Tam giác DMN cân tại D nên góc M = góc N.", "Góc M = (180° − 60°) : 2 = 60°. Đây là tam giác đều."], "Góc M = 60°"]
-  ]);
+    ["c", "Biết góc MDN = 60°, tính góc M.", ["Tam giác DMN cân tại D nên góc M = góc N.", "Góc M = (180° − 60°) : 2 = 60°. Đây là tam giác đều."], "Góc M = 60°", { fig: "h12c" }]
+  ], { fig: "h12" });
   B("4.13", K, "Hồ bơi dạng hình hộp chữ nhật, đáy 20 m và 6 m, sâu 2,5 m.", [
     ["a", "Tính thể tích hồ.", ["20 · 6 · 2,5 = 300 (m³)."], "300 m³"],
     ["b", "Mỗi viên gạch vuông có diện tích 0,25 m². Cần bao nhiêu viên để lót các mặt xung quanh?", ["Diện tích xung quanh: 2 · (20 + 6) · 2,5 = 130 (m²).", "Số viên: 130 : 0,25 = 520."], "520 viên"]
-  ]);
+  ], { fig: "h13" });
   B("4.14", L, "Cho góc BAx = 120° (tia Ax là tia đối của tia AC), AE là tia phân giác của góc BAx, góc ABC = 60° (xem hình).", [
     ["a", "Tính góc EAB và chứng minh AE // BC.", ["Góc EAB = 120° : 2 = 60° (tính chất tia phân giác).", "Góc EAB = góc ABC = 60°, hai góc so le trong, nên AE // BC."], "Góc EAB = 60°; AE // BC"],
     ["b", "Tính góc ACB.", ["AE là tia phân giác nên góc EAx = 60°.", "AE // BC nên góc ACB = góc EAx (đồng vị)."], "Góc ACB = 60°"],
-    ["c", "Biết góc CAF = 60°. Chứng minh E, A, F thẳng hàng.", ["Góc CAF = góc ACB = 60°, hai góc so le trong, nên AF // BC.", "Theo câu a, AE // BC. Qua A chỉ có một đường thẳng song song với BC (tiên đề Euclid).", "Vậy AE và AF cùng nằm trên một đường thẳng."], "E, A, F thẳng hàng"]
+    ["c", "Biết góc CAF = 60°. Chứng minh E, A, F thẳng hàng.", ["Góc CAF = góc ACB = 60°, hai góc so le trong, nên AF // BC.", "Theo câu a, AE // BC. Qua A chỉ có một đường thẳng song song với BC (tiên đề Euclid).", "Vậy AE và AF cùng nằm trên một đường thẳng."], "E, A, F thẳng hàng", { fig: "h14:c" }]
   ], { fig: "h14" });
   B("4.15", K, "Khúc gỗ dạng lăng trụ đứng, đáy là hình thang cân có hai đáy 15 cm và 25 cm, cạnh bên 15 cm, chiều cao hình thang 14 cm. Khúc gỗ dài 75 cm.", [
     ["a", "Tính thể tích khúc gỗ.", ["Diện tích đáy: (15 + 25) · 14 : 2 = 280 (cm²).", "Thể tích: 280 · 75 = 21000 (cm³)."], "21000 cm³"],
     ["b", "1 kg sơn sơn được 6 m². Hỏi 1 kg sơn sơn kín được nhiều nhất bao nhiêu khúc gỗ như vậy?", ["Chu vi đáy: 15 + 25 + 15 + 15 = 70 (cm). Diện tích xung quanh: 70 · 75 = 5250 (cm²).", "Cộng hai đáy: 5250 + 2 · 280 = 5810 (cm²).", "Đổi 6 m² = 60000 cm². Lấy 60000 : 5810 ≈ 10,3.", "Phải sơn kín cả khúc nên chỉ lấy phần nguyên."], "Nhiều nhất 10 khúc"]
-  ]);
+  ], { fig: "h15" });
   B("4.16", G, "Tam giác ABC có AB = AC, AM là tia phân giác của góc BAC (M thuộc BC).", [
     ["a", "Chứng minh △ABM = △ACM.", ["AB = AC (đề cho).", "Góc BAM = góc CAM (AM là tia phân giác).", "AM là cạnh chung."], "△ABM = △ACM (c.g.c)"],
     ["b", "Chứng minh AM ⊥ BC.", ["Từ câu a, góc AMB = góc AMC.", "Hai góc kề bù và bằng nhau nên mỗi góc bằng 90°."], "AM ⊥ BC"]
@@ -254,12 +254,12 @@
   B("4.17", L, "Cho xy // mn, xy ⊥ zt, đường thẳng ef cắt xy tại A, cắt mn tại B, góc A₁ = 60° (xem hình).", [
     ["a", "Vì sao mn ⊥ zt?", ["zt vuông góc với xy, mà xy // mn.", "Đường thẳng vuông góc với một trong hai đường thẳng song song thì vuông góc với đường thẳng còn lại."], "mn ⊥ zt"],
     ["b", "Tính góc B₁ và góc B₂.", ["xy // mn nên góc B₁ = góc A₁ = 60° (đồng vị).", "Góc B₂ đối đỉnh với góc B₁ nên cũng bằng 60°."], "B₁ = 60°; B₂ = 60°"],
-    ["c", "Tia phân giác của góc mBA cắt xy tại K. Tính góc mBK.", ["Góc mBA kề bù với góc B₁: góc mBA = 180° − 60° = 120°.", "BK là tia phân giác nên góc mBK = 120° : 2 = 60°."], "Góc mBK = 60°"]
+    ["c", "Tia phân giác của góc mBA cắt xy tại K. Tính góc mBK.", ["Góc mBA kề bù với góc B₁: góc mBA = 180° − 60° = 120°.", "BK là tia phân giác nên góc mBK = 120° : 2 = 60°."], "Góc mBK = 60°", { fig: "h17:c" }]
   ], { fig: "h17" });
   B("4.18", G, "Cho tam giác ABC, M là trung điểm của BC. Trên tia đối của tia MA lấy D sao cho MD = MA.", [
     ["a", "Chứng minh △AMB = △DMC.", ["MA = MD (đề cho).", "Góc AMB = góc DMC (đối đỉnh).", "MB = MC (M là trung điểm của BC)."], "△AMB = △DMC (c.g.c)", W],
-    ["b", "H là một điểm trên đoạn BC (H khác M). Kẻ DK // AH, K thuộc BC. Chứng minh AH = DK.", ["AH // DK nên góc HAM = góc KDM (so le trong).", "AM = DM (đề cho) và góc AMH = góc DMK (đối đỉnh).", "△AMH = △DMK (g.c.g), suy ra AH = DK."], "AH = DK"],
-    ["c", "I là trung điểm của AC và cũng là trung điểm của BE. Chứng minh E, C, D thẳng hàng.", ["△AIB = △CIE (c.g.c) nên góc BAI = góc ECI, so le trong, suy ra CE // AB.", "Từ câu a, góc BAM = góc CDM, so le trong, suy ra CD // AB.", "Qua C chỉ có một đường thẳng song song với AB nên CE và CD trùng nhau."], "E, C, D thẳng hàng", W]
+    ["b", "H là một điểm trên đoạn BC (H khác M). Kẻ DK // AH, K thuộc BC. Chứng minh AH = DK.", ["AH // DK nên góc HAM = góc KDM (so le trong).", "AM = DM (đề cho) và góc AMH = góc DMK (đối đỉnh).", "△AMH = △DMK (g.c.g), suy ra AH = DK."], "AH = DK", { fig: "h18:b" }],
+    ["c", "I là trung điểm của AC và cũng là trung điểm của BE. Chứng minh E, C, D thẳng hàng.", ["△AIB = △CIE (c.g.c) nên góc BAI = góc ECI, so le trong, suy ra CE // AB.", "Từ câu a, góc BAM = góc CDM, so le trong, suy ra CD // AB.", "Qua C chỉ có một đường thẳng song song với AB nên CE và CD trùng nhau."], "E, C, D thẳng hàng",{ ...W, fig: "h18:c" }]
   ], { fig: "h18" });
 
   // ===== Chủ đề 5. Nâng cao =====
@@ -292,47 +292,59 @@
 
   // ===== Hình vẽ =====
   // p: tọa độ (trục y hướng lên); l: đoạn thẳng (thêm "-" ở cuối là nét đứt); r: góc vuông [cạnh, đỉnh, cạnh];
-  // g: góc [cạnh, đỉnh, cạnh, nhãn]; n: chữ [x, y, nội dung]; o: hướng đặt tên điểm. Điểm viết thường là đầu mút, không hiện tên.
+  // g: góc [cạnh, đỉnh, cạnh, nhãn, dịch dọc, khoảng cách]; e: hai góc bằng nhau [cạnh, đỉnh, cạnh, số cung];
+  // t: vạch cạnh bằng nhau { số vạch: ["A B", …] }; d: độ dài [đầu, đầu, chữ, phía]; n: chữ [x, y, nội dung, câu]; o: hướng đặt tên điểm.
+  // st: phần nào chỉ vẽ từ câu nào, để hình khớp với đề đang đọc. "c" = từ câu c, "c!" = chỉ câu c, "-c" = trước câu c.
+  // Gọi "h2" là hình của đề chung, "h2:c" là hình khi làm tới câu c. Điểm viết thường là đầu mút, không hiện tên.
   const tan = d => Math.tan(d * Math.PI / 180);
   const foot = (a, b, c) => { const dx = c[0] - b[0], dy = c[1] - b[1], t = ((a[0] - b[0]) * dx + (a[1] - b[1]) * dy) / (dx * dx + dy * dy); return [b[0] + t * dx, b[1] + t * dy]; };
   const shapes = {
-    h1: () => { const A = [4 - 3 / tan(75), 3], B = [4, 0]; return { p: { C: [0, 3], D: [0, 0], A, B, a: [-1.6, 3], b: [5.6, 3], c: [-1.6, 0], d: [5.6, 0], e: [0, 4], f: [0, -1], g: [4 - 4 / tan(75), 4], h: [4 + 1 / tan(75), -1] }, l: ["a b", "c d", "e f", "g h"], r: [["A", "C", "e"], ["B", "D", "C"]], g: [["A", "B", "D", "75°"], ["d", "B", "A", "1"], ["g", "A", "C", "1"], ["C", "A", "B", "2"]], n: [[-1.5, 3.25, "a"], [-1.5, 0.25, "b"], [-0.25, 3.9, "c"], [2.7, 3.9, "d"]], o: { C: [-1, -1], D: [-1, -1], A: [1, 1], B: [-1, -1] } }; },
-    h2: () => { const A = [0, 4], B = [-2.6, 0], C = [2.6, 0], H = foot(B, A, C); return { p: { A, B, C, M: [0, 0], E: [0, -4], H, K: [-H[0], -H[1]] }, l: ["A B", "A C", "B C", "A E", "B E", "B H", "C K", "H K-"], r: [["B", "H", "A"], ["C", "K", "E"]], o: { M: [0.6, -1], H: [1, 0.6], K: [-1, -0.6] } }; },
-    h3: () => { const u = 4.2, v = 2.6, B = [6.5, v]; return { p: { M: [u / tan(60), u], N: [6.5 - (u - v) / tan(47), u], A: [v / tan(60), v], B, G: [0, 0], H: [6.5 - v / tan(43), 0], a: [-0.4, u], b: [7.2, u], c: [-1, v], d: [-1, 0], e: [7.2, 0], f: [4.9 / tan(60), 4.9], g: [-0.35, -0.6] }, l: ["a b", "c B", "d e", "g f", "N B", "B H"], g: [["a", "M", "A", "1"], ["c", "A", "G", "1"], ["e", "G", "A", "1"], ["b", "N", "B", "1"], ["N", "B", "A", "1"], ["A", "B", "H", "2"], ["e", "H", "B", "1"]], n: [[-0.9, v + 0.28, "y"]], o: { M: [-0.6, 1], N: [0.6, 1], A: [1, -0.8], B: [1, 0], G: [0.6, -1], H: [0, -1] } }; },
-    h4: () => ({ p: { A: [0, 4], B: [-2, 0], C: [2, 0], H: [0, 0], D: [0, -1], M: [0, 1.5], N: [2, 3] }, l: ["A B", "A C", "B C", "A D", "B D", "B N", "D N", "C M"], r: [["A", "B", "D"]], o: { H: [-0.8, 0.9], M: [-1, 0.4], N: [1, 0.3], D: [0, -1], C: [1, -0.4], B: [-1, 0] } }),
-    h5: () => { const A = [3 / tan(80), 3], D = [6, 0], B = [6 - 3 / tan(50), 3]; return { p: { A, B, E: [5, 3], C: [0, 0], D, F: [A[0] + 3 / tan(50), 0], a: [-1, 3], b: [6.6, 3], c: [-1, 0], d: [6.9, 0], e: [3.9 / tan(80), 3.9], f: [-0.12, -0.7], g: [6 - 3.8 / tan(50), 3.8], h: [6.5, -0.6] }, l: ["a b", "c d", "f e", "g h", "A F-"], g: [["E", "B", "D", "50°"], ["B", "D", "C", "50°"], ["D", "C", "A", "80°"]], n: [[-0.9, 3.28, "a"], [-0.9, 0.28, "b"]], o: { A: [-0.8, 1], B: [0.6, 1], E: [0, -1], C: [-0.8, 1], D: [0.8, 1], F: [0, -1] } }; },
-    h6: () => { const A = [0, 0], C = [0, 4], B = [3, 0], E = [-3, 0], H = foot(A, E, C); return { p: { A, B, C, E, H, K: [-H[0], H[1]] }, l: ["E B", "E C", "B C", "A C", "A H", "A K", "H K-"], r: [["C", "A", "B"], ["A", "H", "C"]], o: { A: [0, -1], H: [-1, 0.7], K: [1, 0.7] } }; },
-    h7: () => { const x = 0.9, y = Math.sqrt(2.5 * 2.5 - x * x); return { p: { A: [-x, y], B: [-2.5, 0], C: [2.5, 0], M: [0, 0], E: [x, -y], H: [-x, 0], K: [x, 0], T: [-x, y / 2], N: [x, -y / 2] }, l: ["A B", "A C", "B C", "A E", "C E", "A H", "E K", "T N", "H E-"], r: [["B", "A", "C"], ["A", "H", "B"], ["E", "K", "C"]], o: { M: [0.5, 1], H: [0, -1], K: [0.3, 1], T: [-1, 0.2], N: [1, -0.4] } }; },
-    h8: () => ({ p: { A: [-1.2, 3], B: [-2.5, 0], C: [3.1, 0], M: [0.3, 0], D: [1.8, -3], H: [-1.2, 0], K: [1.8, 0], I: [0.95, 1.5], E: [4.4, 3] }, l: ["A B", "A C", "B C", "A D", "B D", "D E-", "B E", "A H", "D K"], r: [["A", "H", "M"], ["D", "K", "M"]], o: { M: [0.8, 1], H: [0, -1], K: [0.2, 1], I: [0.2, 1], E: [1, 0.5], C: [1, -0.5] } }),
-    h18: () => ({ p: { A: [-1.2, 3], B: [-2.5, 0], C: [3.1, 0], M: [0.3, 0], D: [1.8, -3], H: [-0.8, 0], K: [1.4, 0], I: [0.95, 1.5], E: [4.4, 3] }, l: ["A B", "A C", "B C", "A D", "D C", "C E", "B E", "A H", "D K"], o: { M: [0.4, 1], H: [0, -1], K: [0.3, 1], I: [0.2, 1], E: [1, 0.5], C: [1, -0.5] } }),
-    h9: () => { const u = 2.6, w = u / tan(60); return { p: { A: [-1, u], H: [-1, 0], C: [2, u], D: [2 + w, 0], E: [2 - w, 0], a: [-2.4, u], b: [5.2, u], c: [-2.4, 0], d: [5.2, 0], e: [-1, 3.5], f: [-1, -0.8], g: [2 - 0.9 / tan(60), 3.5], h: [2 + 3.4 / tan(60), -0.8] }, l: ["a b", "c d", "e f", "g h", "C E-"], r: [["C", "A", "e"], ["D", "H", "A"]], g: [["d", "D", "C", "120°"]], n: [[-2.3, u + 0.25, "a"], [5.1, u + 0.25, "a’"], [-2.3, 0.25, "b"], [5.1, 0.25, "b’"], [1.2, 3.5, "c"], [4.3, -0.75, "c’"]], o: { A: [-0.8, 1], H: [-0.8, 1], C: [0.8, 1], D: [-0.8, -1], E: [0, -1] } }; },
+    h1: () => { const A = [4 - 3 / tan(75), 3], B = [4, 0]; return { p: { C: [0, 3], D: [0, 0], A, B, a: [-1.6, 3], b: [5.6, 3], c: [-1.6, 0], d: [5.6, 0], e: [0, 4], f: [0, -1], g: [4 - 4 / tan(75), 4], h: [4 + 1 / tan(75), -1] }, l: ["a b", "c d", "e f", "g h"], r: [["A", "C", "e"], ["B", "D", "C"]], g: [["D", "B", "A", "75°"], ["d", "B", "A", "1"], ["g", "A", "C", "1"], ["C", "A", "B", "2"]], n: [[-1.5, 3.25, "a"], [-1.5, 0.25, "b"], [-0.25, 3.9, "c"], [2.7, 3.9, "d"]], cung: 1, o: { C: [-1, -1], D: [-1, -1], A: [1, 1], B: [-1, -1] } }; },
+    h2: () => { const A = [0, 4], B = [-2.6, 0], C = [2.6, 0], H = foot(B, A, C); return { p: { A, B, C, M: [0, 0], E: [0, -4], H, K: [-H[0], -H[1]] }, l: ["A B", "A C", "B C", "A M", "M E", "B E", "B H", "C K", "H K-"], r: [["B", "H", "A"], ["C", "K", "E"]], t: { 1: ["A B", "A C"], 2: ["B M", "M C"], 3: ["A M", "M E"] }, st: { E: "c", H: "c", K: "c", "t1": "-c", "t3": "c" }, o: { M: [0.6, -1], H: [1, 0.6], K: [-1, -0.6] } }; },
+    h3: () => { const u = 4.2, v = 2.6, B = [6.5, v]; return { p: { M: [u / tan(60), u], N: [6.5 - (u - v) / tan(47), u], A: [v / tan(60), v], B, G: [0, 0], H: [6.5 - v / tan(43), 0], a: [-0.4, u], b: [7.2, u], c: [-1, v], d: [-1, 0], e: [7.2, 0], f: [4.9 / tan(60), 4.9], g: [-0.35, -0.6] }, l: ["a b", "c B", "d e", "g f", "N B", "B H"], g: [["a", "M", "A", "1"], ["c", "A", "G", "1"], ["e", "G", "A", "1"], ["b", "N", "B", "1"], ["N", "B", "A", "1"], ["A", "B", "H", "2"], ["e", "H", "B", "1"]], n: [[-0.9, v + 0.28, "y"]], cung: 1, o: { M: [-0.6, 1], N: [0.6, 1], A: [1, -0.8], B: [1, 0], G: [0.6, -1], H: [0, -1] } }; },
+    h4: () => ({ p: { A: [0, 4], B: [-2, 0], C: [2, 0], H: [0, 0], D: [0, -1], M: [0, 1.5], N: [2, 3] }, l: ["A B", "A C", "B C", "A H", "H D", "B D", "B N", "D N", "C M"], r: [["A", "B", "D"]], t: { 1: ["A B", "A C"], 2: ["A M", "M D"], 3: ["B M", "M N"] }, e: [["B", "A", "H", 1], ["H", "A", "C", 1]], st: { D: "b", M: "b", N: "b", "C M": "c" }, o: { H: [1, 0.9], M: [-1, 0.4], N: [1, 0.3], D: [0, -1], C: [1, -0.4], B: [-1, 0] } }),
+    h5: () => { const A = [3 / tan(80), 3], D = [6, 0], B = [6 - 3 / tan(50), 3], F = [A[0] + 3 / tan(50), 0]; return { p: { A, B, E: [5, 3], C: [0, 0], D, F, a: [-1, 3], b: [6.6, 3], c: [-1, 0], d: [6.9, 0], e: [3.9 / tan(80), 3.9], f: [-0.12, -0.7], g: [6 - 3.8 / tan(50), 3.8], h: [6.5, -0.6], x: [F[0] + 0.55, -0.55 * tan(50)] }, l: ["a b", "c d", "f e", "g h", "A x-"], g: [["E", "B", "D", "50°"], ["B", "D", "C", "50°"], ["D", "C", "A", "80°"]], n: [[-0.9, 3.28, "a"], [-0.9, 0.28, "b"], [F[0] + 0.85, -0.5, "x", "d"]], st: { F: "d", x: "d" }, o: { A: [-0.8, 1], B: [0.6, 1], E: [0, -1], C: [-0.8, 1], D: [0.8, 1], F: [-0.7, -1] } }; },
+    h6: () => { const A = [0, 0], C = [0, 4], B = [3, 0], E = [-3, 0], H = foot(A, E, C); return { p: { A, B, C, E, H, K: [-H[0], H[1]] }, l: ["E B", "E C", "B C", "A C", "A H", "A K", "H K-"], r: [["C", "A", "B"], ["A", "H", "C"]], t: { 1: ["A E", "A B"], 2: ["E H", "B K"] }, st: { H: "b", K: "b", "H K-": "c" }, o: { A: [0, -1], H: [-1, 0.7], K: [1, 0.7] } }; },
+    h7: () => { const x = 0.9, y = Math.sqrt(2.5 * 2.5 - x * x); return { p: { A: [-x, y], B: [-2.5, 0], C: [2.5, 0], M: [0, 0], E: [x, -y], H: [-x, 0], K: [x, 0], T: [-x, y / 2], N: [x, -y / 2] }, l: ["A B", "A C", "B C", "A E", "C E", "A H", "E K", "T N", "H E-"], r: [["B", "A", "C"], ["A", "H", "B"], ["E", "K", "C"]], t: { 1: ["A M", "M E"], 2: ["B M", "M C"], 3: ["A T", "T H"] }, st: { H: "d", K: "d", T: "d", N: "d", t1: "-d", t2: "-d" }, o: { M: [0.5, 1], H: [0, -1], K: [0.3, 1], T: [-1, 0.2], N: [1, -0.4] } }; },
+    h8: () => ({ p: { A: [-1.2, 3], B: [-2.5, 0], C: [3.1, 0], M: [0.3, 0], D: [1.8, -3], H: [-1.2, 0], K: [1.8, 0], I: [0.95, 1.5], E: [4.4, 3] }, l: ["A B", "A C", "B C", "A D", "B D", "D C-", "C E-", "B E", "A H", "D K"], r: [["A", "H", "M"], ["D", "K", "M"]], t: { 1: ["A M", "M D"], 2: ["B M", "M C"], 3: ["A I", "I C"], 4: ["B I", "I E"] }, st: { H: "c!", K: "c!", I: "d", E: "d", "D C-": "d", t2: "-c", t3: "d", t4: "d" }, o: { M: [0.8, 1], H: [0, -1], K: [0.2, 1], I: [0.2, 1], E: [1, 0.5], C: [1, -0.5] } }),
+    h18: () => ({ p: { A: [-1.2, 3], B: [-2.5, 0], C: [3.1, 0], M: [0.3, 0], D: [1.8, -3], H: [-0.8, 0], K: [1.4, 0], I: [0.95, 1.5], E: [4.4, 3] }, l: ["A B", "A C", "B C", "A D", "D C", "C E", "B E", "A H", "D K"], t: { 1: ["A M", "M D"], 2: ["B M", "M C"], 3: ["A I", "I C"], 4: ["B I", "I E"] }, st: { H: "b!", K: "b!", I: "c", E: "c", t2: "-b", t3: "c", t4: "c" }, o: { M: [0.4, 1], H: [0, -1], K: [0.3, 1], I: [0.2, 1], E: [1, 0.5], C: [1, -0.5] } }),
+    h9: () => { const u = 2.6, w = u / tan(60); return { p: { A: [-1, u], H: [-1, 0], C: [2, u], D: [2 + w, 0], E: [2 - w, 0], a: [-2.4, u], b: [5.2, u], c: [-2.4, 0], d: [5.2, 0], e: [-1, 3.5], f: [-1, -0.8], g: [2 - 0.9 / tan(60), 3.5], h: [2 + 3.4 / tan(60), -0.8], t: [2 - 3.4 / tan(60), -0.8] }, l: ["a b", "c d", "e f", "g h", "C t-"], r: [["C", "A", "e"], ["D", "H", "A"]], g: [["d", "D", "C", "120°"]], e: [["a", "C", "E", 1], ["E", "C", "D", 1]], n: [[-2.3, u + 0.25, "a"], [5.1, u + 0.25, "a’"], [-2.3, 0.25, "b"], [5.1, 0.25, "b’"], [1.2, 3.5, "c"], [4.3, -0.75, "c’"], [2 - 3.4 / tan(60) - 0.25, -0.65, "t", "c"], [2 + w + 0.42, 0.2, "", "z"]], st: { E: "c", t: "c" }, o: { A: [-0.8, 1], H: [-0.8, 1], C: [0.8, 1], D: [-0.8, -1], E: [0.5, -1] } }; },
     h10: () => ({ p: { A: [0, 2.5], B: [2.5 / tan(72), 0], a: [-2.6, 2.5], b: [3.4, 2.5], c: [-2.6, 0], d: [3.4, 0], e: [-1.1 / tan(72), 3.6], f: [3.6 / tan(72), -1.1] }, l: ["a b", "c d", "e f"], g: [["b", "A", "B", "1"], ["b", "A", "e", "2"], ["a", "A", "e", "3"], ["a", "A", "B", "4"], ["d", "B", "f", "1"], ["d", "B", "A", "2"], ["c", "B", "A", "3"], ["c", "B", "f", "4"]], n: [[-2.4, 2.75, "a"], [-2.4, 0.25, "b"], [-0.6, 3.5, "c"]], o: { A: [-2.2, -0.9], B: [-2.2, -0.9] } }),
-    h14: () => { const h = 1.2 * tan(60); return { p: { A: [0, 0], B: [-1.2, -h], C: [1.2, -h], E: [-2.6, 0], F: [2.6, 0], x: [-1, tan(60)] }, l: ["x C", "A B", "B C", "E F"], g: [["A", "B", "C", "60°"], ["x", "A", "B", "120°", -11]], n: [[-1.25, 1.7, "x"]], o: { A: [0.8, 1], E: [0, -1], F: [0, -1] } }; },
-    h17: () => { const u = 2.6, w = u / tan(60); return { p: { A: [w, u], B: [0, 0], K: [-w, u], a: [-3, u], b: [5.6, u], c: [-3, 0], d: [5.6, 0], e: [3.6 / tan(60), 3.6], f: [-0.6, -1.04], g: [4.4, 3.6], h: [4.4, -1], i: [4.4, u], j: [4.4, 0] }, l: ["a b", "c d", "e f", "g h", "B K-"], r: [["b", "i", "g"]], g: [["b", "A", "e", "1"], ["d", "B", "A", "1"], ["c", "B", "f", "2"]], n: [[-2.8, u + 0.25, "x"], [5.4, u + 0.25, "y"], [-2.8, 0.25, "m"], [5.4, 0.25, "n"], [1.8, 3.55, "e"], [-0.85, -0.9, "f"], [4.15, 3.5, "z"], [4.15, -0.9, "t"]], o: { A: [0.7, -1], B: [0.7, -1], K: [0, 1] } }; }
+    h12: () => ({ p: { D: [0, 3], M: [-1.9, 0], N: [1.9, 0], H: [0, 0] }, l: ["D M", "D N", "M N", "D H"], t: { 1: ["D M", "D N"] }, e: [["M", "D", "H", 1], ["H", "D", "N", 1]], o: { H: [0, -1] } }),
+    h12c: () => ({ p: { D: [0, 3], M: [-3 / tan(60), 0], N: [3 / tan(60), 0] }, l: ["D M", "D N", "M N"], t: { 1: ["D M", "D N"] }, g: [["M", "D", "N", "60°"], ["N", "M", "D", "?"]] }),
+    h14: () => { const h = 1.2 * tan(60); return { p: { A: [0, 0], B: [-1.2, -h], C: [1.2, -h], E: [-2.6, 0], F: [2.6, 0], x: [-1, tan(60)] }, l: ["x C", "A B", "B C", "E A", "A F-"], g: [["A", "B", "C", "60°"], ["x", "A", "B", "120°", -11], ["C", "A", "F", "60°"]], e: [], n: [[-1.25, 1.7, "x"]], st: { F: "c" }, o: { A: [0.8, 1], E: [0, -1], F: [0, -1] } }; },
+    h17: () => { const u = 2.6, w = u / tan(60); return { p: { A: [w, u], B: [0, 0], K: [-w, u], a: [-3, u], b: [5.6, u], c: [-3, 0], d: [5.6, 0], e: [3.6 / tan(60), 3.6], f: [-0.6, -1.04], g: [4.4, 3.6], h: [4.4, -1], i: [4.4, u], j: [4.4, 0] }, l: ["a b", "c d", "e f", "g h", "B K-"], r: [["b", "i", "g"]], g: [["b", "A", "e", "1"], ["d", "B", "A", "1"], ["c", "B", "f", "2"]], e: [["c", "B", "K", 1], ["K", "B", "A", 1]], n: [[-2.8, u + 0.25, "x"], [5.4, u + 0.25, "y"], [-2.8, 0.25, "m"], [5.4, 0.25, "n"], [1.8, 3.55, "e"], [-0.85, -0.9, "f"], [4.15, 3.5, "z"], [4.15, -0.9, "t"]], cung: 1, st: { K: "c" }, o: { A: [0.7, -1], B: [0.7, -1], K: [0, 1] } }; }
   };
-  const figure = key => {
-    const f = shapes[key]?.();
-    if (!f) return "";
-    const pts = Object.values(f.p), all = [...pts, ...(f.n || [])], xs = all.map(q => q[0]), ys = all.map(q => q[1]);
+  const draw = (f, stage = "", alt = "Hình vẽ của bài") => {
+    const st = f.st || {}, seen = key => { const s = st[key]; return !s || (s[0] === "-" ? stage < s[1] : s[1] === "!" ? stage === s[0] : stage >= s); };
+    const has = (...names) => names.every(seen), ends = item => item.replace("-", "").split(" ");
+    const notesIn = (f.n || []).filter(q => q[2] && (!q[3] || stage >= q[3]));
+    const all = [...Object.keys(f.p).filter(seen).map(k => f.p[k]), ...notesIn], xs = all.map(q => q[0]), ys = all.map(q => q[1]);
     const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-    const k = Math.min(310 / (x1 - x0), 215 / (y1 - y0)), W = 360, h = Math.round((y1 - y0) * k + 50);
+    const k = Math.min((f.rong || 310) / (x1 - x0), (f.cao || 215) / (y1 - y0 || 1)), W = 360, h = Math.round((y1 - y0) * k + 50);
     const left = (W - (x1 - x0) * k) / 2, sx = v => +(left + (v - x0) * k).toFixed(1), sy = v => +(25 + (y1 - v) * k).toFixed(1);
     const S = q => [sx(q[0]), sy(q[1])], pt = name => S(f.p[name]);
-    const unit = (from, to) => { const l = Math.hypot(to[0] - from[0], to[1] - from[1]); return [(to[0] - from[0]) / l, (to[1] - from[1]) / l]; };
+    const unit = (from, to) => { const l = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1; return [(to[0] - from[0]) / l, (to[1] - from[1]) / l]; };
     const text = (x, y, s, c = "#1f2348", z = 15, st = "") => `<text x="${x.toFixed(1)}" y="${(y + z * 0.35).toFixed(1)}" text-anchor="middle" font-size="${z}" font-weight="700" fill="${c}" ${st}>${s}</text>`;
-    const lines = f.l.map(item => { const dash = item.endsWith("-"), [a, b] = item.replace("-", "").split(" ").map(pt); return `<path d="M${a}L${b}" stroke="#4f46e5" stroke-width="2.2" fill="none" ${dash ? 'stroke-dasharray="6 5"' : ""}/>`; }).join("");
-    const rights = (f.r || []).map(([a, v, b]) => { const o = pt(v), u = unit(o, pt(a)), w = unit(o, pt(b)), s = 10; return `<path d="M${o[0] + u[0] * s} ${o[1] + u[1] * s}L${o[0] + (u[0] + w[0]) * s} ${o[1] + (u[1] + w[1]) * s}L${o[0] + w[0] * s} ${o[1] + w[1] * s}" stroke="#0b7a5a" stroke-width="1.8" fill="none"/>`; }).join("");
-    const angles = (f.g || []).map(([a, v, b, label, lift = 0]) => {
-      const o = pt(v), u = unit(o, pt(a)), w = unit(o, pt(b)), big = label.length > 1, s = big ? 20 : 13;
-      const sweep = u[0] * w[1] - u[1] * w[0] > 0 ? 1 : 0, m = unit([0, 0], [u[0] + w[0], u[1] + w[1]]);
-      const arc = big ? `<path d="M${o[0] + u[0] * s} ${o[1] + u[1] * s}A${s} ${s} 0 0 ${sweep} ${o[0] + w[0] * s} ${o[1] + w[1] * s}" stroke="#be123c" stroke-width="2" fill="none"/>` : "";
-      const far = big ? 38 : 21;
-      return arc + text(o[0] + m[0] * far, o[1] + m[1] * far * (big ? 0.85 : 1) + lift, label, "#be123c", big ? 13 : 12);
+    const lines = f.l.filter(item => has(item, ...ends(item))).map(item => { const [a, b] = ends(item).map(pt); return `<path d="M${a}L${b}" stroke="#4f46e5" stroke-width="2.2" fill="none" ${item.endsWith("-") ? 'stroke-dasharray="6 5"' : ""}/>`; }).join("");
+    const rights = (f.r || []).filter(q => has(...q)).map(([a, v, b]) => { const o = pt(v), u = unit(o, pt(a)), w = unit(o, pt(b)), s = 10; return `<path d="M${o[0] + u[0] * s} ${o[1] + u[1] * s}L${o[0] + (u[0] + w[0]) * s} ${o[1] + (u[1] + w[1]) * s}L${o[0] + w[0] * s} ${o[1] + w[1] * s}" stroke="#0b7a5a" stroke-width="1.8" fill="none"/>`; }).join("");
+    const cung = (o, u, w, s, c) => { const sweep = u[0] * w[1] - u[1] * w[0] > 0 ? 1 : 0; return `<path d="M${(o[0] + u[0] * s).toFixed(1)} ${(o[1] + u[1] * s).toFixed(1)}A${s} ${s} 0 0 ${sweep} ${(o[0] + w[0] * s).toFixed(1)} ${(o[1] + w[1] * s).toFixed(1)}" stroke="${c}" stroke-width="2" fill="none"/>`; };
+    const angles = (f.g || []).filter(q => has(q[0], q[1], q[2])).map(([a, v, b, label, lift = 0, xa = 0]) => {
+      const o = pt(v), u = unit(o, pt(a)), w = unit(o, pt(b)), big = !/^\d$/.test(label), s = big ? 20 : 12;
+      const m = unit([0, 0], [u[0] + w[0], u[1] + w[1]]), far = xa || (big ? 34 + Math.max(0, label.length - 4) * 3 : f.cung ? 23 : 21);
+      return (big || f.cung ? cung(o, u, w, s, "#be123c") : "") + text(o[0] + m[0] * far, o[1] + m[1] * far + lift, label, "#be123c", big ? 13 : 12);
     }).join("");
-    const named = Object.keys(f.p).filter(name => /^[A-Z]$/.test(name)), mid = named.map(pt).reduce((a, q) => [a[0] + q[0] / named.length, a[1] + q[1] / named.length], [0, 0]);
+    const equal = (f.e || []).filter(q => has(q[0], q[1], q[2])).map(([a, v, b, n = 1]) => { const o = pt(v), u = unit(o, pt(a)), w = unit(o, pt(b)); return Array.from({ length: n }, (_, i) => cung(o, u, w, 24 + i * 4, "#c2410c")).join(""); }).join("");
+    const ticks = Object.entries(f.t || {}).filter(([n]) => seen("t" + n)).map(([n, segs]) => segs.filter(s => has(...ends(s))).map(s => { const [a, b] = ends(s).map(pt), u = unit(a, b); return Array.from({ length: +n }, (_, i) => { const off = (i - (n - 1) / 2) * 5, x = (a[0] + b[0]) / 2 + u[0] * off, y = (a[1] + b[1]) / 2 + u[1] * off; return `<path d="M${(x - u[1] * 6).toFixed(1)} ${(y + u[0] * 6).toFixed(1)}L${(x + u[1] * 6).toFixed(1)} ${(y - u[0] * 6).toFixed(1)}" stroke="#c2410c" stroke-width="2.2"/>`; }).join(""); }).join("")).join("");
+    const lengths = (f.d || []).filter(q => has(q[0], q[1])).map(([a, b, label, side = 1, gap = 0]) => { const A = pt(a), B = pt(b), u = unit(A, B), g = side * (gap || 13 + Math.abs(u[1]) * label.length * 2.6); return text((A[0] + B[0]) / 2 + u[1] * g, (A[1] + B[1]) / 2 - u[0] * g, label, "#0b7a5a", 13.5); }).join("");
+    const named = Object.keys(f.p).filter(name => /^[A-Z]$/.test(name) && seen(name)), mid = named.map(pt).reduce((a, q) => [a[0] + q[0] / named.length, a[1] + q[1] / named.length], [0, 0]);
     const dots = named.map(name => { const q = pt(name), o = f.o?.[name], d = o ? [o[0], -o[1]] : unit(mid, q); return `<circle cx="${q[0]}" cy="${q[1]}" r="3.5" fill="#be123c"/>` + text(q[0] + d[0] * 14, q[1] + d[1] * 14, name); }).join("");
-    const notes = (f.n || []).map(q => text(...S(q), q[2], "#4f46e5", 14, 'font-style="italic"')).join("");
-    return `<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="Hình vẽ của bài">${lines}${rights}${angles}${dots}${notes}</svg>`;
+    const notes = notesIn.map(q => text(...S(q), q[2], "#4f46e5", 14, 'font-style="italic"')).join("");
+    return `<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="${alt}">${f.nen ? f.nen(S, k) : ""}${lines}${rights}${equal}${ticks}${angles}${lengths}${dots}${notes}</svg>`;
+  };
+  const figure = (key, alt) => {
+    const [name, stage = ""] = String(key).split(":");
+    return shapes[name] ? draw(shapes[name](), stage, alt) : window.NemHinh?.bai(name) || "";
   };
 
   // Phân số, căn, số mũ và chỉ số dạng phức tạp mà bộ định dạng chung chưa xử lí.
@@ -345,5 +357,5 @@
   };
 
   window.NEM_BAI_TAP = list;
-  window.NemBaiTap = { figure, rich, shapes };
+  window.NemBaiTap = { figure, draw, rich, shapes, foot };
 })();

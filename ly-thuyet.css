@@ -17,6 +17,9 @@
 .lt-plain { font-size: 1.05rem; }
 .lt-figure { margin: 0; text-align: center; }
 .lt-figure svg { width: 100%; max-width: 460px; height: auto; }
+.lt-figure-nho svg { max-width: 380px; }
+.lt-example .lt-figure-nho { margin: 8px 0 4px; }
+.knowledge-card .lt-figure-nho { margin: 0 0 10px; }
 .lt-figure figcaption { color: var(--muted); font-size: .9rem; }
 .lt-example { padding: 14px 16px; border-radius: 14px; background: #fff8ec; }
 .lt-task b { margin-right: 6px; }
