@@ -1,4 +1,4 @@
-const CACHE = "nem-kham-pha-7-v27";
+const CACHE = "nem-kham-pha-7-v28";
 const FILES = [
   "./",
   "./index.html",
@@ -87,13 +87,15 @@ async function luuTuDien() {
 }
 // Lưu app theo từng nhóm nhỏ. Thiếu một tệp là bỏ cả bản mới, máy vẫn chạy bản cũ đầy đủ.
 async function luuApp() {
-  const c = await caches.open(CACHE);
-  for (let i = 0; i < FILES.length; i += 6) await c.addAll(FILES.slice(i, i + 6).map(f => new Request(f, { cache: "reload" })));
+  const c = await caches.open(CACHE), co = new Set((await c.keys()).map(r => r.url));
+  // Lần trước tải dở (app bị đóng giữa chừng) thì tải tiếp phần còn thiếu.
+  const thieu = FILES.filter(f => !co.has(new URL(f, self.location.href).href));
+  for (let i = 0; i < thieu.length; i += 3) await c.addAll(thieu.slice(i, i + 3).map(f => new Request(f, { cache: "reload" })));
 }
 self.addEventListener("install", e => e.waitUntil((async () => {
   await luuApp();
-  // Bản mới đứng chờ, cap-nhat.js chọn lúc thay. Riêng máy còn bản cũ chưa có cap-nhat.js (đến v26) thì thay luôn một lần.
-  if ((await caches.keys()).some(k => { const m = /^nem-kham-pha-7-v(\d+)$/.exec(k); return m && Number(m[1]) <= 26; })) await self.skipWaiting();
+  // Bản mới đứng chờ, cap-nhat.js chọn lúc thay. Riêng máy còn bản cũ hay bị tắt đột ngột (đến v27) thì thay luôn một lần.
+  if ((await caches.keys()).some(k => { const m = /^nem-kham-pha-7-v(\d+)$/.exec(k); return m && Number(m[1]) <= 27; })) await self.skipWaiting();
 })()));
 self.addEventListener("message", e => {
   if (e.data === "cap-nhat") self.skipWaiting();

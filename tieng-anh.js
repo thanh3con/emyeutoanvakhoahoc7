@@ -62,8 +62,11 @@
     .map((voice, i) => [voice, voiceScore(voice), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map(item => item[0]);
   const englishVoice = () => { const list = englishVoices(); return list.find(voice => voice.voiceURI === memory.voice) || list[0] || null; };
   const noVoice = () => !synth || (synth.getVoices().length > 0 && !englishVoice());
-  synth?.getVoices(); // gọi sớm để máy nạp danh sách giọng
-  synth?.addEventListener?.("voiceschanged", () => { const box = document.getElementById("taVoice"); if (box) box.innerHTML = voiceHtml(); });
+  // iPad, iPhone: hỏi danh sách giọng làm Safari báo "giọng thay đổi"; nghe báo mà hỏi lại thì dễ thành vòng lặp. Vì vậy không hỏi lúc mở app và chỉ hỏi lại vài lần.
+  const APPLE = /iP(ad|hone|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  if (!APPLE) synth?.getVoices(); // gọi sớm để máy nạp danh sách giọng
+  let voiceEvents = 0;
+  synth?.addEventListener?.("voiceschanged", () => { window.CapNhat?.moc?.("báo đổi giọng"); if ((voiceEvents += 1) > 5) return; const box = document.getElementById("taVoice"); if (box) box.innerHTML = voiceHtml(); });
   function stop() { reading += 1; synth?.cancel(); document.querySelectorAll(".ta-s.is-reading").forEach(line => line.classList.remove("is-reading")); }
   function speak(text, slow = false, done = null, waited = false) {
     if (noVoice()) { toast("Máy này chưa có giọng đọc tiếng Anh. Em xem phiên âm nhé."); return false; }
@@ -598,6 +601,7 @@
   let khoState = "";
   // Mở kho lớn nếu chưa mở; xong hay hỏng đều gọi then để vẽ lại.
   function openKho(then) {
+    window.CapNhat?.taiTuDien?.();
     if (KHO.ready) return;
     khoState = "wait";
     KHO.load().then(() => { khoState = ""; then(); }, () => { khoState = "fail"; then(); });
