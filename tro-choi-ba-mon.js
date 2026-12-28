@@ -105,7 +105,7 @@
   function wordPool() {
     const english = window.GRADE7.subjects.find(subject => subject.id === "english");
     const seen = new Set();
-    return (english?.units || []).flatMap(unit => (unit.vocab || []).map(item => ({ word: item.word, mean: item.mean, ipa: item.ipa, unit: `Unit ${unit.icon}: ${unit.title}` })))
+    return (english?.units || []).filter(unit => window.LichHoc.daHoc(unit.id)).flatMap(unit => (unit.vocab || []).map(item => ({ word: item.word, mean: item.mean, ipa: item.ipa, unit: `Unit ${unit.icon}: ${unit.title}` })))
       .filter(item => /^[a-z]{4,9}$/.test(item.word) && !seen.has(item.word) && seen.add(item.word));
   }
   function scramble(word) {

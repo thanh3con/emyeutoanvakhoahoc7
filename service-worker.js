@@ -1,4 +1,4 @@
-const CACHE = "nem-kham-pha-7-v28";
+const CACHE = "nem-kham-pha-7-v29";
 const FILES = [
   "./",
   "./index.html",
@@ -9,9 +9,22 @@ const FILES = [
   "./more-practice.js",
   "./extra-800.js",
   "./stage-exams.js",
+  "./do-kho.js",
   "./periodic-table.js",
   "./fun-hub.js",
   "./tro-choi-ba-mon.js",
+  "./ke-hoach-tuan.js",
+  "./lich-hoc.js",
+  "./lich-hoc.css",
+  "./nang-cao-bai.js",
+  "./nang-cao.js",
+  "./nang-cao.css",
+  "./phieu-luu-truyen.js",
+  "./phieu-luu-trum.js",
+  "./phieu-luu.js",
+  "./phieu-luu.css",
+  "./tram.js",
+  "./tram.css",
   "./mistakes.js",
   "./mistakes.css",
   "./mock-exam.js",

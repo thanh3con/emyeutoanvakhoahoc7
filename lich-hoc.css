@@ -1,0 +1,28 @@
+/* Khối lịch học, bài hôm nay và bảng chỉnh lịch. Tệp này giống hệt nhau ở app lớp 3 và app lớp 7; màu lấy từ biến của từng app. */
+:root { --lh-chu: var(--ink); --lh-mo: var(--muted); --lh-nen: #fff; --lh-xanh: var(--green, var(--la)); --lh-xanh-nhat: var(--green-soft, var(--la-soft)); --lh-vang: var(--sun, var(--nang)); --lh-vien: var(--line, var(--border)); }
+.lh { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); overflow: hidden; border-radius: 30px; background: var(--lh-nen); color: var(--lh-chu); }
+.lh > div { padding: 22px clamp(18px, 3vw, 30px) 24px; } .lh h2 { margin: 0; font: 800 clamp(1.35rem, 2.6vw, 1.7rem)/1.25 var(--font-display); } .lh p { margin: 2px 0 0; color: var(--lh-mo); }
+.lh-lich { background: var(--lh-xanh-nhat); } .lh-lich p { color: var(--lh-chu); }
+.lh-lich ul { display: grid; gap: 6px; margin: 14px 0; padding: 0; list-style: none; } .lh-lich li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; line-height: 1.4; } .lh-lich li b { font-weight: 800; }
+.lh-chinh { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: 700 .95rem/1.3 var(--font-body); text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.lh-nay > button { width: auto; min-width: 150px; margin-top: 14px; }
+.lh-tuan { display: grid; grid-template-columns: repeat(7, minmax(0, 46px)); gap: 8px; margin: 16px 0 10px; padding: 0; list-style: none; } .lh-tuan li { position: relative; display: grid; justify-items: center; gap: 4px; font-size: .85rem; font-weight: 700; color: var(--lh-mo); }
+.lh-tuan i { display: grid; place-items: center; width: 100%; max-width: 40px; aspect-ratio: 1; border: 2px solid var(--lh-vien); border-radius: 50%; font: 800 1.05rem/1 var(--font-body); font-style: normal; }
+.lh-tuan .co i { border-color: var(--lh-xanh); background: var(--lh-xanh); color: #fff; } .lh-tuan .nay span { color: var(--lh-chu); font-weight: 800; } .lh-tuan .nay:not(.co) i { border-color: var(--lh-vang); border-width: 4px; }
+.lh-an { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.lh-chuoi b { color: var(--lh-chu); }
+.lh-vai { padding: 4px 12px; border-radius: 12px; background: var(--lh-vang); color: #3b2a00; font-size: .85rem; font-weight: 800; }
+/* Chọn học kì trên bản đồ */
+.lh-ky { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .lh-ky button { min-height: 44px; padding: 6px 16px; border: 2px solid var(--lh-vien); border-radius: 14px; background: #fff; color: var(--lh-chu); font: 700 .95rem/1.2 var(--font-body); cursor: pointer; } .lh-ky button[aria-pressed=true] { border-color: var(--lh-chu); background: var(--lh-chu); color: #fff; }
+.lh-ky button:focus-visible, .lh-chinh:focus-visible, .lh-hop :focus-visible, .lh-gap summary:focus-visible { outline: 3px solid var(--lh-xanh); outline-offset: 2px; }
+/* Đề theo học kì */
+.lh-dau-de { margin: 26px 0 14px; } .lh-ghi { margin: 0; font-weight: 700; color: var(--lh-chu) !important; }
+.lh-gap { margin-top: 16px; } .lh-gap summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 10px 20px; border-radius: 18px; background: #fff; color: var(--lh-chu); font-weight: 800; cursor: pointer; } .lh-gap summary::after { content: "Mở"; margin-left: 4px; color: var(--lh-mo); } .lh-gap[open] summary::after { content: "Đóng"; } .lh-gap summary span { margin-left: auto; color: var(--lh-mo); font-weight: 700; } .lh-gap[open] summary { margin-bottom: 14px; }
+/* Bảng chỉnh lịch */
+.lh-hop { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: 26px; background: #fff; color: var(--lh-chu); overflow: auto; } .lh-hop::backdrop { background: rgba(20, 30, 45, .5); }
+.lh-hop form { display: grid; gap: 14px; padding: 22px clamp(16px, 4vw, 28px) 26px; } .lh-hop header { display: flex; align-items: center; justify-content: space-between; } .lh-hop h2 { margin: 0; font: 800 1.5rem/1.25 var(--font-display); } .lh-hop p { margin: 0; color: var(--lh-mo); font-size: .95rem; line-height: 1.5; }
+.lh-hop fieldset { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 14px 16px 16px; border: 2px solid var(--lh-vien); border-radius: 18px; } .lh-hop legend { padding: 0 6px; font-weight: 800; }
+.lh-hop label { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; gap: 12px; font-weight: 700; } .lh-hop input[type=date], .lh-hop select { width: 100%; min-width: 0; min-height: 46px; padding: 8px 12px; border: 2px solid var(--lh-vien); border-radius: 12px; background: #fff; color: inherit; font: 600 1rem/1.2 var(--font-body); }
+.lh-nut[hidden] { display: none !important; } .lh-nut { display: flex; flex-wrap: wrap; gap: 10px; } .lh-nut button { min-height: 46px; padding: 8px 18px; border: 2px solid var(--lh-vien); border-radius: 14px; background: #fff; color: inherit; font: 800 1rem/1.2 var(--font-body); cursor: pointer; } .lh-nut .chinh { border-color: var(--lh-xanh); background: var(--lh-xanh); color: #fff; }
+.lh-dong { width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--lh-xanh-nhat); color: inherit; font-size: 1.5rem; line-height: 1; cursor: pointer; } .lh-bao:empty { display: none; } .lh-hop .lh-bao { color: var(--lh-chu); font-weight: 700; }
+@media (max-width: 760px) { .lh { grid-template-columns: minmax(0, 1fr); } .lh-nay > button { width: 100%; } .lh-tuan { gap: 5px; } .lh-hop label { grid-template-columns: minmax(0, 1fr); gap: 4px; } }

@@ -204,10 +204,10 @@ window.NemMockExam = (() => {
     }
 
     function introTemplate() {
-      const minutes = minutesFor(exam.count);
+      const size = ctx.sizeOf(exam), minutes = minutesFor(size);
       return `<section class="quiz-view"><div class="view-back"><button type="button" class="back-button" data-action="mock-leave">← Về danh sách đề</button></div>
         <div class="quiz-card mock-intro"><p class="eyebrow">Thi thử</p><h1>${escapeHtml(exam.title)}</h1>
-        <div class="mock-facts"><div><strong>${exam.count}</strong><span>câu hỏi</span></div><div><strong>${minutes}</strong><span>phút</span></div></div>
+        <div class="mock-facts"><div><strong>${size}</strong><span>câu hỏi</span></div><div><strong>${minutes}</strong><span>phút</span></div></div>
         <ul><li>Trong lúc làm bài không có gợi ý và chưa báo đúng sai.</li><li>Em có thể chuyển qua lại giữa các câu và sửa đáp án trước khi nộp.</li><li>Hết giờ, bài tự nộp với những câu em đã làm.</li><li>Đồng hồ vẫn chạy nếu em đóng app. Mở lại trước khi hết giờ là làm tiếp được.</li></ul>
         <button type="button" class="primary-button" data-action="mock-start">Bắt đầu tính giờ <span>→</span></button></div></section>`;
     }

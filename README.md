@@ -50,3 +50,32 @@ Câu hỏi, phần nhắc nhanh và hình minh họa được biên soạn riên
 - `assets/chinh-xac.mp3`, `assets/chua-dung-roi.mp3`: tiếng khi trả lời đúng, sai.
 - `assets/nhac-suy-nghi.mp3`: nhạc nền khi suy nghĩ câu hỏi, bật tắt bằng nút "Nhạc nền" ở trang làm bài (`nhac-nen.js`, `nhac-nen.css`).
 - Muốn đổi tiếng: thay tệp cùng tên, rồi tăng số CACHE trong `service-worker.js`.
+
+## Lịch học và bài hôm nay
+
+- `ke-hoach-tuan.js`: tuần học của từng chặng. Tuần 1 đến 18 là học kì I, 19 đến 35 là học kì II. Trường dạy khác hẳn thì sửa số tuần ở đây; lệch ít tuần thì bố mẹ chỉnh ngay trong app, nút "Chỉnh lịch, sao lưu".
+- `lich-hoc.js`, `lich-hoc.css`: tính tuần học, chọn 9 câu mỗi ngày, hẹn câu sai quay lại (1, 3, 7, 21 ngày), chuỗi ngày (mỗi tuần được nghỉ 2 ngày, Tết không tính), lưu và khôi phục tiến độ. Hai tệp này dùng chung cho app lớp 3 và lớp 7, sửa một bên thì chép sang bên kia.
+- Kế hoạch tuần lấy theo kế hoạch dạy học mẫu, một số tuần là ước tính, không phải lịch của trường. Ngày bắt đầu học kì II và ngày nghỉ Tết là mặc định, cần sửa theo thông báo của trường.
+
+## Đấu trường Nem (khu nâng cao)
+
+- `nang-cao-bai.js`: 150 bài (100 Toán, 50 KHTN) và 2 đề. Mỗi dạng có ba tầng Khởi động, Leo núi, Lên đỉnh; giải 3 bài tầng dưới thì mở tầng trên.
+- `nang-cao.js`, `nang-cao.css`: cách chấm, gợi ý, tính sao và bài thi. Hai tệp này giống hệt nhau ở app lớp 3 và lớp 7: sửa bên này thì chép sang bên kia.
+- Thêm bài: viết vào cuối danh sách của dạng, không chèn giữa và không xóa bài cũ, vì tiến độ lưu theo số thứ tự. Ghi `tu` là tuần lớp học tới kiến thức cần dùng, để bài kì II không hiện trong kì I.
+- Sao: 3 sao khi tự giải, bớt 1 cho mỗi gợi ý hoặc mỗi lần chọn sai, ít nhất còn 1. Xem lời giải thì hôm đó không có sao, từ hôm sau làm lại được tối đa 2 sao.
+- `do-kho.js`: hạ nhãn các câu dễ từng mang nhãn "Vận dụng" ở kho câu Toán và KHTN.
+
+## Truyện, trùm cuối tuần và trạm thám hiểm
+
+- `phieu-luu.js`, `phieu-luu.css`: phần chạy của truyện dài kì và trùm. Hai tệp này giống hệt nhau ở app lớp 3 và lớp 7: sửa bên này thì chép sang bên kia.
+- `phieu-luu-truyen.js`: truyện "Tín hiệu từ trạm số 7", 12 chương, mỗi chương 5 đoạn. Có sẵn đoạn đầu, mỗi ngày học xong Bài hôm nay thì mở thêm một đoạn. Viết thêm chương thì thêm vào cuối, giữ nguyên 5 đoạn mỗi chương. `{ban}` là tên rô-bốt do học sinh đặt.
+- `phieu-luu-trum.js`: 22 trùm, mỗi trùm 4 vòng. `tu` là tuần lớp học tới kiến thức cần dùng. Trùm tới vào thứ Sáu và ở lại tới khi có trùm mới. Mỗi vòng 1 sao, vòng cuối 2 sao; sai không mất gì. Lời giải mở khi trùm đã rời đi.
+- `tram.js`, `tram.css`: 8 khoang, mỗi khoang 3 cấp, và 28 thẻ nhà khoa học. Cứ 12 sao được 1 linh kiện nhưng sao không bị trừ. Học 2 ngày hoặc hạ 1 trùm thì được chọn 1 thẻ; học sinh tự chọn, không có quay thưởng. Thẻ của học kì II chỉ hiện trong học kì II. Thêm thẻ thì viết ở cuối danh sách.
+- Tiến độ nằm ở hai mục `phieuLuu` và `tram`.
+
+## Cập nhật bản cài trên máy
+
+- `cap-nhat.js`: tự thay bản mới khi app ở trang chủ và không ai chạm, có chế độ nhẹ và nhật ký khi iPad tắt app đột ngột. Tệp này giống hệt nhau ở app lớp 3 và lớp 7.
+- Sửa tệp nào thì tăng số của `CACHE` trong `service-worker.js`. Mọi tệp ghi trong `FILES` phải có đủ trên web, thiếu một tệp là máy không lên được bản mới.
+- Tránh lỗi iPad tự tắt app: không gọi `speechSynthesis.getVoices()` lúc mở app hay trong `voiceschanged`, không đặt hoạt ảnh `infinite` ở trang chủ, chỉ tạo tiếng và tải từ điển khi cần.
+- Thư mục `đưa lên github` chứa đúng những tệp khác với bản đang ở trên web. Tải hết lên kho là web thành bản mới.

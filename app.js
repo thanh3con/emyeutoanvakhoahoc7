@@ -3,15 +3,18 @@
   const data = window.GRADE7;
   const mistakes = window.NEM_MISTAKES;
   const english = window.NemTiengAnh;
+  const lich = window.LichHoc;
   const appView = document.getElementById("appView");
   const STORAGE = "nem-kham-pha-7-progress-v1";
+  const DAILY_STORAGE = "nem-kham-pha-7-bai-hom-nay-v1";
   const MASCOT_SRC = "./assets/nem-chibi.png";
   const VOICE_CORRECT_SRC = "./assets/chinh-xac.mp3";
   const VOICE_WRONG_SRC = "./assets/chua-dung-roi.mp3";
-  const blankProgress = () => ({ stars: 0, best: {}, completed: [], sessions: 0, sound: true, music: true, lastDay: "", examAttempts: {} });
+  const blankProgress = () => ({ stars: 0, best: {}, completed: [], sessions: 0, sound: true, music: true, lastDay: "", examAttempts: {}, ngayHoc: [], daGap: [], nangCao: {}, phieuLuu: {}, tram: {} });
   let progress = loadProgress();
   let state = {
     page: "home",
+    ky: 0, // học kì đang xem trên bản đồ; 0 là kì đang học
     subjectId: "math",
     unitId: "",
     slide: 0,
@@ -161,7 +164,8 @@
     );
   }
   function percent(score, total) { return total ? Math.round(score / total * 100) : 0; }
-  function isInActiveQuiz() { return Boolean(state.run && (state.page === "quiz" || state.page === "exam")) || mockExam.isActive(); }
+  // Bài hôm nay tự lưu chỗ đang làm nên rời đi không cần hỏi.
+  function isInActiveQuiz() { return Boolean(state.run && state.run.mode !== "daily" && (state.page === "quiz" || state.page === "exam")) || mockExam.isActive(); }
 
   function requestLeaveIfNeeded(actionFn) {
     if (!isInActiveQuiz()) { actionFn(); return; }
@@ -216,6 +220,9 @@
     else if (state.page === "fun") appView.innerHTML = funTemplate();
     else if (state.page === "result") appView.innerHTML = resultTemplate();
     else if (state.page === "proofs") mountProofs();
+    else if (state.page === "nang-cao") mountNangCao();
+    else if (state.page === "phieu-luu") mountPhieuLuu();
+    else if (state.page === "tram") mountTram();
     else if (state.page === "labs") window.NemThiNghiem.mount(appView, { data, unitId: state.labUnit, format: formatMathHtml });
     else if (state.page === "mindmap") window.NemSoDo.mount(appView, { data, subject: selectedSubject(), mapId: state.mapId, format: formatMathHtml, absCount: absQuestions().length });
     updateMusic();
@@ -239,15 +246,65 @@
     });
   }
 
+  // Phần dùng chung của Đấu trường, truyện, trùm và trạm.
+  const khungChung = {
+    luu: saveProgress, dinhDang: formatMathHtml, nut: ["primary-button", "outline-button"], phim: "text", ngayHoc: () => progress.ngayHoc || [],
+    tenNha: "Quay lại hành trình", veNha: () => { state.page = "home"; render(); window.scrollTo(0, 0); },
+    congSao: n => { progress.stars += n; saveProgress(); setHeader(); },
+    am: k => playTone(k === "xong" ? "complete" : k === "dung")
+  };
+  function mountNangCao() { window.NangCao.mount(appView, { ...khungChung, kho: () => (progress.nangCao ||= {}) }); }
+  // Truyện dài kì và trùm cuối tuần (phieu-luu.js).
+  function mountPhieuLuu() {
+    const trang = state.moTrang; state.moTrang = "";
+    window.PhieuLuu.mount(appView, { ...khungChung, kho: () => (progress.phieuLuu ||= {}), lamBai: 'data-action="start-daily"' }, trang || undefined);
+  }
+  // Trạm thám hiểm và thẻ nhà khoa học (tram.js).
+  function mountTram() {
+    window.Tram.mount(appView, {
+      ...khungChung, kho: () => (progress.tram ||= {}), sao: () => progress.stars, trumDaHa: () => window.PhieuLuu.trumDaHa(progress.phieuLuu ||= {}),
+      chu: v => window.NangCao.muon({ dinhDang: formatMathHtml }, () => window.NangCao.chu(v)), moBai: id => `data-action="open-lesson" data-unit="${id}"`
+    });
+    window.scrollTo(0, 0);
+  }
+
   function mountEnglish(kind) {
     english.mount(appView, kind, { unitId: state.unitId, storyId: state.storyId, tenseId: state.tenseId, query: state.dictQuery, dichUnit: state.dichUnit, levels: progress.englishLevels || {}, tone: playTone });
   }
 
   function homeTemplate() {
     return window.NemGiaoDien.home({
-      data, progress, subject: selectedSubject(), format: formatMathHtml,
+      data, progress, subject: selectedSubject(), format: formatMathHtml, ky: state.ky || lich.luc().ky, dailyDone: dailyDone(), dailyOpen: Boolean(savedDaily()),
       reviewHtml: mistakes.homeHtml({ escape: escapeHtml, format: formatMathHtml, best: progress.best })
     });
+  }
+
+  /* ---------- Bài hôm nay ---------- */
+  const today = () => lich.khoa(lich.so());
+  const dailyDone = () => (progress.ngayHoc || []).includes(today());
+  function savedDaily() {
+    try { const saved = JSON.parse(localStorage.getItem(DAILY_STORAGE) || "null"); return saved?.day === today() && saved.run?.items?.[saved.run.index] ? saved.run : null; }
+    catch { return null; }
+  }
+  function saveDaily(run) {
+    try { if (run) localStorage.setItem(DAILY_STORAGE, JSON.stringify({ day: today(), run })); else localStorage.removeItem(DAILY_STORAGE); } catch { /* Không lưu được thì vẫn làm bài bình thường. */ }
+  }
+  // Chỉ lấy câu của bài lớp đã học tới trong học kì này. Bài đọc dài để dành cho phần luyện đọc.
+  function dailyItems() {
+    const seen = new Set();
+    const wrap = question => ({ id: mistakes.keyOf(question.unitId, question), mon: question.subjectId, tu: lich.bai(question.unitId).tu, kho: /^Vận dụng/.test(question.level || ""), q: question });
+    const kho = allBank().filter(question => lich.daHoc(question.unitId) && !question.passage).map(wrap).filter(item => !seen.has(item.id) && seen.add(item.id));
+    const picks = lich.lapBai({ kho, on: mistakes.due().map(wrap), daGap: progress.daGap });
+    // Nhớ các câu đã giao để hôm sau ưu tiên câu mới; đi hết kho thì tự quay vòng.
+    progress.daGap = [...(progress.daGap || []), ...picks.map(item => item.id)].slice(-Math.min(600, Math.floor(kho.length * .7)));
+    return picks.map(item => ({ ...item.q, vai: item.vai }));
+  }
+  function startDaily() {
+    if (dailyDone()) { state.page = "home"; state.run = null; render(); return; }
+    const saved = savedDaily();
+    if (saved) { state.run = saved; state.page = "quiz"; render(); return; }
+    startRun(dailyItems(), "daily", "Bài hôm nay");
+    saveDaily(state.run);
   }
 
   function lessonTemplate() {
@@ -743,15 +800,26 @@
     const filters = [{ id: "all", label: "Tất cả bộ đề" }, { id: "stage", label: "Giữa kì & cuối kì" }, { id: "math", label: "Toán" }, { id: "science", label: "Khoa học tự nhiên" }, { id: "english", label: "Tiếng Anh" }, { id: "mixed", label: "Liên môn" }];
     const visibleExams = data.exams.filter(exam => state.examFilter === "all" || (state.examFilter === "stage" ? Boolean(exam.stage) : state.examFilter === "mixed" ? exam.subjectIds.length > 1 : exam.subjectIds.length === 1 && exam.subjectIds[0] === state.examFilter));
     const history = progress.examAttempts || {};
-    const cards = visibleExams.map((exam, index) => {
+    const now = lich.luc();
+    const card = (exam, index) => {
+      const units = examUnits(exam), scope = examScope(exam), ahead = exam.stage && examTerm(exam) === now.ky && now.pha !== "he" && !units.every(lich.daHoc);
+      // Đầu học kì, đề trộn có thể ít câu hơn hoặc chưa có câu nào: đếm thử để ghi đúng số câu.
+      const size = scope.length < units.length ? (scope.length ? pickExamQuestions(exam).length : 0) : exam.count;
+      const note = scope.length && !size ? "Các bài đã học trong kì này chưa có câu dạng này" : !scope.length ? `Mở từ tuần ${Math.min(...units.map(lich.bai).filter(item => item.ky === now.ky).map(item => item.tu))}, khi lớp học tới` : ahead ? "Có phần lớp chưa học tới" : scope.length < units.length ? "Chỉ lấy phần lớp đã học trong kì này" : "";
       const record = history[exam.id];
       const mockRecord = progress.mockAttempts?.[exam.id];
       const subjectsLabel = exam.subjectIds.length > 1 ? "Toán + Khoa học tự nhiên" : data.subjects.find(subject => subject.id === exam.subjectIds[0]).title;
-      return `<article class="exam-card exam-tone-${index % 4}"><div class="exam-card-top"><span class="exam-index">${String(index + 1).padStart(2, "0")}</span><span class="exam-duration">${exam.duration}</span></div><p class="exam-category">${escapeHtml(exam.category)}</p><h2>${escapeHtml(exam.title)}</h2><p>${escapeHtml(exam.description)}</p><div class="exam-card-foot"><span>${subjectsLabel}${record ? ` · Đã làm ${record.attempts} lượt · tốt nhất ${record.bestPercent}%` : " · Chưa làm"}${mockRecord ? ` · Thi thử tốt nhất ${mockRecord.bestPercent}%` : ""}</span><div class="exam-card-actions"><button type="button" class="outline-button" data-action="mock-open" data-exam="${exam.id}">Thi thử ${window.NemMockExam.minutesFor(exam.count)} phút</button><button type="button" class="small-primary" data-action="start-exam" data-exam="${exam.id}">Luyện đề <span>→</span></button></div></div></article>`;
-    }).join("");
+      return `<article class="exam-card exam-tone-${index % 4}"><div class="exam-card-top"><span class="exam-index">${String(index + 1).padStart(2, "0")}</span><span class="exam-duration">${size ? `${size} câu` : "Chưa mở"}</span></div><p class="exam-category">${escapeHtml(exam.category)}</p><h2>${escapeHtml(exam.title)}</h2><p>${escapeHtml(exam.description)}</p>${note ? `<p class="lh-ghi">${note}</p>` : ""}<div class="exam-card-foot"><span>${subjectsLabel}${record ? ` · Đã làm ${record.attempts} lượt · tốt nhất ${record.bestPercent}%` : " · Chưa làm"}${mockRecord ? ` · Thi thử tốt nhất ${mockRecord.bestPercent}%` : ""}</span>${size ? `<div class="exam-card-actions"><button type="button" class="outline-button" data-action="mock-open" data-exam="${exam.id}">Thi thử ${window.NemMockExam.minutesFor(size)} phút</button><button type="button" class="small-primary" data-action="start-exam" data-exam="${exam.id}">Luyện đề <span>→</span></button></div>` : ""}</div></article>`;
+    };
+    const grid = list => `<div class="exam-grid">${list.map(card).join("")}</div>`;
+    const other = now.ky === 1 ? 2 : 1, summer = now.pha === "he";
+    const mine = visibleExams.filter(exam => summer || [now.ky, "chung"].includes(examTerm(exam)));
+    const later = summer ? [] : visibleExams.filter(exam => examTerm(exam) === other), year = summer ? [] : visibleExams.filter(exam => examTerm(exam) === "nam");
+    const fold = (title, list) => list.length ? `<details class="lh-gap"><summary>${title} <span>${list.length} đề</span></summary>${grid(list)}</details>` : "";
+    const cards = visibleExams.length && `<h2 class="lh-dau-de">${summer ? "Ôn hè cả năm" : `${lich.tenKy(now.ky)} (đang học)`}</h2>${mine.length ? grid(mine) : '<p class="empty-exams">Mục này chưa có đề trong học kì đang học.</p>'}${fold(`${lich.tenKy(other)} (${other === 2 ? "chưa học" : "đã học xong"})`, later)}${fold("Tổng ôn cả năm, dành cho hè", year)}`;
     return `<section class="exams-view"><div class="view-back"><button type="button" class="back-button" data-action="home">← Quay lại hành trình</button><span>${data.exams.length} bộ đề · ${allBank().length} câu hỏi</span></div><div class="exams-hero"><div><h1>Mỗi ngày, một lượt vững kiến thức.</h1><p>Chọn đề theo môn, chương hoặc học kì. Mỗi lượt tự trộn câu từ ngân hàng ${allBank().length} câu; <b>Luyện đề</b> cho gợi ý và lời giải sau từng câu, <b>Thi thử</b> tính giờ và chỉ chấm khi nộp bài.</p></div><img src="${MASCOT_SRC}" alt="Nem đồng hành khi ôn tập" /></div>
       <div class="subject-picker"><span class="eyebrow">Lọc bộ đề</span>${filters.map(filter => `<button type="button" data-action="exam-filter" data-filter="${filter.id}" aria-pressed="${state.examFilter === filter.id}" class="exam-subject ${state.examFilter === filter.id ? "selected" : ""}">${filter.label}</button>`).join("")}</div>
-      <div class="exam-grid">${cards || `<div class="empty-exams">Chưa có bộ đề trong mục này.</div>`}</div>
+      ${cards || `<div class="empty-exams">Chưa có bộ đề trong mục này.</div>`}
       <div class="exam-mix-note"><span>✦</span><div><strong>Câu hỏi và cách làm đa dạng</strong><p>Trắc nghiệm, đúng/sai, chọn nhiều đáp án, tính toán nhập số (nhận cả phân số và số thập phân). Tiếng Anh có thêm câu nghe, gõ từ, sắp xếp câu và bài đọc.</p></div></div></section>`;
   }
 
@@ -785,8 +853,8 @@
     const correct = answered && evaluateAnswer(q, run);
     const feedback = answered ? `<div class="feedback-box ${correct ? "is-correct" : "needs-review"}"><strong>${correct ? "Chính xác!" : "Mình cùng xem cách làm nhé."}</strong><p>${formatMathHtml(q.explanation)}</p>${!correct ? `<p class="answer-reveal"><b>Đáp án:</b> ${formatMathHtml(answerText(q))}</p>` : ""}</div>` : "";
     const hint = run.showHint && !answered ? `<div class="hint-box"><span>Gợi ý</span><div>${formatMathHtml(q.hint)}</div></div>` : "";
-    return `<section class="quiz-view"><div class="view-back"><button type="button" class="back-button" data-action="leave-quiz">← ${run.mode === "exam" ? "Thoát đề" : "Về hành trình"}</button>${music.buttonHtml()}<span class="quiz-context">${escapeHtml(q.subjectTitle)} ${q.unitTitle ? `· ${escapeHtml(q.unitTitle)}` : ""}</span></div><div class="quiz-progress-head"><div><p class="eyebrow">${run.mode === "exam" ? "Luyện đề" : run.mode === "daily" ? "Thử thách hằng ngày" : run.mode === "review" ? "Luyện lại" : "Luyện tập theo chủ đề"}</p><h1>${escapeHtml(run.title)}</h1></div><span class="question-count">Câu <strong>${run.index + 1}</strong> / ${total}</span></div><div class="progress-track"><span style="width:${progressPercent}%"></span></div>
-      <div class="gd-play">${window.NemGiaoDien.mate(run, answered, correct)}<div class="quiz-card"><div class="question-topline"><span class="question-type">${typeLabel}</span><span class="level-tag">${escapeHtml(q.level || "Tổng hợp")}</span></div>${english.question.before(q)}<h2>${formatMathHtml(q.prompt)}</h2>${controls}${hint}${feedback}<div class="quiz-actions">${!answered ? `<button type="button" class="hint-button" data-action="toggle-hint">${run.showHint ? "Ẩn gợi ý" : "✦ Xem gợi ý"}</button><button type="button" class="primary-button" data-action="check-answer" ${canCheck(q, run) ? "" : "disabled"}>Chốt đáp án <span>→</span></button>` : `<button type="button" class="primary-button" data-action="next-question">${run.index === total - 1 ? "Xem kết quả" : "Câu tiếp theo"} <span>→</span></button>`}</div></div></div><div class="quiz-footline"><span>✦ Trả lời xong sẽ hiện lời giải từng bước.</span><span>${run.score} câu đúng tính đến lúc này</span></div></section>`;
+    return `<section class="quiz-view"><div class="view-back"><button type="button" class="back-button" data-action="leave-quiz">← ${run.mode === "exam" ? "Thoát đề" : "Về hành trình"}</button>${music.buttonHtml()}<span class="quiz-context">${escapeHtml(q.subjectTitle)} ${q.unitTitle ? `· ${escapeHtml(q.unitTitle)}` : ""}</span></div><div class="quiz-progress-head"><div><p class="eyebrow">${run.mode === "exam" ? "Luyện đề" : run.mode === "daily" ? "Mỗi ngày một ít" : run.mode === "review" ? "Luyện lại" : "Luyện tập theo chủ đề"}</p><h1>${escapeHtml(run.title)}</h1></div><span class="question-count">Câu <strong>${run.index + 1}</strong> / ${total}</span></div><div class="progress-track"><span style="width:${progressPercent}%"></span></div>
+      <div class="gd-play">${window.NemGiaoDien.mate(run, answered, correct)}<div class="quiz-card"><div class="question-topline"><span class="question-type">${typeLabel}</span><span class="level-tag">${escapeHtml(q.level || "Tổng hợp")}</span>${run.mode === "daily" && q.vai !== "tron" ? `<span class="lh-vai">${q.vai === "on" ? "Ôn lại câu cũ" : "Câu khó hôm nay"}</span>` : ""}</div>${english.question.before(q)}<h2>${formatMathHtml(q.prompt)}</h2>${controls}${hint}${feedback}<div class="quiz-actions">${!answered ? `<button type="button" class="hint-button" data-action="toggle-hint">${run.showHint ? "Ẩn gợi ý" : "✦ Xem gợi ý"}</button><button type="button" class="primary-button" data-action="check-answer" ${canCheck(q, run) ? "" : "disabled"}>Chốt đáp án <span>→</span></button>` : `<button type="button" class="primary-button" data-action="next-question">${run.index === total - 1 ? "Xem kết quả" : "Câu tiếp theo"} <span>→</span></button>`}</div></div></div><div class="quiz-footline"><span>✦ Trả lời xong sẽ hiện lời giải từng bước.</span><span>${run.score} câu đúng tính đến lúc này</span></div></section>`;
   }
 
   function isCorrectChoice(question, index) {
@@ -868,7 +936,7 @@
     const rate = percent(result.score, result.total);
     const title = rate >= 90 ? "Em làm thật xuất sắc!" : rate >= 70 ? "Tiến bộ rất rõ rồi!" : "Mỗi lần thử là thêm một lần hiểu.";
     const wrongList = result.wrong?.length ? `<details class="wrong-review"><summary>Xem lại ${result.wrong.length} câu cần ôn</summary><ul>${result.wrong.map(question => `<li><b>${escapeHtml(question.unitTitle)}:</b> ${formatMathHtml(question.prompt)}<br><span>${formatMathHtml(question.explanation)}</span></li>`).join("")}</ul></details>` : `<div class="perfect-note">Không có câu nào cần xem lại. Tuyệt lắm!</div>`;
-    return `<section class="result-view">${result.stars ? window.NemGiaoDien.confetti() : ""}<div class="view-back"><button type="button" class="back-button" data-action="home">← Về hành trình</button><span>Kết quả của em</span></div><div class="result-card"><div class="result-illustration"><img src="${MASCOT_SRC}" alt="Nem chúc mừng kết quả học tập" /></div><div class="result-copy"><p class="eyebrow">Đã làm xong ${run.mode === "exam" ? "đề kiểm tra" : "lượt luyện"}</p><h1>${title}</h1><p class="result-summary">${escapeHtml(run.title)} · ${result.score}/${result.total} câu đúng</p><div class="score-ring" style="--score:${rate}%"><div><strong>${rate}%</strong><span>kết quả</span></div></div><div class="result-stars">${"★".repeat(result.stars || 0)}${"☆".repeat(3 - (result.stars || 0))}<span>${result.stars ? `+${result.stars} sao` : "Đạt từ 55% để nhận sao"}</span></div><div class="result-buttons">${run.mode === "level" ? `<button type="button" class="primary-button" data-action="open-lesson" data-unit="${run.items[0].unitId}">Về trang bài học</button>` : ""}<button type="button" class="${run.mode === "level" ? "outline-button" : "primary-button"}" data-action="retry-run">Làm lại lượt này</button><button type="button" class="outline-button" data-action="home">Về hành trình</button></div></div></div>${wrongList}</section>`;
+    return `<section class="result-view">${result.stars ? window.NemGiaoDien.confetti() : ""}<div class="view-back"><button type="button" class="back-button" data-action="home">← Về hành trình</button><span>Kết quả của em</span></div><div class="result-card"><div class="result-illustration"><img src="${MASCOT_SRC}" alt="Nem chúc mừng kết quả học tập" /></div><div class="result-copy"><p class="eyebrow">Đã làm xong ${run.mode === "exam" ? "đề kiểm tra" : "lượt luyện"}</p><h1>${title}</h1><p class="result-summary">${escapeHtml(run.title)} · ${result.score}/${result.total} câu đúng</p>${run.mode === "daily" ? `<p class="result-summary">Hôm nay thế là đủ rồi, mai gặp lại nhé! Chuỗi của em: <b>${lich.chuoi(progress.ngayHoc).dem} ngày</b>.${result.wrong?.length ? " Câu sai sẽ quay lại vào ngày mai." : ""}</p>` : ""}<div class="score-ring" style="--score:${rate}%"><div><strong>${rate}%</strong><span>kết quả</span></div></div><div class="result-stars">${"★".repeat(result.stars || 0)}${"☆".repeat(3 - (result.stars || 0))}<span>${result.stars ? `+${result.stars} sao` : "Đạt từ 55% để nhận sao"}</span></div><div class="result-buttons">${run.mode === "level" ? `<button type="button" class="primary-button" data-action="open-lesson" data-unit="${run.items[0].unitId}">Về trang bài học</button>` : ""}${run.mode === "daily" ? `<button type="button" class="primary-button" data-action="open-truyen">${window.PhieuLuu.truyen(progress.phieuLuu ||= {}, progress.ngayHoc).moi ? "Đọc đoạn mới" : "Đọc truyện"}</button><button type="button" class="outline-button" data-action="open-tram">Vào trạm</button><button type="button" class="outline-button" data-action="home">Về hành trình</button>` : `<button type="button" class="${run.mode === "level" ? "outline-button" : "primary-button"}" data-action="retry-run">Làm lại lượt này</button><button type="button" class="outline-button" data-action="home">Về hành trình</button>`}</div></div></div>${wrongList}</section>`;
   }
 
   // Các câu có giá trị tuyệt đối trong ngân hàng Toán, dùng cho nút luyện ở sơ đồ tư duy.
@@ -909,8 +977,22 @@
     state.page = mode === "exam" ? "exam" : "quiz";
     progress.sessions += 1; saveProgress(); render();
   }
+  /* Đề thuộc học kì nào: 1, 2, "chung" (lấy bài của cả hai kì) hoặc "nam" (tổng ôn cả năm). */
+  const examUnits = exam => exam.unitIds || data.subjects.filter(subject => exam.subjectIds.includes(subject.id)).flatMap(subject => subject.units.map(unit => unit.id));
+  function examTerm(exam) {
+    if (exam.id === "math-full") return "nam";
+    const terms = [...new Set(examUnits(exam).map(id => lich.bai(id).ky))];
+    return terms.length === 1 ? terms[0] : "chung";
+  }
+  /* Bài được phép ra trong đề. Đề ôn của kì đang học chỉ lấy bài lớp đã học tới; đề giữa kì, cuối kì giữ nguyên phạm vi. */
+  function examScope(exam) {
+    const now = lich.luc(), term = examTerm(exam), units = examUnits(exam);
+    if (now.pha === "he" || term === "nam" || exam.stage || (term !== "chung" && term !== now.ky)) return units;
+    return units.filter(lich.daHoc);
+  }
   // Đề cố định (có questionKeys) lấy đúng danh sách câu; các đề khác trộn mới mỗi lượt.
-  function pickExamQuestions(exam) {
+  function pickExamQuestions(source) {
+    const exam = { ...source, unitIds: examScope(source) };
     if (exam.questionKeys?.length) {
       const byKey = new Map(allBank().filter(question => question.key).map(question => [question.key, question]));
       const fixed = exam.questionKeys.map(key => byKey.get(key)).filter(Boolean);
@@ -922,7 +1004,7 @@
   }
   // Đề chỉ lấy một số mức độ (ví dụ vận dụng): chia lượt qua từng chủ đề, chủ đề nào cũng có câu.
   function pickByLevel(exam) {
-    const pool = shuffle(allBank().filter(question => exam.subjectIds.includes(question.subjectId) && exam.levels.includes(question.level)));
+    const pool = shuffle(allBank().filter(question => exam.subjectIds.includes(question.subjectId) && exam.levels.includes(question.level) && exam.unitIds.includes(question.unitId)));
     const lanes = shuffle([...new Set(pool.map(question => question.unitId))]).map(unitId => {
       const lane = pool.filter(question => question.unitId === unitId);
       // Khoảng một nửa số chủ đề bắt đầu bằng câu ở mức khó nhất.
@@ -938,13 +1020,15 @@
   function openExam(examId) {
     const exam = data.exams.find(item => item.id === examId);
     if (!exam) return;
-    startRun(pickExamQuestions(exam), "exam", `${exam.title} · ${exam.count} câu`, exam.id);
+    const items = pickExamQuestions(exam);
+    if (items.length) startRun(items, "exam", `${exam.title} · ${items.length} câu`, exam.id);
   }
   function finishRun() {
     const run = state.run;
     const rate = percent(run.score, run.items.length);
     run.stars = rate >= 90 ? 3 : rate >= 75 ? 2 : rate >= 55 ? 1 : 0;
     run.result = { score: run.score, total: run.items.length, stars: run.stars, wrong: [...run.wrong] };
+    if (run.mode === "daily") { run.stars = run.result.stars = Math.max(1, run.stars); progress.ngayHoc = lich.themNgay(progress.ngayHoc); saveDaily(null); }
     progress.stars += run.stars;
     if (run.mode === "unit") {
       const unitId = run.items[0]?.unitId;
@@ -973,7 +1057,7 @@
       const previous = progress.examAttempts[run.examId] || { attempts: 0, bestPercent: 0 };
       progress.examAttempts[run.examId] = { attempts: previous.attempts + 1, bestPercent: Math.max(previous.bestPercent, rate), latestPercent: rate };
     }
-    progress.lastDay = new Date().toISOString().slice(0, 10);
+    progress.lastDay = today();
     playTone("complete");
     saveProgress(); state.page = "result"; render();
   }
@@ -991,6 +1075,7 @@
   const mockExam = window.NemMockExam.create({
     musicButton: music.buttonHtml,
     appView, exams: data.exams, escapeHtml, formatMathHtml, evaluateAnswer, answerText, expectsFraction, render, english: english.question,
+    sizeOf: exam => pickExamQuestions(exam).length,
     pickQuestions: exam => mixRunAnswers(pickExamQuestions(exam)),
     showPage: () => { state.run = null; state.page = "mock"; render(); },
     leave: () => requestLeaveIfNeeded(() => { state.run = null; state.page = "exams"; render(); }),
@@ -1004,7 +1089,7 @@
       progress.mockAttempts ||= {};
       const previous = progress.mockAttempts[result.examId] || { attempts: 0, bestPercent: 0 };
       progress.mockAttempts[result.examId] = { attempts: previous.attempts + 1, bestPercent: Math.max(previous.bestPercent, result.rate), latestPercent: result.rate };
-      progress.lastDay = new Date().toISOString().slice(0, 10);
+      progress.lastDay = today();
       playTone("complete");
       saveProgress();
     }
@@ -1019,6 +1104,9 @@
     else if (action === "open-exams") { state.page = "exams"; state.run = null; render(); }
     else if (action === "open-proofs") { state.page = "proofs"; state.run = null; render(); window.scrollTo(0, 0); }
     else if (action === "open-periodic") { state.page = "periodic"; state.run = null; render(); }
+    else if (action === "open-nang-cao") { window.NangCao.veDau(); state.page = "nang-cao"; state.run = null; render(); }
+    else if (action === "open-truyen" || action === "open-trum") { state.page = "phieu-luu"; state.moTrang = action.slice(5); state.run = null; render(); }
+    else if (action === "open-tram") { state.page = "tram"; state.run = null; render(); }
     else if (action === "open-labs") { state.page = "labs"; state.labUnit = button.dataset.unit || ""; state.run = null; render(); }
     else if (action === "open-mindmap") {
       const id = button.dataset.map || "";
@@ -1136,6 +1224,7 @@
     else if (action === "periodic-family") { state.periodicFamily = button.dataset.family; render(); }
     else if (action === "toggle-core-elements") { state.periodicCoreOnly = !state.periodicCoreOnly; render(); }
     else if (action === "select-element") { state.selectedElementZ = Number(button.dataset.z); playTone("pop"); render(); }
+    else if (action === "select-ky") { state.ky = Number(button.dataset.ky); render(); }
     else if (action === "select-subject") { state.subjectId = button.dataset.subject; state.page = "home"; render(); }
     else if (action === "open-lesson") openUnit(button.dataset.unit, "lesson");
     else if (action === "start-unit") {
@@ -1168,7 +1257,7 @@
     else if (action === "slide-prev" && state.slide > 0) { state.slide -= 1; render(); }
     else if (action === "slide-next" && state.slide < selectedUnit().slides.length - 1) { state.slide += 1; render(); }
     else if (action === "slide-to") { state.slide = Number(button.dataset.slide); render(); }
-    else if (action === "start-daily") startRun(pickBalanced(data.subjects, 10), "daily", "Thử thách 10 phút");
+    else if (action === "start-daily") startDaily();
     else if (action === "start-exam") openExam(button.dataset.exam);
     else if (action === "select-answer" && state.run && !state.run.checked) {
       const q = state.run.items[state.run.index]; const index = Number(button.dataset.answer);
@@ -1192,11 +1281,12 @@
       run.streak = isRight ? (run.streak || 0) + 1 : 0;
       if (isRight) { run.score += 1; playTone(true); }
       else { run.wrong.push(question); playTone(false); }
+      if (run.mode === "daily") saveDaily(run);
       render();
     }
     else if (action === "next-question" && state.run) {
       if (state.run.index >= state.run.items.length - 1) finishRun();
-      else { state.run.index += 1; state.run.selected = []; state.run.textAnswer = ""; state.run.checked = false; state.run.showHint = false; render(); }
+      else { state.run.index += 1; state.run.selected = []; state.run.textAnswer = ""; state.run.checked = false; state.run.showHint = false; if (state.run.mode === "daily") saveDaily(state.run); render(); }
     }
     else if (action === "leave-quiz") {
       requestLeaveIfNeeded(() => { state.page = "home"; state.run = null; render(); });
@@ -1204,7 +1294,6 @@
     else if (action === "retry-run" && state.run) {
       const { mode, title, examId, items } = state.run;
       if (mode === "exam" && examId) openExam(examId);
-      else if (mode === "daily") startRun(pickBalanced(data.subjects, 10), mode, title);
       else startRun(items[0]?.subjectId === "english" ? english.easyFirst(items) : shuffle(items), mode, title);
     }
   });
@@ -1365,6 +1454,11 @@
   window.addEventListener("appinstalled", () => { installPrompt = null; installed = true; setHeader(); });
   // Tự cập nhật bản cài trên máy: xem cap-nhat.js.
   if (!window.__NEM_STANDALONE_PREVIEW__) window.CapNhat?.chay({ man: () => state.page, ranh: () => state.page === "home" });
+  // Đổi lịch học, hoặc mở lại app khi đã sang ngày mới, thì vẽ lại trang có nội dung theo lịch.
+  let shownDay = today();
+  const refresh = () => { shownDay = today(); if (["home", "exams", "mistakes"].includes(state.page)) render(); };
+  window.KE_HOACH.veLai = () => { state.ky = 0; refresh(); };
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && shownDay !== today()) refresh(); });
   if (mockExam.resume()) state.page = "mock";
   render();
 })();

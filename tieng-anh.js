@@ -309,7 +309,8 @@
     const pool = bank.filter(item => exam.unitIds.includes(item.unitId) && (!exam.tense || item.tense) && (!exam.levels || exam.levels.includes(item.level)) && (!exam.types || exam.types.includes(item.type) && !item.passage && !item.left));
     const passages = shuffle([...new Set(pool.filter(item => item.passage).map(item => item.passage.title))]).slice(0, exam.passages || 0);
     const reading = passages.flatMap(title => pool.filter(item => item.passage?.title === title));
-    const want = exam.count - reading.length;
+    // Đề đọc hiểu đầu học kì có thể ít bài đọc: để đề ngắn lại, không chèn câu khác loại.
+    const want = exam.onlyReading ? 0 : exam.count - reading.length;
     const lanes = shuffle(exam.unitIds).map(id => shuffle(pool.filter(item => item.unitId === id && !item.passage)));
     const picks = [];
     const listening = shuffle(pool.filter(item => item.say)).slice(0, exam.listening || 0);

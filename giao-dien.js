@@ -112,26 +112,27 @@
     }
     const things = tall
       ? [peak(300, 88, .7), tree(60, 238, .7), tree(312, 335, .7), tree(35, 470, .7), peak(300, 570, .7), tree(60, 705, .7), tree(320, 800, .7), tree(40, 940, .8), peak(300, 1040, .6)]
-      : [peak(205, 92, .75), peak(262, 92, .5), tree(395, 62, .7), peak(600, 92, .8), tree(700, 66, .8), tree(30, 290, .8), tree(305, 326, .8), tree(505, 318, .65), tree(690, 330, .8), tree(975, 60, .8), tree(200, 338, .6)];
+      : [peak(205, 92, .75), peak(262, 92, .5), tree(395, 62, .7), peak(600, 92, .8), tree(700, 66, .8), tree(30, 312, .8), tree(305, 326, .8), tree(505, 318, .65), tree(690, 330, .8), tree(975, 60, .8), tree(200, 338, .6)];
     return `<path class="s-deep" d="M0 ${h * .36}Q${w * .25} ${h * .24} ${w * .5} ${h * .4}T${w} ${h * .34}V${h}H0z"/><path class="s-deeper" d="M0 ${h * .78}Q${w * .3} ${h * .66} ${w * .62} ${h * .82}T${w} ${h * .74}V${h}H0z"/>${things.join("")}`;
   }
 
   function station(unit, index, pos, ctx, nextId, currentId) {
     const best = ctx.progress.best[unit.id];
     const done = ctx.progress.completed.includes(unit.id);
-    const cls = [done ? "is-done" : best ? "is-started" : "", unit.id === nextId ? "is-next" : "", unit.id === currentId ? "is-open" : ""].join(" ");
+    const later = !window.LichHoc.daHoc(unit.id) && ctx.ky === window.LichHoc.luc().ky, now = window.LichHoc.dangHoc(ctx.subject.id).id === unit.id;
+    const cls = [done ? "is-done" : best ? "is-started" : "", later ? "is-later" : "", unit.id === nextId ? "is-next" : "", unit.id === currentId ? "is-open" : ""].join(" ");
     const style = `--x:${pos.wide[index][0] / 10}%;--y:${pos.wide[index][1] / pos.wideH * 100}%;--tx:${pos.tall[index][0] / 3.6}%;--ty:${pos.tall[index][1] / pos.tallH * 100}%`;
     return `<button type="button" class="gd-station ${cls}" style="${style}" data-ui="station" data-unit="${unit.id}" aria-pressed="${unit.id === currentId}">
       <span class="gd-stone">${icon(unit.id)}${done ? '<span class="gd-tick" aria-hidden="true">✓</span>' : ""}</span>
       ${unit.id === nextId ? `<img class="gd-here" src="${MASCOT}" alt="Nem đang ở chặng này">` : ""}
-      ${best ? stars(starsFor(best)) : ""}<span class="gd-name">${esc(unit.title)}</span></button>`;
+      ${best ? stars(starsFor(best)) : ""}<span class="gd-name">${esc(unit.title)}${now ? "<em>Lớp đang học</em>" : later ? `<em>Từ tuần ${window.LichHoc.bai(unit.id).tu}</em>` : ""}</span></button>`;
   }
 
   function panel(unit, index, total, ctx) {
     const best = ctx.progress.best[unit.id];
     const label = !best ? "Em chưa luyện chặng này" : `Điểm cao nhất ${best.percent}%`;
     return `<div class="gd-panel-icon">${icon(unit.id)}</div>
-      <div class="gd-panel-text"><p class="gd-kicker">Chặng ${index + 1}/${total} · ${esc(unit.chapter)}</p><h3>${esc(unit.title)}${unit.vi ? `<small>${esc(unit.vi)}</small>` : ""}</h3><p>${ctx.format(unit.goal)}</p>
+      <div class="gd-panel-text"><p class="gd-kicker">Chặng ${index + 1}/${total} · ${esc(unit.chapter)} · ${window.LichHoc.nhan(unit.id)}</p><h3>${esc(unit.title)}${unit.vi ? `<small>${esc(unit.vi)}</small>` : ""}</h3><p>${ctx.format(unit.goal)}</p>
       <p class="gd-panel-score">${best ? stars(starsFor(best)) : ""}<span>${label}</span></p></div>
       <div class="gd-panel-actions"><button type="button" class="primary-button" data-action="start-unit" data-unit="${unit.id}">Luyện ${unit.questions.length} câu</button><button type="button" class="outline-button" data-action="open-lesson" data-unit="${unit.id}">Xem bài học</button></div>`;
   }
@@ -140,8 +141,11 @@
   function home(ctx) {
     lastCtx = ctx;
     const { data, subject, progress } = ctx;
-    const units = subject.units;
-    const next = units.find(unit => !progress.completed.includes(unit.id)) || units[0];
+    const lich = window.LichHoc, now = lich.luc(), ky = ctx.ky;
+    // Bản đồ chỉ bày chặng của một học kì, không trộn hai kì.
+    const units = ctx.units = subject.units.filter(unit => lich.bai(unit.id).ky === ky);
+    const nextId = lich.nenHoc(subject.id, progress.completed, ky).id;
+    const next = units.find(unit => unit.id === nextId) || units[0];
     const allDone = units.every(unit => progress.completed.includes(unit.id));
     const current = units.find(unit => unit.id === chosen[subject.id]) || next;
     const pos = layout(units.length);
@@ -149,8 +153,8 @@
     const isNew = !progress.sessions;
     const doneCount = units.filter(unit => progress.completed.includes(unit.id)).length;
     const totalQuestions = data.subjects.reduce((sum, s) => sum + s.units.reduce((n, u) => n + u.questions.length, 0), 0);
-    const say = isNew ? "Chào em! Mình là Nem. Chọn một chặng rồi cùng lên đường nhé."
-      : allDone ? `Em đã qua hết các chặng ${subject.title}. Thử lấy đủ 3 sao mỗi chặng xem!`
+    const say = ctx.dailyDone ? "Bài hôm nay xong rồi. Mai gặp lại em nhé!" : isNew ? "Chào em! Mình là Nem. Chọn một chặng rồi cùng lên đường nhé."
+      : allDone ? `Em đã qua hết các chặng ${subject.title} của kì này. Thử lấy đủ 3 sao mỗi chặng xem!`
       : `Chặng tiếp theo của mình là ${next.title}. Đi thôi!`;
     const art = (w, h, points, name) => `<svg class="gd-land ${name}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">${scenery(subject.id, w, h, name === "is-tall")}<path class="gd-road-edge" d="${trail(points)}"/><path class="gd-road" d="${trail(points)}"/><path class="gd-road-dash" d="${trail(points)}"/></svg>`;
     const english = window.NemTiengAnh;
@@ -175,14 +179,21 @@
       <section class="gd-hero">
         <svg class="gd-sky" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle class="h-sun" cx="1080" cy="86" r="50"/><g class="h-cloud"><path transform="translate(150 -38)" d="M560 96a26 26 0 0 1 50-10 30 30 0 0 1 56 8 20 20 0 0 1-4 40H562a19 19 0 0 1-2-38z"/><path transform="translate(-20 60)" d="M930 172a20 20 0 0 1 38-8 24 24 0 0 1 44 6 16 16 0 0 1-3 32H932a15 15 0 0 1-2-30z"/></g><path class="h-far" d="M0 330Q160 220 330 290T680 250 980 270 1200 230V420H0z"/><path class="h-mid" d="M0 370Q220 300 460 350T900 320 1200 340V420H0z"/><path class="h-near" d="M520 420Q760 330 980 366T1200 384V420z"/></svg>
         <div class="gd-hero-copy"><h1>${isNew ? "Lên đường cùng Nem!" : "Hôm nay mình đi tiếp nhé!"}</h1>
-          <div class="gd-hero-actions"><button type="button" class="primary-button gd-go" data-action="${isNew ? "open-lesson" : "start-unit"}" data-unit="${next.id}">${isNew ? "Bắt đầu chặng đầu tiên" : allDone ? `Luyện lại ${esc(next.title)}` : `Đi tiếp: ${esc(next.title)}`}</button><button type="button" class="outline-button" data-action="start-daily">Thử thách 10 câu</button></div>
+          <div class="gd-hero-actions">${ctx.dailyDone ? "" : `<button type="button" class="primary-button gd-go" data-action="start-daily">${ctx.dailyOpen ? "Làm tiếp bài hôm nay" : "Bài hôm nay"}</button>`}<button type="button" class="${ctx.dailyDone ? "primary-button gd-go" : "outline-button"}" data-action="${isNew ? "open-lesson" : "start-unit"}" data-unit="${next.id}">${isNew ? `Học bài: ${esc(next.title)}` : allDone ? `Luyện lại ${esc(next.title)}` : `Đi tiếp: ${esc(next.title)}`}</button>${ctx.dailyDone ? `<button type="button" class="outline-button" data-action="open-nang-cao">Thử bài khó</button>` : ""}</div>
           <div class="gd-rank"><span class="gd-rank-badge">${rank.level}</span><div><p><strong>${rank.name}</strong><span>${rank.left ? `còn ${rank.left} sao nữa lên ${rank.next}` : "Em đã đạt bậc cao nhất"}</span></p><div class="gd-meter" role="progressbar" aria-label="Tiến độ lên bậc" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${rank.percent}"><span style="width:${rank.percent}%"></span></div></div></div>
         </div>
         <div class="gd-hero-nem"><p class="gd-bubble">${esc(say)}</p><img src="${MASCOT}" alt="Nem, bạn đồng hành"></div>
       </section>
 
+      ${lich.theHtml({ ngayHoc: progress.ngayHoc, dangDo: ctx.dailyOpen, nut: `<button type="button" class="small-primary" data-action="start-daily">${ctx.dailyOpen ? "Làm tiếp" : "Bắt đầu"}</button>` })}
+
+      ${window.PhieuLuu.theNha({ kho: progress.phieuLuu ||= {}, ngayHoc: progress.ngayHoc, nut: trang => `data-action="open-${trang}"`, rieng: window.Tram.theNha(progress.tram ||= {}, progress.stars, progress.ngayHoc, window.PhieuLuu.trumDaHa(progress.phieuLuu)) })}
+
+      ${window.NangCao.theNha(progress.nangCao ||= {}, ten => `<button type="button" class="primary-button" data-action="open-nang-cao">${ten}</button>`)}
+
       <section class="gd-map-wrap theme-${subject.id}">
         <div class="gd-map-head"><h2>Bản đồ ${esc(subject.title)}</h2><p>Đã qua ${doneCount}/${units.length} chặng. Đạt từ 70% là qua chặng.</p>
+          <div class="lh-ky" role="group" aria-label="Chọn học kì">${[1, 2].map(k => `<button type="button" data-action="select-ky" data-ky="${k}" aria-pressed="${k === ky}">${lich.tenKy(k)}${now.pha === "he" ? "" : k === now.ky ? " · đang học" : k > now.ky ? " · chưa học" : " · đã qua"}</button>`).join("")}</div>
           <div class="gd-switch" role="tablist" aria-label="Chọn môn học">${data.subjects.map(item => `<button type="button" role="tab" aria-selected="${item.id === subject.id}" class="for-${item.id}" data-action="select-subject" data-subject="${item.id}">${esc(item.title)}</button>`).join("")}</div></div>
         ${quick}${labQuick}<div class="gd-map" style="--wide:1000/${pos.wideH};--mid:1000/${Math.round(pos.wideH * 1.5)};--tall:360/${pos.tallH}">${art(1000, pos.wideH, pos.wide, "is-wide")}${art(360, pos.tallH, pos.tall, "is-tall")}${units.map((unit, i) => station(unit, i, pos, ctx, next.id, current.id)).join("")}</div>
         <div class="gd-panel" id="gdPanel" aria-live="polite">${panel(current, units.indexOf(current), units.length, ctx)}</div>
@@ -263,7 +274,7 @@
   document.addEventListener("click", event => {
     const button = event.target.closest('[data-ui="station"]');
     if (!button || !lastCtx) return;
-    const units = lastCtx.subject.units;
+    const units = lastCtx.units;
     const unit = units.find(item => item.id === button.dataset.unit);
     const box = document.getElementById("gdPanel");
     if (!unit || !box) return;
