@@ -10,8 +10,9 @@
   const MASCOT_SRC = "./assets/nem-chibi.png";
   const VOICE_CORRECT_SRC = "./assets/chinh-xac.mp3";
   const VOICE_WRONG_SRC = "./assets/chua-dung-roi.mp3";
-  const blankProgress = () => ({ stars: 0, best: {}, completed: [], sessions: 0, sound: true, music: true, lastDay: "", examAttempts: {}, ngayHoc: [], daGap: [], nangCao: {}, phieuLuu: {}, tram: {} });
+  const blankProgress = () => ({ stars: 0, best: {}, completed: [], sessions: 0, sound: true, music: true, lastDay: "", examAttempts: {}, ngayHoc: [], daGap: [], nangCao: {}, phieuLuu: {}, tram: {}, nhatKy: {} });
   let progress = loadProgress();
+  let saoCu = progress.stars;
   let state = {
     page: "home",
     ky: 0, // học kì đang xem trên bản đồ; 0 là kì đang học
@@ -58,10 +59,13 @@
   const UNICODE_FRACS = { "½": ["1", "2"], "⅓": ["1", "3"], "⅔": ["2", "3"], "¼": ["1", "4"], "¾": ["3", "4"], "⅕": ["1", "5"], "⅖": ["2", "5"], "⅗": ["3", "5"], "⅘": ["4", "5"], "⅙": ["1", "6"], "⅚": ["5", "6"], "⅛": ["1", "8"], "⅜": ["3", "8"], "⅝": ["5", "8"], "⅞": ["7", "8"] };
 
   function loadProgress() {
-    try { return { ...blankProgress(), ...JSON.parse(localStorage.getItem(STORAGE) || "{}") }; }
-    catch { return blankProgress(); }
+    let luu; try { luu = { ...blankProgress(), ...JSON.parse(localStorage.getItem(STORAGE) || "{}") }; } catch { luu = blankProgress(); }
+    luu.nhatKy = window.BaoCao.sach(luu.nhatKy);
+    return luu;
   }
   function saveProgress() {
+    // Mọi chỗ cộng sao đều lưu qua đây, nên ghi số sao mới vào sổ hằng ngày tại một chỗ này.
+    window.BaoCao.sao(progress.nhatKy, progress.stars - saoCu); saoCu = progress.stars;
     try { localStorage.setItem(STORAGE, JSON.stringify(progress)); } catch { /* Thiết bị có thể chặn bộ nhớ cục bộ. */ }
   }
   function escapeHtml(value) {
@@ -1023,6 +1027,8 @@
     const items = pickExamQuestions(exam);
     if (items.length) startRun(items, "exam", `${exam.title} · ${items.length} câu`, exam.id);
   }
+  // Ghi một câu trả lời: vào sổ câu sai và sổ hằng ngày của báo cáo tuần.
+  function ghiCau(question, isRight) { mistakes.record(question, isRight); window.BaoCao.ghi(progress.nhatKy, question.unitId || "khac", isRight); }
   function finishRun() {
     const run = state.run;
     const rate = percent(run.score, run.items.length);
@@ -1084,7 +1090,7 @@
       pendingLeaveAction = null;
       document.getElementById("confirmDialog")?.close();
       // Câu bỏ trống không ghi vào sổ câu sai vì chưa biết em có làm được không.
-      result.items.forEach((question, index) => { if (result.answered[index]) window.NEM_MISTAKES?.record(question, result.marks[index]); });
+      result.items.forEach((question, index) => { if (result.answered[index]) ghiCau(question, result.marks[index]); });
       progress.stars += result.stars;
       progress.mockAttempts ||= {};
       const previous = progress.mockAttempts[result.examId] || { attempts: 0, bestPercent: 0 };
@@ -1277,7 +1283,7 @@
     else if (action === "check-answer" && state.run && canCheck(state.run.items[state.run.index], state.run)) {
       const run = state.run; const question = run.items[run.index]; run.checked = true;
       const isRight = evaluateAnswer(question, run);
-      mistakes.record(question, isRight);
+      ghiCau(question, isRight); saveProgress();
       run.streak = isRight ? (run.streak || 0) + 1 : 0;
       if (isRight) { run.score += 1; playTone(true); }
       else { run.wrong.push(question); playTone(false); }
@@ -1459,6 +1465,16 @@
   const refresh = () => { shownDay = today(); if (["home", "exams", "mistakes"].includes(state.page)) render(); };
   window.KE_HOACH.veLai = () => { state.ky = 0; refresh(); };
   document.addEventListener("visibilitychange", () => { if (!document.hidden && shownDay !== today()) refresh(); });
+  // Báo cáo tuần cho bố mẹ (bao-cao.js).
+  window.BaoCao.gan({
+    tenKho: "Đấu trường", dang: () => "nem", chu: formatMathHtml,
+    ds: () => [{
+      id: "nem", ten: "con", so: progress.nhatKy, ngayHoc: progress.ngayHoc, nangCao: progress.nangCao, phieuLuu: progress.phieuLuu,
+      yeuCu: () => mistakes.weakUnits().map(({ unit, percent, reason }) => ({ id: unit.id, p: percent, chu: reason })),
+      cauSai: () => mistakes.oftenWrong().slice(0, 3).map(item => ({ de: item.prompt, chon: item.options, dap: answerText(item), n: item.wrongTimes, bai: item.unitId }))
+    }],
+    moBai: (_ai, id) => { openUnit(id, "lesson"); window.scrollTo(0, 0); }
+  });
   if (mockExam.resume()) state.page = "mock";
   render();
 })();

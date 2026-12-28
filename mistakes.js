@@ -77,6 +77,12 @@
       return { subject, unit, now: lich.luc().pha === "he" || lich.bai(unit.id).ky === lich.luc().ky, items: items.sort((a, b) => b.isDue - a.isDue || b.wrongLast - a.wrongLast) };
     }).filter(group => group.items.length);
   }
+  // Câu hay sai của học kì đang học, sai nhiều đứng trước. Chỉ lấy câu hỏi miệng được: không kèm hình, đoạn đọc hay bài nghe.
+  function oftenWrong() {
+    return groups().filter(group => group.now).flatMap(group => group.items)
+      .filter(item => ["choice", "tf", "number"].includes(item.type) && !item.passage && !item.say)
+      .sort((a, b) => b.wrongTimes - a.wrongTimes || b.wrongLast - a.wrongLast);
+  }
   function count() { return groups().reduce((sum, group) => sum + group.items.length, 0); }
 
   // Câu đến hẹn ôn của các bài lớp đã học trong kì này, câu chờ lâu nhất đứng trước.
@@ -160,5 +166,5 @@
     </section>`;
   }
 
-  window.NEM_MISTAKES = { record, keyOf, due, count, mistakeSession, weakSession, weakUnits, homeHtml, pageHtml };
+  window.NEM_MISTAKES = { record, keyOf, due, count, mistakeSession, weakSession, weakUnits, oftenWrong, homeHtml, pageHtml };
 })();

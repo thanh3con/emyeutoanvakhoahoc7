@@ -79,3 +79,9 @@ Câu hỏi, phần nhắc nhanh và hình minh họa được biên soạn riên
 - Sửa tệp nào thì tăng số của `CACHE` trong `service-worker.js`. Mọi tệp ghi trong `FILES` phải có đủ trên web, thiếu một tệp là máy không lên được bản mới.
 - Tránh lỗi iPad tự tắt app: không gọi `speechSynthesis.getVoices()` lúc mở app hay trong `voiceschanged`, không đặt hoạt ảnh `infinite` ở trang chủ, chỉ tạo tiếng và tải từ điển khi cần.
 - Thư mục `đưa lên github` chứa đúng những tệp khác với bản đang ở trên web. Tải hết lên kho là web thành bản mới.
+
+## Báo cáo tuần cho bố mẹ
+
+- `bao-cao.js`, `bao-cao.css`: sổ ghi hằng ngày (câu đã làm theo từng bài, sao, việc khác) và bảng "Báo cáo tuần cho bố mẹ" mở từ thẻ lịch ở trang chủ. Hai tệp này giống hệt nhau ở app lớp 3 và lớp 7: sửa bên này thì chép sang bên kia.
+- Một bài cần từ 5 câu mới được nhận xét; dưới 70% là cần ôn, hơn trước từ 15 điểm phần trăm là tiến bộ. Chỉ nhận xét bài lớp đã học tới trong học kì của tuần đó.
+- Sổ nằm ở mục `nhatKy` của tiến độ. Chi tiết giữ 12 tuần, sao theo tuần giữ hơn 2 năm.

@@ -134,7 +134,7 @@ window.LichHoc = (() => {
     return `<section class="lh" aria-label="Lịch học và bài hôm nay">
       <div class="lh-lich"><h2>${chuPha(t)}</h2><p>${ngan(t.t2)} đến ${ngan(t.t2 + 6)}</p>
         <ul>${Object.entries(K.mon).map(([mon, x]) => { const b = dangHoc(mon); return `<li><span>${esc(x.ten)}</span><b>${t.pha === "he" ? "Cả năm" : esc(b.ten)}</b></li>`; }).join("")}</ul>
-        <button type="button" class="lh-chinh" data-lich="mo">Chỉnh lịch, sao lưu (bố mẹ)</button></div>
+        <div class="lh-bome"><button type="button" class="lh-chinh" data-bc="mo">Báo cáo tuần cho bố mẹ</button><button type="button" class="lh-chinh" data-lich="mo">Chỉnh lịch, sao lưu</button></div></div>
       <div class="lh-nay"><h2>Bài hôm nay</h2><p>${loi}</p>
         <ol class="lh-tuan" aria-label="Các ngày đã học trong tuần">${c.tuan.map(d => `<li class="${d.co ? "co" : ""} ${d.nay ? "nay" : ""}"><i aria-hidden="true">${d.co ? "✓" : ""}</i><span>${d.ten}</span>${d.co ? '<em class="lh-an">đã học</em>' : ""}</li>`).join("")}</ol>
         <p class="lh-chuoi">${c.dem ? `<b>${c.dem} ngày</b> trong chuỗi. ` : ""}Mỗi tuần được nghỉ ${NGHI} ngày mà chuỗi vẫn giữ.</p>
@@ -217,5 +217,5 @@ window.LichHoc = (() => {
   });
   document.addEventListener("change", e => { if (e.target.id === "lhTep" && e.target.files[0]) { nhap(e.target.files[0]); e.target.value = ""; } });
 
-  return { luc, moc, so, khoa, kyCua, tenKy, bai: id => bai.get(id), cua, tuanMon, daToi, daHoc, dangHoc, nenHoc, nhan, hen, denHen, chuHen, chuoi, themNgay, ngayTuChuoi, lapBai, theHtml, docTep, goi, SO_CAU, moHop };
+  return { luc, moc, so, khoa, tuKhoa, thu2, ngan, chuPha, kyCua, tenKy, bai: id => bai.get(id), cua, tuanMon, daToi, daHoc, dangHoc, nenHoc, nhan, hen, denHen, chuHen, chuoi, themNgay, ngayTuChuoi, lapBai, theHtml, docTep, goi, SO_CAU, moHop };
 })();

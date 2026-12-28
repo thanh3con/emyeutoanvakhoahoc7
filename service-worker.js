@@ -1,4 +1,4 @@
-const CACHE = "nem-kham-pha-7-v29";
+const CACHE = "nem-kham-pha-7-v30";
 const FILES = [
   "./",
   "./index.html",
@@ -25,6 +25,8 @@ const FILES = [
   "./phieu-luu.css",
   "./tram.js",
   "./tram.css",
+  "./bao-cao.js",
+  "./bao-cao.css",
   "./mistakes.js",
   "./mistakes.css",
   "./mock-exam.js",
